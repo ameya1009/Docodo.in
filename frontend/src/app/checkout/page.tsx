@@ -227,31 +227,49 @@ function CheckoutContent() {
             </div>
           </div>
 
-          <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center items-center">
-            {paymentSuccess.activationUrl && (
-              <a
-                href={paymentSuccess.activationUrl}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-black font-black text-sm hover:brightness-110 shadow-[0_0_20px_rgba(255,255,255,0.8)] transition-all flex items-center justify-center gap-2"
+          {paymentSuccess.activationUrl ? (
+            <div className="space-y-4 max-w-md mx-auto pt-2">
+              <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-left space-y-2">
+                <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                  <Sparkles size={16} />
+                  <span>Action Required: Set Your Password</span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  Your guest account has been provisioned. To access your dashboard and avoid login errors, please set your password first using the secure activation link below. We have also sent this link to your email.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-3">
+                <a
+                  href={paymentSuccess.activationUrl}
+                  className="w-full px-6 py-4 rounded-xl bg-white text-black font-black text-sm hover:brightness-110 shadow-[0_0_25px_rgba(255,255,255,0.85)] transition-all flex items-center justify-center gap-2 text-center"
+                >
+                  Set Password &amp; Open Workspace <ArrowRight size={16} />
+                </a>
+                <p className="text-[11px] text-[var(--text-muted)] text-center">
+                  Once your password is set, you will be automatically redirected to your onboarding workspace.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center items-center">
+              <Button
+                variant="primary"
+                size="lg"
+                className="font-bold shadow-[var(--lime-glow-sm)]"
+                onClick={() => router.push("/onboarding")}
               >
-                Set Password &amp; Open Workspace <ArrowRight size={16} />
-              </a>
-            )}
-            <Button
-              variant="primary"
-              size="lg"
-              className="font-bold shadow-[var(--lime-glow-sm)]"
-              onClick={() => router.push("/onboarding")}
-            >
-              Start 15-Minute Setup <ArrowRight size={16} className="ml-1" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={() => router.push("/dashboard")}
-            >
-              Go to Merchant Dashboard
-            </Button>
-          </div>
+                Start 15-Minute Setup <ArrowRight size={16} className="ml-1" />
+              </Button>
+              <Button
+                variant="secondary"
+                size="lg"
+                onClick={() => router.push("/dashboard")}
+              >
+                Go to Merchant Dashboard
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-8">
@@ -438,6 +456,7 @@ function CheckoutContent() {
 
               <div className="pt-6 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] space-y-1">
                 <p>📞 Need assistance? WhatsApp our onboarding team:</p>
+  
                 <a
                   href="https://wa.me/919284310604?text=Hi%20Docodo,%20I%20have%20a%20question%20about%20the%20plans"
                   target="_blank"
@@ -464,5 +483,3 @@ export default function CheckoutPage() {
     </main>
   );
 }
-
-

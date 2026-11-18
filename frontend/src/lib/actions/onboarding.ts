@@ -71,8 +71,8 @@ export async function save15MinuteOnboardingAction(payload: {
     if (!rawEmail.includes("@")) {
       return { success: false, error: "Please provide a valid email address." };
     }
-    if (rawPassword.length < 6) {
-      return { success: false, error: "Password must be at least 6 characters." };
+    if (rawPassword.length < 8) {
+      return { success: false, error: "Password must be at least 8 characters long." };
     }
 
     const existingUser = await prisma.user.findUnique({ where: { email: rawEmail } });

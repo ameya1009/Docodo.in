@@ -89,3 +89,53 @@ export async function sendAdminNotification(type: "BOOKING" | "PAYMENT" | "ENQUI
     return { success: false };
   }
 }
+
+export interface AccountActivationEmailParams {
+  toEmail: string;
+  name?: string;
+  activationUrl: string;
+  planName?: string;
+}
+
+export async function sendAccountActivationEmail(params: AccountActivationEmailParams) {
+  if (!resend || !params.toEmail) {
+    console.log(`[Notification Engine] Account activation email skipped (RESEND_API_KEY unconfigured or no recipient) for ${params.toEmail || "anonymous"}`);
+    return { success: false, reason: "No API key or recipient email" };
+  }
+
+  try {
+    const { data, error } = await resend.emails.send({
+      from: "Docodo Welcome <welcome@docodo.in>",
+      to: [params.toEmail],
+      subject: `Activate Your Docodo Workspace (${params.planName || "Account"})`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+          <h2 style="color: #0f172a; margin-bottom: 8px;">Welcome to Docodo! 🎉</h2>
+          <p style="color: #475569; font-size: 15px;">Hi ${params.name || "Business Owner"},</p>
+          <p style="color: #475569; font-size: 15px;">Your payment has been successfully confirmed. Before you access your dashboard, please set your account password by clicking the link below:</p>
+          
+          <div style="text-align: center; margin: 28px 0;">
+            <a href="${params.activationUrl}" style="background-color: #000000; color: #ffffff; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 14px; text-decoration: none; display: inline-block;">
+              Set Password &amp; Open Workspace →
+            </a>
+          </div>
+          
+          <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Or copy and paste this link into your browser:<br/><a href="${params.activationUrl}" style="color: #2563eb; word-break: break-all;">${params.activationUrl}</a></p>
+          <p style="color: #64748b; font-size: 12px;">This activation link is valid for 7 days.</p>
+          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
+          <p style="color: #94a3b8; font-size: 11px;">Docodo Technologies Private Limited · Zero-Commission Local Commerce OS</p>
+        </div>
+      `,
+    });
+
+    if (error) {
+      console.warn("[Notification Engine] Resend activation email send error:", error);
+      return { success: false, error };
+    }
+
+    return { success: true, data };
+  } catch (err: any) {
+    console.warn("[Notification Engine] Failed to dispatch activation email:", err);
+    return { success: false, error: err.message };
+  }
+}

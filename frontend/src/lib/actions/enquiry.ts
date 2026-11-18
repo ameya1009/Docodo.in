@@ -144,15 +144,39 @@ export async function requestClinicDemoWalkthrough(formData: {
   }
 
   try {
-    // Locate system/pilot clinic business for logging, or first active business
-    const defaultBiz = await prisma.business.findFirst({
+    // Corporate platform demo isolation: do not attach marketing leads to arbitrary merchant tenants
+    let platformBiz = await prisma.business.findFirst({
+      where: { slug: "docodo-corporate" },
       select: { id: true },
     });
 
-    if (defaultBiz) {
+    if (!platformBiz) {
+      // Find admin user or first owner to associate corporate platform container
+      const adminUser = await prisma.user.findFirst({
+        where: { email: "demo@docodo.in" },
+        select: { id: true },
+      }) || await prisma.user.findFirst({ select: { id: true } });
+
+      if (adminUser) {
+        platformBiz = await prisma.business.create({
+          data: {
+            slug: "docodo-corporate",
+            name: "Docodo Technologies Corporate",
+            industry: "technology",
+            ownerId: adminUser.id,
+            isPublished: false,
+            phone: "+919284310604",
+            email: "ameyakshirsagar@docodo.in",
+          },
+          select: { id: true },
+        }).catch(() => null);
+      }
+    }
+
+    if (platformBiz) {
       await prisma.enquiry.create({
         data: {
-          businessId: defaultBiz.id,
+          businessId: platformBiz.id,
           name: `${doctorName.trim()} (${clinicName.trim() || specialty})`,
           phone: phone.trim(),
           serviceName: `Live Demo: ${specialty}`,
@@ -161,8 +185,34 @@ export async function requestClinicDemoWalkthrough(formData: {
         },
       });
     }
+
+    // Persist into omnichannel LeadEntity table for centralized growth CRM tracking
+    await prisma.leadEntity.create({
+      data: {
+        canonicalName: `${doctorName.trim()} (${clinicName.trim() || specialty})`,
+        normalizedPhone: phone.trim(),
+        industry: "healthcare",
+        category: specialty.trim(),
+        crmStage: "demo",
+        primarySource: "clinic_demo_walkthrough",
+        notes: `Rooms: ${consultationRooms || "1"} | Preferred Window: ${preferredTime}`,
+      },
+    }).catch(() => null);
+
+    // Dispatch instant internal email alert to sales (ameyakshirsagar@docodo.in) via Resend
+    const { sendAdminNotification } = await import("@/lib/notifications");
+    await sendAdminNotification("ENQUIRY", {
+      type: "CLINIC_DEMO_WALKTHROUGH",
+      doctorName: doctorName.trim(),
+      clinicName: clinicName.trim() || specialty,
+      specialty: specialty.trim(),
+      phone: phone.trim(),
+      preferredTime: preferredTime.trim(),
+      consultationRooms: consultationRooms || "1",
+      submittedAt: new Date().toISOString(),
+    });
   } catch (err) {
-    console.warn("[Demo Walkthrough] Enquiry record logging notice:", err);
+    console.warn("[Demo Walkthrough] Enquiry processing notice:", err);
   }
 
   return {
@@ -170,3 +220,6 @@ export async function requestClinicDemoWalkthrough(formData: {
     message: `Thank you, ${doctorName}! Our clinical specialist will call you at ${phone} during your preferred window (${preferredTime}) for your live 1-on-1 walkthrough.`,
   };
 }
+
+// Export alias for action naming convention
+export const requestClinicDemoWalkthroughAction = requestClinicDemoWalkthrough;

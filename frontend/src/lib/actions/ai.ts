@@ -62,8 +62,8 @@ ${kbList ? `\nBUSINESS FAQS & POLICIES:\n${kbList}` : ""}
 
 If they want to book, invite them to share their preferred date and time or provide their booking link.`;
 
-    // 3. Initialize Gemini (gemini-1.5-flash for speed and reliability)
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    // 3. Initialize Gemini (standardized gemini-2.5-flash)
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     // Format history for Gemini
     const contents = history.map((msg) => ({
@@ -87,16 +87,7 @@ If they want to book, invite them to share their preferred date and time or prov
 
     const aiResponse = result.response.text();
 
-    // 4. Log the interaction to WhatsAppLog (Simulating DB tracking)
-    await prisma.whatsAppLog.create({
-      data: {
-        businessId: business.id,
-        recipient: "+919999999999", // Dummy customer phone for demo
-        messageType: "NURTURE",
-        content: aiResponse,
-        status: "DELIVERED",
-      },
-    });
+    // Note: Simulation interactions do not persist dummy records into production WhatsAppLog
 
     return { response: aiResponse };
   } catch (error: unknown) {
@@ -119,7 +110,7 @@ export async function repurposeContent(urlOrText: string) {
       { "id": "whatsapp", "title": "WhatsApp", "icon": "MessageSquare", "tag": "Broadcast", "preview": "..." }
     ]`;
 
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
     const result = await model.generateContent({
       contents: [{ role: "user", parts: [{ text: `${systemPrompt}\n\nInput: ${urlOrText}` }] }],
       generationConfig: { temperature: 0.7, maxOutputTokens: 800 },

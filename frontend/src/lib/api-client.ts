@@ -280,11 +280,11 @@ Provide engaging, high-converting, concise copy suited for Indian customers.`;
   }
 
   /**
-   * Deploy WhatsApp Broadcast with database persistence & Meta Cloud API connectivity
+   * Deploy WhatsApp Broadcast with asynchronous batching, database persistence & Meta Cloud API connectivity
    */
   static async sendWhatsAppBroadcast(
     params: WhatsAppBroadcastParams
-  ): Promise<{ success: boolean; message: string; count?: number }> {
+  ): Promise<{ success: boolean; message: string; count?: number; deliveredCount?: number; failedCount?: number }> {
     try {
       const waToken = process.env.WHATSAPP_ACCESS_TOKEN;
       const waPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
@@ -297,30 +297,56 @@ Provide engaging, high-converting, concise copy suited for Indian customers.`;
         const customers = await prisma.customer.findMany({
           where: { businessId: params.businessId },
           select: { phone: true },
-          take: 100,
+          take: 500,
         });
         recipients = customers.map((c) => c.phone).filter(Boolean);
       }
 
-      // Record logs in database
-      if (recipients.length > 0) {
+      if (recipients.length === 0) {
+        return {
+          success: true,
+          message: "No recipients found for broadcast.",
+          count: 0,
+          deliveredCount: 0,
+          failedCount: 0,
+        };
+      }
+
+      // If Meta credentials are not configured, record in WhatsAppLog with status NOT_CONFIGURED
+      if (!waToken || !waPhoneId) {
         await prisma.whatsAppLog.createMany({
           data: recipients.map((phone) => ({
             businessId: params.businessId,
             recipient: phone,
             messageType: "BROADCAST",
             content: params.template,
-            status: waToken && waPhoneId ? "SENT" : "NOT_CONFIGURED",
+            status: "NOT_CONFIGURED",
           })),
-        });
+        }).catch((err: any) => console.warn("[WhatsApp Broadcast Log Warning]:", err));
+
+        return {
+          success: true,
+          message: `Broadcast logged for ${recipients.length} recipients (Meta WhatsApp credentials unconfigured).`,
+          count: recipients.length,
+          deliveredCount: 0,
+          failedCount: recipients.length,
+        };
       }
 
-      // Dispatch via Meta Cloud API if credentials are provided
-      if (waToken && waPhoneId && recipients.length > 0) {
-        for (const phone of recipients.slice(0, 20)) {
-          const cleanPhone = phone.replace(/[^0-9]/g, "");
-          try {
-            await fetch(`https://graph.facebook.com/v19.0/${waPhoneId}/messages`, {
+      // Process all recipients in asynchronous batches (chunks of 20 with Promise.allSettled)
+      const chunkSize = 20;
+      let deliveredCount = 0;
+      let failedCount = 0;
+
+      for (let i = 0; i < recipients.length; i += chunkSize) {
+        const chunk = recipients.slice(i, i + chunkSize);
+
+        const chunkResults = await Promise.allSettled(
+          chunk.map(async (phone) => {
+            const cleanPhone = phone.replace(/[^0-9]/g, "");
+            const formattedTo = cleanPhone.startsWith("91") ? cleanPhone : `91${cleanPhone}`;
+
+            const res = await fetch(`https://graph.facebook.com/v19.0/${waPhoneId}/messages`, {
               method: "POST",
               headers: {
                 Authorization: `Bearer ${waToken}`,
@@ -328,26 +354,78 @@ Provide engaging, high-converting, concise copy suited for Indian customers.`;
               },
               body: JSON.stringify({
                 messaging_product: "whatsapp",
-                to: cleanPhone.startsWith("91") ? cleanPhone : `91${cleanPhone}`,
+                to: formattedTo,
                 type: "text",
                 text: { body: params.template },
               }),
             });
-          } catch (apiErr) {
-            console.warn(`[WhatsApp API] Failed dispatching to ${cleanPhone}:`, apiErr);
+
+            if (!res.ok) {
+              const errText = await res.text().catch(() => "");
+              throw new Error(`Meta Graph API ${res.status}: ${errText}`);
+            }
+
+            const data = await res.json().catch(() => ({}));
+            return {
+              phone,
+              externalId: data?.messages?.[0]?.id as string | undefined,
+            };
+          })
+        );
+
+        // Map outcomes and batch persist accurate status in WhatsAppLog
+        const logEntries = chunkResults.map((result, idx) => {
+          const phone = chunk[idx];
+          if (result.status === "fulfilled") {
+            deliveredCount++;
+            return {
+              businessId: params.businessId,
+              recipient: phone,
+              messageType: "BROADCAST",
+              content: params.template,
+              status: "SENT",
+              externalId: result.value.externalId || undefined,
+            };
+          } else {
+            failedCount++;
+            console.warn(`[WhatsApp API] Failed dispatching to ${phone}:`, result.reason);
+            return {
+              businessId: params.businessId,
+              recipient: phone,
+              messageType: "BROADCAST",
+              content: params.template,
+              status: "FAILED",
+            };
           }
-        }
+        });
+
+        await prisma.whatsAppLog.createMany({
+          data: logEntries,
+        }).catch((logErr: any) => {
+          console.warn("[WhatsApp Broadcast] Failed to persist batch logs:", logErr);
+        });
       }
 
       return {
         success: true,
-        message: `Broadcast processed for ${recipients.length} recipients.`,
+        message: `Broadcast processed for ${recipients.length} recipients (${deliveredCount} delivered, ${failedCount} failed).`,
         count: recipients.length,
+        deliveredCount,
+        failedCount,
       };
     } catch (err: any) {
       console.error("[WhatsApp Broadcast] Error:", err);
       return { success: false, message: err.message || "Failed to process broadcast." };
     }
+  }
+
+  /**
+   * Alias for dispatchWhatsAppBroadcast to support both naming conventions across services
+   */
+  static async dispatchWhatsAppBroadcast(
+    params: WhatsAppBroadcastParams
+  ): Promise<{ success: boolean; message: string; count?: number; deliveredCount?: number; failedCount?: number }> {
+    return DocodoBackendAPI.sendWhatsAppBroadcast(params);
   }
 
   /**
@@ -398,3 +476,7 @@ Provide engaging, high-converting, concise copy suited for Indian customers.`;
     }
   }
 }
+
+// Standalone function exports for direct module imports
+export const dispatchWhatsAppBroadcast = DocodoBackendAPI.dispatchWhatsAppBroadcast;
+export const sendWhatsAppBroadcast = DocodoBackendAPI.sendWhatsAppBroadcast;

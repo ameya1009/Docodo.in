@@ -5,7 +5,7 @@ export const SITE_CONFIG = {
   title: "Docodo | #1 CRM, Automation, Marketing & Dashboard for Doctors, Clinics & Local Businesses",
   description: "Docodo is India's leading B2B operating system: combining #1 Clinic CRM, WhatsApp Appointment Automation, Digital Marketing Engine, and Real-Time Practice Dashboard with 0% aggregator commissions and DPDP Act compliance.",
   url: "https://docodo.in",
-  ogImage: "https://docodo.in/images/og-image.png",
+  ogImage: "https://docodo.in/og-image.png",
   twitterHandle: "@docodo_in",
 };
 

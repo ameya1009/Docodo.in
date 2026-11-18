@@ -239,6 +239,19 @@ export async function POST(req: NextRequest) {
             const rawUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://docodo.in";
             const appUrl = (!rawUrl || rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1")) ? "https://docodo.in" : rawUrl;
             activationUrl = `${appUrl}/auth/reset-password?token=${resetToken}&email=${encodeURIComponent(emailToMatch)}&welcome=true`;
+
+            // Dispatch instant account activation email with set-password link via Resend
+            try {
+              const { sendAccountActivationEmail } = await import("@/lib/notifications");
+              await sendAccountActivationEmail({
+                toEmail: emailToMatch,
+                name: body.notes?.customerName || body.name || session?.user?.name,
+                activationUrl: activationUrl!,
+                planName: normalizedPlan,
+              });
+            } catch (actErr) {
+              console.warn("[Payment Verify] Activation email dispatch handled:", actErr);
+            }
           } catch (tokErr) {
             console.warn("[Payment Verify] Activation token generation handled:", tokErr);
           }

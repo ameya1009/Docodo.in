@@ -47,7 +47,7 @@ function createPrismaClient(): PrismaClient {
   const pool = new Pool({
     connectionString: dbUrl,
     ssl: isCloudPostgres ? { rejectUnauthorized: false } : undefined,
-    max: 20,
+    max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,
   });

@@ -19,8 +19,28 @@ async function main() {
       email: "demo@docodo.in",
       name: "Ameya Varma (Demo Owner)",
       role: "OWNER",
-      plan: "ENTERPRISE",
+      plan: "GROWTH",
       password: hashedPassword,
+    },
+  });
+
+  // 1b. Create Corporate Platform Business profile for platform demo requests & tenant isolation
+  await prisma.business.upsert({
+    where: { slug: "docodo-corporate" },
+    update: { ownerId: demoOwner.id, isPublished: true },
+    create: {
+      slug: "docodo-corporate",
+      name: "Docodo Technologies Corporate",
+      industry: "technology",
+      tagline: "Docodo Platform & Corporate Operations",
+      description: "Docodo Corporate Platform and Lead Management",
+      phone: "+919284310604",
+      email: "ameyakshirsagar@docodo.in",
+      city: "Pune",
+      state: "Maharashtra",
+      isPublished: true,
+      onboardingComplete: true,
+      ownerId: demoOwner.id,
     },
   });
 

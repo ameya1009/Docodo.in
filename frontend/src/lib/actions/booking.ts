@@ -274,7 +274,7 @@ export async function createPublicBooking(rawInput: {
         });
 
         // NOTE: recordUsage is intentionally decoupled outside tx to eliminate cross-slot row locks
-        return { booking: newBooking, businessSlug: business.slug };
+        return { booking: newBooking, businessSlug: business.slug, businessName: business.name };
       },
       {
         isolationLevel: "Serializable",
@@ -330,18 +330,21 @@ export async function createPublicBooking(rawInput: {
   });
 
   if (data.customerEmail) {
-    import("@/lib/notifications").then(({ sendBookingConfirmationEmail }) => {
-      sendBookingConfirmationEmail({
-        toEmail: data.customerEmail!,
+    try {
+      const { sendBookingConfirmationEmail } = await import("@/lib/notifications");
+      await sendBookingConfirmationEmail({
+        toEmail: data.customerEmail,
         customerName: data.customerName,
-        businessName: "Docodo Partner",
+        businessName: booking.businessName,
         serviceName: booking.booking.service?.name || "Appointment",
         date: data.date,
         startTime: data.startTime,
         price: booking.booking.price,
         paymentMethod: data.paymentMethod,
       }).catch((err) => console.warn("[Email Notification] Handled:", err));
-    });
+    } catch (emailErr) {
+      console.warn("[Email Notification Module] Handled:", emailErr);
+    }
   }
 
   revalidatePath(`/book/${booking.businessSlug}`);
@@ -433,7 +436,13 @@ export async function updateBookingStatusAction(rawInput: {
 
   const booking = await prisma.booking.findUnique({
     where: { id: validated.bookingId },
-    select: { businessId: true },
+    select: {
+      businessId: true,
+      status: true,
+      customerId: true,
+      price: true,
+      service: { select: { price: true } },
+    },
   });
   if (!booking) throw new Error("Booking not found.");
 
@@ -455,7 +464,29 @@ export async function updateBookingStatusAction(rawInput: {
     },
   });
 
+  // When booking transitions to COMPLETED, dynamically increment customer's lifetimeValue by service price
+  if (validated.status === "COMPLETED" && booking.status !== "COMPLETED" && booking.customerId) {
+    const revenueToAdd =
+      booking.service?.price !== undefined && booking.service.price > 0
+        ? booking.service.price
+        : (booking.price > 0 ? booking.price : 0);
+
+    if (revenueToAdd > 0) {
+      await prisma.customer.update({
+        where: { id: booking.customerId },
+        data: {
+          lifetimeValue: { increment: revenueToAdd },
+        },
+      }).catch((crmErr) => {
+        console.warn("[CRM] LTV increment on booking completion failed:", crmErr);
+      });
+    }
+  }
+
   revalidatePath("/dashboard/bookings");
   revalidatePath("/dashboard/usage");
   return updated;
 }
+
+// Action naming convention alias for frontend & external callers
+export const createPublicBookingAction = createPublicBooking;
