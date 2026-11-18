@@ -13,10 +13,10 @@ export default function WhatsAppNurturerPage() {
       <Nav />
       <div className="py-24 bg-[var(--bg-void)]">
         <div className="container">
-          <Badge variant="lime" className="mb-6">Tool: WhatsApp AI Nurturer</Badge>
+          <Badge variant="lime" className="mb-6">Clinical Tool: WhatsApp AI Assistant</Badge>
           <SectionHeading
-            headline="Your business never sleeps. Your bot shouldn't either."
-            sub="Scale your response time to 60 seconds and never miss a lead again. Even at 3am."
+            headline="Your clinic OPD closes at night. Your patient triage shouldn't."
+            sub="Reply to prospective patient enquiries in 60 seconds, answer consultation timings and fees, and confirm slots 24/7 in English, Hindi, and Marathi."
             align="left"
             className="mb-12"
           />

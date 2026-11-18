@@ -9,20 +9,9 @@ import { Badge } from "@/components/ui/FeedbackElements";
 
 export default function CarePlansPage() {
   return (
-    <main className="pt-20">
+    <main className="relative bg-[var(--bg-void)] min-h-screen pt-20">
       <Nav />
-      <div className="py-24 bg-[var(--bg-void)]">
-        <div className="container">
-          <Badge variant="lime" className="mb-6">Pricing & Plans</Badge>
-          <SectionHeading
-            headline="Transparent pricing for every stage of growth."
-            sub="No hidden fees. No long-term contracts. Just results."
-            align="left"
-            className="mb-12"
-          />
-        </div>
-        <CarePlansSection />
-      </div>
+      <CarePlansSection />
       
       {/* FAQ Section (Optional but recommended for pricing page) */}
       <section className="py-24 bg-[var(--bg-deep)]">

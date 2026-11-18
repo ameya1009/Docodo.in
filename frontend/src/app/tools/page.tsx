@@ -57,10 +57,10 @@ export default function ToolsPage() {
       <Nav />
       <div className="py-24">
         <div className="container">
-          <Badge variant="lime" className="mb-6">The Docodo Growth Suite</Badge>
+          <Badge variant="lime" className="mb-6">Clinical Practice Tools</Badge>
           <SectionHeading
-            headline="Powerful growth tools for local service businesses."
-            sub="Turn inquiries into bookings, automate customer follow-ups, and eliminate repetitive admin work without agency retainers."
+            headline="Powerful operational tools for Indian outpatient clinics & doctors."
+            sub="Turn patient enquiries into confirmed consultations, eliminate front-desk telephone overload, and maximize your OPD chair occupancy."
             align="left"
             className="mb-12"
           />

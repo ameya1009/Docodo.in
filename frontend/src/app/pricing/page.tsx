@@ -5,26 +5,27 @@ import { PricingSection } from "@/components/sections/09-PricingSection";
 import { FAQSection } from "@/components/sections/11-FAQSection";
 import { CustomerProof } from "@/components/sections/10-CustomerProof";
 import { Footer } from "@/components/sections/13-Footer";
+import { Stethoscope } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Pricing | Docodo — Simple, Transparent Plans for Local Businesses",
-  description: "Simple, honest pricing. Join our Pilot Program for ₹0, or choose Starter at ₹999/mo or Growth at ₹2,499/mo.",
+  title: "Pricing | Docodo — Transparent Plans with 0% Aggregator Commissions",
+  description: "Simple, honest practice pricing. Join our Clinician Pilot Program for ₹0 forever, or choose Starter at ₹999/mo or Growth at ₹2,499/mo.",
 };
 
 export default function PricingPage() {
   return (
     <main className="relative bg-[var(--bg-void)] min-h-screen">
       <Nav />
-      <div className="pt-28 pb-12 text-center container">
-        <span className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--lime)] bg-[var(--lime-ghost)] px-3 py-1 rounded-full border border-[var(--lime)]/30 mb-3 inline-block">
-          Pricing Plans
-        </span>
-        <h1 className="text-4xl sm:text-6xl font-black text-[var(--text-primary)] font-display tracking-tight mb-4">
-          Transparent Pricing, Zero Hidden Fees
+      <div className="pt-32 pb-16 text-center container">
+        <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/25 mb-4 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
+          <Stethoscope size={14} className="text-emerald-400" /> Transparent Pricing
+        </div>
+        <h1 className="text-4xl sm:text-6xl font-black text-white font-display tracking-tight mb-5 leading-tight">
+          0% Commission. Predictable Practice Plans.
         </h1>
-        <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto">
-          Start for free on our Pilot tier. Upgrade only when you want to automate WhatsApp reminders and review collection.
+        <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
+          Start for free on our Pilot tier. Upgrade only when your practice scales to multi-doctor scheduling, automated pre-visit WhatsApp reminders, and automated Google Review requests.
         </p>
       </div>
 

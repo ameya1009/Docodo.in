@@ -5,7 +5,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, ArrowRight, Sparkles, Shield, Zap, Loader2, CheckCircle2 } from "lucide-react";
+import { Check, ArrowRight, Sparkles, Shield, Zap, Loader2, CheckCircle2, Stethoscope, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { PRICING_PLANS } from "@/lib/constants";
 import { loadRazorpayScript } from "@/lib/razorpay";
@@ -28,7 +28,7 @@ export const PricingSection = () => {
   };
 
   return (
-    <section id="pricing" className="py-24 bg-[var(--bg-elevated)]/30 border-y border-[var(--border-subtle)] relative overflow-hidden">
+    <section id="pricing" className="py-28 lg:py-36 bg-[var(--bg-void)] border-y border-[var(--border-subtle)] relative overflow-hidden">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
 
       {/* Success Modal */}
@@ -39,24 +39,24 @@ export const PricingSection = () => {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="bg-[var(--bg-surface)] border border-[var(--lime)]/50 p-6 sm:p-8 rounded-3xl max-w-md w-full text-center space-y-5 shadow-2xl relative overflow-hidden"
+              className="bg-[var(--bg-surface)] border border-emerald-500/50 p-8 rounded-3xl max-w-md w-full text-center space-y-6 shadow-2xl relative overflow-hidden"
             >
-              <div className="w-16 h-16 rounded-full bg-[var(--lime)]/20 text-[var(--lime)] flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(16,185,129,0.3)]">
                 <CheckCircle2 size={36} />
               </div>
               <div>
                 <h3 className="text-2xl font-black text-white font-display">
                   {paidPlan} Activated! 🎉
                 </h3>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">
-                  Razorpay cryptographic HMAC SHA-256 signature verified.
+                <p className="text-xs text-[var(--text-secondary)] mt-1.5 font-mono">
+                  Cryptographic HMAC SHA-256 signature verified.
                 </p>
               </div>
 
-              {/* Progressive Provisioning Checklist (Section 1) */}
-              <div className="p-4 bg-[var(--bg-elevated)] rounded-2xl border border-[var(--border-subtle)] text-left space-y-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--lime)] font-mono">
-                  Provisioning System Engines
+              {/* Progressive Provisioning Checklist */}
+              <div className="p-5 bg-[var(--bg-elevated)] rounded-2xl border border-[var(--border-subtle)] text-left space-y-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 font-mono">
+                  Provisioning Clinical Engines
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-emerald-400">
@@ -77,7 +77,7 @@ export const PricingSection = () => {
               <Button
                 variant="primary"
                 size="lg"
-                className="w-full font-bold shadow-[var(--lime-glow-sm)] min-h-[44px]"
+                className="w-full font-bold bg-white text-black hover:bg-zinc-100 shadow-[0_0_20px_rgba(255,255,255,0.2)] min-h-[48px] rounded-2xl"
                 onClick={() => {
                   setPaidPlan(null);
                   router.push("/onboarding");
@@ -92,20 +92,20 @@ export const PricingSection = () => {
 
       <div className="container relative z-10">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--lime)] bg-[var(--lime-ghost)] px-3 py-1 rounded-full border border-[var(--lime)]/30 mb-3 inline-block">
-            💎 Simple &amp; Transparent
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-display font-black text-[var(--text-primary)] tracking-tight mb-4">
-            Predictable Pricing for Growing Businesses
+        <div className="text-center max-w-3xl mx-auto mb-20">
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/25 mb-4 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
+            <Stethoscope size={14} className="text-emerald-400" /> Transparent Clinical Pricing
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight mb-5 leading-tight">
+            Predictable Practice Pricing. 0% Aggregator Cuts.
           </h2>
-          <p className="text-base sm:text-lg text-[var(--text-secondary)]">
-            Start completely free on our Pilot Program, or choose a plan that scales with your appointments.
+          <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
+            Start completely free on our Pilot tier. Upgrade only when you want automated WhatsApp pre-visit reminders, multi-doctor scheduling, and automated Google Review collection.
           </p>
         </div>
 
         {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
           {PRICING_PLANS.map((plan, idx) => {
             const isConcierge = plan.id === "setup-service";
             return (
@@ -115,41 +115,41 @@ export const PricingSection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className={`p-6 sm:p-7 bg-[var(--bg-surface)] rounded-3xl flex flex-col justify-between relative transition-all duration-300 hover:-translate-y-1 ${
+                className={`p-8 bg-[var(--bg-surface)] rounded-3xl flex flex-col justify-between relative transition-all duration-300 hover:-translate-y-1 shadow-xl ${
                   plan.popular
-                    ? "border-2 border-[var(--lime)] shadow-[var(--lime-glow-md)] ring-1 ring-[var(--lime)]/30"
+                    ? "border-2 border-emerald-400 shadow-[0_0_40px_rgba(16,185,129,0.15)] ring-1 ring-emerald-400/40"
                     : isConcierge
-                    ? "border border-amber-500/40 hover:border-amber-400/70 shadow-[0_4px_20px_rgba(245,158,11,0.06)]"
-                    : "border border-[var(--border-default)] hover:border-[var(--lime)]/40 hover:shadow-lg"
+                    ? "border border-amber-500/40 hover:border-amber-400/70 shadow-[0_4px_25px_rgba(245,158,11,0.08)]"
+                    : "border border-[var(--border-subtle)] hover:border-emerald-500/40 hover:shadow-2xl"
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 bg-[var(--lime)] text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-md flex items-center gap-1">
-                    <Sparkles size={11} className="text-black" /> Most Popular
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1.5">
+                    <Sparkles size={11} className="text-black" /> Most Popular for Clinics
                   </div>
                 )}
                 {isConcierge && !plan.popular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-md flex items-center gap-1">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1.5">
                     <Sparkles size={11} className="text-black" /> Concierge Setup
                   </div>
                 )}
 
                 <div>
-                  <div className="mb-4">
-                    <span className="text-[11px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--border-subtle)]">
+                  <div className="mb-6">
+                    <span className="text-[11px] font-mono font-bold uppercase px-3 py-1 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                       {plan.badge}
                     </span>
-                    <h3 className="font-bold text-xl text-[var(--text-primary)] font-display mt-2">
+                    <h3 className="font-bold text-2xl text-white font-display mt-3 tracking-tight">
                       {plan.name}
                     </h3>
-                    <p className="text-xs text-[var(--text-secondary)] mt-1 min-h-[36px] leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] mt-2 min-h-[40px] leading-relaxed font-normal">
                       {plan.description}
                     </p>
                   </div>
 
                   <div className="my-6 pb-6 border-b border-[var(--border-subtle)]">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] font-display">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-3xl sm:text-4xl font-black text-white font-display tracking-tight">
                         {plan.price}
                       </span>
                       <span className="text-xs text-[var(--text-muted)] font-mono">
@@ -158,10 +158,10 @@ export const PricingSection = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-2.5 mb-8">
+                  <div className="space-y-3 mb-8">
                     {plan.features.map((feat, fIdx) => (
-                      <div key={fIdx} className="flex items-start gap-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                        <Check size={14} className="text-[var(--lime)] shrink-0 mt-0.5" />
+                      <div key={fIdx} className="flex items-start gap-2.5 text-xs text-[var(--text-secondary)] leading-relaxed">
+                        <Check size={14} className="text-emerald-400 shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </div>
                     ))}
@@ -172,8 +172,12 @@ export const PricingSection = () => {
                   <Button
                     variant={plan.popular ? "primary" : "secondary"}
                     size="lg"
-                    className={`w-full font-bold shadow-md min-h-[48px] text-sm ${
-                      isConcierge && !plan.popular ? "border-amber-400/60 text-amber-300 hover:bg-amber-400/10" : ""
+                    className={`w-full font-bold shadow-md min-h-[48px] text-sm rounded-2xl ${
+                      plan.popular
+                        ? "bg-emerald-400 text-black hover:bg-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.3)]"
+                        : isConcierge && !plan.popular
+                        ? "border-amber-400/60 text-amber-300 hover:bg-amber-400/10"
+                        : "border-white/15 text-white hover:bg-white/[0.06]"
                     }`}
                     onClick={() => handlePlanCheckout(plan)}
                     disabled={loadingPlan === plan.id}
@@ -190,35 +194,35 @@ export const PricingSection = () => {
           })}
         </div>
 
-        {/* Enhanced Trust & Security Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 pb-2 border-t border-[var(--border-subtle)] text-xs">
-          <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[var(--lime)]/10 text-[var(--lime)] shrink-0">
-              <Shield size={18} />
+        {/* Enhanced Clinical Trust & Security Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-[var(--border-subtle)] text-xs">
+          <div className="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-start gap-4">
+            <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+              <Shield size={20} />
             </div>
             <div>
-              <p className="font-bold text-[var(--text-primary)]">DPDP Act 2023 Compliant</p>
-              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">Indian server residency &amp; row-level tenant data isolation.</p>
+              <p className="font-bold text-base text-white font-display mb-1">DPDP Act 2023 Compliant</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Indian server residency, row-level tenant isolation &amp; complete clinical data privacy.</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 shrink-0">
-              <Zap size={18} />
+          <div className="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-start gap-4">
+            <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+              <Zap size={20} />
             </div>
             <div>
-              <p className="font-bold text-[var(--text-primary)]">0% Aggregator Commission</p>
-              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">100% direct UPI settlement straight into your bank account.</p>
+              <p className="font-bold text-base text-white font-display mb-1">0% Aggregator Commission</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">100% direct UPI settlement straight into your clinic bank account with zero platform cuts.</p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 shrink-0">
-              <CheckCircle2 size={18} />
+          <div className="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-start gap-4">
+            <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+              <Lock size={20} />
             </div>
             <div>
-              <p className="font-bold text-[var(--text-primary)]">Verified Razorpay Gateway</p>
-              <p className="text-[11px] text-[var(--text-muted)] mt-0.5">Instant automated workspace provisioning &amp; HMAC security.</p>
+              <p className="font-bold text-base text-white font-display mb-1">Verified Razorpay Gateway</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Instant automated workspace provisioning, timing-safe HMAC SHA-256 signatures &amp; zero escrow.</p>
             </div>
           </div>
         </div>
@@ -226,4 +230,3 @@ export const PricingSection = () => {
     </section>
   );
 };
-

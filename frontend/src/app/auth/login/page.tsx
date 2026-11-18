@@ -84,8 +84,8 @@ function LoginForm() {
           </span>
           <span className="text-2xl font-black text-[var(--lime)] font-display tracking-tight">Docodo</span>
         </Link>
-        <h1 className="text-3xl font-black text-[var(--text-primary)] mb-2 font-display">Merchant Portal</h1>
-        <p className="text-[var(--text-secondary)] text-sm">Sign in to your Docodo business dashboard</p>
+        <h1 className="text-3xl font-black text-[var(--text-primary)] mb-2 font-display">Doctor & Practice Portal</h1>
+        <p className="text-[var(--text-secondary)] text-sm">Sign in to your sovereign clinical practice dashboard</p>
       </div>
 
       {/* Card */}
@@ -93,7 +93,7 @@ function LoginForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Email Address</label>
+            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Doctor / Clinic Email</label>
             <div className="relative">
               <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
@@ -101,7 +101,7 @@ function LoginForm() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="dr.sharma@clinic.in"
                 className="w-full pl-10 pr-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--lime)]/50 focus:ring-1 focus:ring-[var(--lime)]/20 transition-all"
               />
             </div>

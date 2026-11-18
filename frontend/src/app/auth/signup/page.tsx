@@ -90,24 +90,24 @@ function SignupForm() {
           <span className="text-2xl font-black text-[var(--lime)] font-display">Docodo</span>
         </Link>
       </div>
-      <h1 className="text-3xl font-black text-[var(--text-primary)] mb-2 font-display">Create your account</h1>
-      <p className="text-[var(--text-secondary)] text-sm mb-6">Free pilot plan • Ready in 15 minutes</p>
+      <h1 className="text-3xl font-black text-[var(--text-primary)] mb-2 font-display">Launch Doctor Workspace</h1>
+      <p className="text-[var(--text-secondary)] text-sm mb-6">Clinician Cohort • Free Setup • 0% Aggregator Commission</p>
 
       <div className="glass rounded-2xl p-8 border border-[var(--border-default)] shadow-xl bg-[var(--bg-surface)]/80 backdrop-blur-xl">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Full Name</label>
+            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Doctor / Practice Name</label>
             <div className="relative">
               <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input name="name" type="text" required placeholder="Your name" className="w-full pl-10 pr-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--lime)]/50 focus:ring-1 focus:ring-[var(--lime)]/20 transition-all" />
+              <input name="name" type="text" required placeholder="Dr. Aditi Sharma" className="w-full pl-10 pr-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--lime)]/50 focus:ring-1 focus:ring-[var(--lime)]/20 transition-all" />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Email Address</label>
+            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Clinic Email Address</label>
             <div className="relative">
               <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input name="email" type="email" required placeholder="you@example.com" className="w-full pl-10 pr-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--lime)]/50 focus:ring-1 focus:ring-[var(--lime)]/20 transition-all" />
+              <input name="email" type="email" required placeholder="dr.sharma@clinic.in" className="w-full pl-10 pr-4 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm focus:outline-none focus:border-[var(--lime)]/50 focus:ring-1 focus:ring-[var(--lime)]/20 transition-all" />
             </div>
           </div>
 
@@ -162,32 +162,32 @@ function SignupForm() {
 
 export default function SignupPage() {
   const perks = [
-    "Free pilot plan — zero credit card required",
-    "Live booking page in under 15 minutes",
-    "Customer CRM and WhatsApp follow-up ready",
+    "0% aggregator commission — direct instant UPI bank settlements",
+    "Live branded clinic booking portal in under 15 minutes",
+    "Automated WhatsApp digital tokens & DPDP Act 2023 patient CRM",
   ];
 
   return (
     <div className="min-h-screen bg-[var(--bg-void)] flex">
       {/* Left panel — value prop (desktop only) */}
       <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-16 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--lime)]/5 to-transparent" />
-        <div className="absolute top-1/2 -translate-y-1/2 right-0 w-96 h-96 bg-[var(--lime)]/10 blur-[80px] rounded-full" />
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent" />
+        <div className="absolute top-1/2 -translate-y-1/2 right-0 w-96 h-96 bg-emerald-500/10 blur-[80px] rounded-full" />
         <div className="relative z-10">
           <Link href="/" className="inline-flex items-center gap-2 mb-12">
-            <span className="text-3xl font-black text-[var(--lime)] font-display">Docodo</span>
+            <span className="text-3xl font-black text-white font-display">Docodo</span>
           </Link>
           <h2 className="text-4xl font-black text-[var(--text-primary)] leading-tight mb-4 font-display">
-            Your digital service business,<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--lime)] via-lime-300 to-emerald-400">ready in 15 minutes.</span>
+            Your sovereign medical practice,<br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-lime-400">ready in 15 minutes.</span>
           </h2>
           <p className="text-[var(--text-secondary)] mb-10 leading-relaxed max-w-md">
-            Join local salons, clinics, gyms, and service professionals who run on Docodo.
+            Join independent doctors, dentists, dermatologists, pediatricians, and outpatient polyclinics who reclaim their practice with Docodo.
           </p>
           <ul className="space-y-4">
             {perks.map((p) => (
               <li key={p} className="flex items-start gap-3">
-                <CheckCircle2 size={20} className="text-[var(--lime)] mt-0.5 shrink-0" />
+                <CheckCircle2 size={20} className="text-emerald-400 mt-0.5 shrink-0" />
                 <span className="text-[var(--text-secondary)] text-sm">{p}</span>
               </li>
             ))}

@@ -9,19 +9,9 @@ import { Badge } from "@/components/ui/FeedbackElements";
 
 export default function AuditPage() {
   return (
-    <main className="pt-20">
+    <main className="pt-20 bg-[var(--bg-void)] min-h-screen text-white">
       <Nav />
-      <div className="py-24 bg-[var(--bg-void)]">
-        <div className="container">
-          <Badge variant="lime" className="mb-6">Free 50-Point Audit</Badge>
-          <SectionHeading
-            headline="Stop guessing. Start growing."
-            sub="Our comprehensive audit covers your WhatsApp, SEO, and social presence to find hidden revenue leaks."
-            align="left"
-            className="mb-12"
-          />
-        </div>
-        <AuditSection />
+      <AuditSection />
 
         <section className="py-24 bg-[var(--bg-deep)]">
           <div className="container max-w-4xl">
@@ -60,7 +50,6 @@ export default function AuditPage() {
             </div>
           </div>
         </section>
-      </div>
       <Footer />
     </main>
   );

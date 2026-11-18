@@ -13,10 +13,10 @@ export default function ContentRepurposerPage() {
       <Nav />
       <div className="py-24 bg-[var(--bg-void)]">
         <div className="container">
-          <Badge variant="lime" className="mb-6">Tool: Content Repurposer</Badge>
+          <Badge variant="lime" className="mb-6">Clinical Tool: Health Content Repurposer</Badge>
           <SectionHeading
-            headline="Turn one video into a month's worth of content."
-            sub="Save 12+ hours every week by letting AI handle the heavy lifting of content creation."
+            headline="Turn one doctor health talk into a month of patient education."
+            sub="Transform clinical videos, talks, or health seminars into blogs, patient carousels, and wellness newsletters to build patient trust."
             align="left"
             className="mb-12"
           />

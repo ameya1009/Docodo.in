@@ -21,6 +21,8 @@ const iconMap: Record<string, any> = {
 };
 
 const LEGACY_SLUG_MAP: Record<string, string> = {
+  dental: "clinics",
+  "dental-clinics": "clinics",
   salons: "ayurveda",
   spas: "dermatology",
   gyms: "orthopedics",

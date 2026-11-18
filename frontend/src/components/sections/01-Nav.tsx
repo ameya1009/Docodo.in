@@ -43,7 +43,7 @@ export const Nav = () => {
           <span className="font-display font-black text-2xl tracking-tight text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.9)] group-hover:drop-shadow-[0_0_25px_rgba(255,255,255,1)] transition-all">
             DOCODO
           </span>
-          <span className="hidden sm:inline-block text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/30 shadow-[0_0_12px_rgba(255,255,255,0.25)]">
+          <span className="hidden sm:inline-block text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
             Appointment & Patient-Communication Software
           </span>
         </Link>
@@ -116,16 +116,16 @@ export const Nav = () => {
               <Button variant="secondary" size="sm">Login</Button>
             </Link>
             <Link href="/auth/signup">
-              <Button variant="primary" size="sm" className="shadow-[var(--lime-glow-sm)]">
-                Start for Free <ArrowRight size={14} className="ml-1" />
+              <Button variant="primary" size="sm" className="bg-white text-black hover:bg-zinc-100 font-bold shadow-[0_0_15px_rgba(255,255,255,0.25)]">
+                Launch Practice <ArrowRight size={14} className="ml-1" />
               </Button>
             </Link>
           </div>
           
           <Link 
-            href={WHATSAPP_LINK("Hi Docodo team! I want to try the 15-minute booking setup.")}
-            className="p-2 text-[var(--lime)] hover:bg-[var(--lime-ghost)] rounded-full transition-colors"
-            title="Chat on WhatsApp"
+            href={WHATSAPP_LINK("Hi Docodo team! I am a doctor and I want to set up my clinic practice on Docodo.")}
+            className="p-2 text-emerald-400 hover:bg-emerald-500/10 rounded-full transition-colors"
+            title="Chat with Founder on WhatsApp"
           >
             <MessageCircle size={20} />
           </Link>
@@ -171,7 +171,7 @@ export const Nav = () => {
               </div>
 
               <div className="my-6 border-t border-[var(--border-subtle)] pt-4">
-                <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2">Industries</p>
+                <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2 font-mono">Specialties</p>
                 <div className="grid grid-cols-2 gap-2">
                   {VERTICALS.map((v) => (
                     <Link
