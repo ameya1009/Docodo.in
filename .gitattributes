@@ -1,0 +1,6 @@
+docs/** linguist-documentation
+.agents/** linguist-documentation
+*.md linguist-documentation
+frontend/public/llms*.txt linguist-documentation
+frontend/package-lock.json linguist-generated
+supabase/** linguist-language=SQL
