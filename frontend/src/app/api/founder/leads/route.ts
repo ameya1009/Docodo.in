@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     if (lead) {
       // Find or associate with a business
-      let business = await prisma.business.findFirst({
+      const business = await prisma.business.findFirst({
         select: { id: true },
       });
 

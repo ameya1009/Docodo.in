@@ -60,7 +60,7 @@ export async function save15MinuteOnboardingAction(payload: {
   accountEmail?: string;
   accountPassword?: string;
 }) {
-  let session = await auth();
+  const session = await auth();
   let userId = session?.user?.id;
 
   // If user is not yet logged in, attempt to authenticate or create account using provided credentials

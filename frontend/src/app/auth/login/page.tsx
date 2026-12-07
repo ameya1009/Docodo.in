@@ -93,10 +93,11 @@ function LoginForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Doctor / Clinic Email</label>
+            <label htmlFor="login-email" className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Doctor / Clinic Email</label>
             <div className="relative">
               <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
+                id="login-email"
                 name="email"
                 type="email"
                 required
@@ -110,12 +111,13 @@ function LoginForm() {
           {/* Password */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Password</label>
+              <label htmlFor="login-password" className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Password</label>
               <Link href="/auth/forgot" className="text-xs text-[var(--lime)] hover:underline">Forgot password?</Link>
             </div>
             <div className="relative">
               <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
+                id="login-password"
                 name="password"
                 type={showPass ? "text" : "password"}
                 required
@@ -197,7 +199,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-[var(--bg-void)] flex items-center justify-center p-4 relative overflow-hidden">
+    <main className="min-h-screen bg-[var(--bg-void)] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--lime)]/5 blur-[120px] rounded-full" />
@@ -213,6 +215,6 @@ export default function LoginPage() {
           <LoginForm />
         </Suspense>
       </motion.div>
-    </div>
+    </main>
   );
 }

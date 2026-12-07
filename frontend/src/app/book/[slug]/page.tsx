@@ -1,4 +1,5 @@
 import React, { cache } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import BookingPageClient from "./BookingPageClient";
@@ -133,12 +134,12 @@ export default async function BookingPage({ params }: Props) {
             >
               Launch Your Business in 15 Mins →
             </a>
-            <a
+            <Link
               href="/"
               className="w-full py-2.5 bg-[var(--bg-elevated)] text-[var(--text-secondary)] font-semibold rounded-xl text-xs hover:text-white transition-all"
             >
               Return to Docodo Home
-            </a>
+            </Link>
           </div>
         </div>
       </main>

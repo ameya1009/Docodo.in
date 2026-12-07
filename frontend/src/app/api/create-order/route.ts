@@ -17,8 +17,8 @@ export async function POST(req: NextRequest) {
     const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_docodo";
 
     const body = await req.json();
-    const { currency = "INR", bookingId } = body;
-    let { amount, receipt, notes = {} } = body;
+    const { currency = "INR", bookingId, amount, receipt } = body;
+    let { notes = {} } = body;
 
     // 1. REJECT APPOINTMENT BOOKINGS: RBI PA & Direct Settlement Compliance
     if (bookingId || notes?.bookingId || body.orderType === "booking") {

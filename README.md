@@ -35,7 +35,10 @@ Docodo.in/
 │       │   ├── growth-os/        # Omnichannel discovery & content studio (with Simulation Mode)
 │       │   ├── prisma.ts         # Resilient PostgreSQL pool with @prisma/adapter-pg
 │       │   └── razorpay.ts       # Razorpay platform integration
-│       └── tests/                # 17 Vitest test suites (115 unit & integration tests)
+│       └── tests/                # 29 Vitest test files (280 unit & integration tests)
+├── ak/                           # Python assistant core & UI utilities
+├── tests/                        # Python test suite for assistant modules
+├── supabase/                     # PostgreSQL / RLS SQL migrations
 ├── docs/                         # System specifications, runbooks, and audit registers
 └── .agents/                      # Autonomous agent roles & workflow playbooks
 ```
@@ -103,15 +106,16 @@ Open [https://docodo.in](https://docodo.in) in your browser.
 
 ## 🧪 Verification & Test Suite
 
-Run the full automated Vitest test suite (17 suites, 115 tests):
+Run the full automated Vitest test suite (29 test files, 280 tests):
 ```bash
 cd frontend
 npm test
 ```
 
-Run TypeScript compilation check:
+Run ESLint and TypeScript compilation checks:
 ```bash
 cd frontend
+npm run lint
 npx tsc --noEmit
 ```
 

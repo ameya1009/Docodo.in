@@ -37,6 +37,9 @@ jobs:
       - name: Typecheck (tsc)
         run: npx tsc --noEmit
 
+      - name: Lint (eslint)
+        run: npm run lint
+
       - name: Run Test Suite (vitest)
         run: npm test
 

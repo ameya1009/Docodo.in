@@ -102,7 +102,7 @@ export async function getBusinessAnalytics(timeRange: "7D" | "30D" | "90D" | "AL
 
     let grossRevenue = 0;
     let completedBookings = 0;
-    let totalBookings = bookings.length;
+    const totalBookings = bookings.length;
 
     let noShowCount = 0;
     let lostRevenue = 0;

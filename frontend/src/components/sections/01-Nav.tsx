@@ -43,7 +43,7 @@ export const Nav = () => {
           <span className="font-display font-black text-2xl tracking-tight text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.9)] group-hover:drop-shadow-[0_0_25px_rgba(255,255,255,1)] transition-all">
             DOCODO
           </span>
-          <span className="hidden sm:inline-block text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
+          <span className="hidden 2xl:inline-block text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.25)] whitespace-nowrap">
             Appointment & Patient-Communication Software
           </span>
         </Link>
@@ -101,7 +101,7 @@ export const Nav = () => {
               <Link 
                 key={link.label} 
                 href={link.href}
-                className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
               >
                 {link.label}
               </Link>
@@ -110,13 +110,13 @@ export const Nav = () => {
         </div>
 
         {/* Right: CTAs */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="hidden sm:flex items-center gap-3">
             <Link href="/auth/login">
-              <Button variant="secondary" size="sm">Login</Button>
+              <Button variant="secondary" size="sm" className="whitespace-nowrap">Login</Button>
             </Link>
             <Link href="/auth/signup">
-              <Button variant="primary" size="sm" className="bg-white text-black hover:bg-zinc-100 font-bold shadow-[0_0_15px_rgba(255,255,255,0.25)]">
+              <Button variant="primary" size="sm" className="bg-white text-black hover:bg-zinc-100 font-bold shadow-[0_0_15px_rgba(255,255,255,0.25)] whitespace-nowrap">
                 Launch Practice <ArrowRight size={14} className="ml-1" />
               </Button>
             </Link>
