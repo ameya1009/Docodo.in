@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { MessageSquare, X, Send, Sparkles, Bot, Shield, ArrowRight, CornerDownLeft } from "lucide-react";
 import { FAQ_LIST, PRICING_PLANS } from "@/lib/constants";
 
@@ -16,6 +17,7 @@ const INITIAL_GREETING = "Namaste! 🙏 I am the Docodo AI Assistant. I can help
 const OFF_TOPIC_RESPONSE = "I am the dedicated Docodo Assistant AI. I can only answer questions related to Docodo's clinic booking platform, patient appointment systems, WhatsApp automations, pricing, and integrations. How can I assist your clinic or practice?";
 
 export const DocodoQABot: React.FC = () => {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
@@ -63,7 +65,7 @@ export const DocodoQABot: React.FC = () => {
 
     // Specific Intent Matching
     if (q.includes("price") || q.includes("pricing") || q.includes("cost") || q.includes("plan") || q.includes("rate") || q.includes("fee")) {
-      return "Docodo offers 3 simple transparent tiers with 0% commission on your patient appointments:\n\n• Pilot Plan: ₹0 (14-day free pilot, up to 20 bookings)\n• Starter Plan: ₹999/month (unlimited appointments, live booking link, automated WhatsApp confirmations)\n• Growth Plan: ₹2,499/month (custom domain, AI WhatsApp receptionist, 24-hr reminder sequences, revenue analytics).\n\nYou can switch or cancel anytime with no lock-in.";
+      return "Docodo offers 3 simple transparent tiers with 0% commission on your patient appointments:\n\n• Pilot Plan: ₹0 / forever (up to 50 bookings/month)\n• Starter Plan: ₹999/month (unlimited appointments, live booking link, automated WhatsApp confirmations)\n• Growth Plan: ₹2,499/month (custom domain, AI WhatsApp receptionist, 24-hr reminder sequences, revenue analytics).\n\nYou can switch or cancel anytime with no lock-in.";
     }
 
     if (q.includes("setup") || q.includes("15 min") || q.includes("how to start") || q.includes("onboarding") || q.includes("register")) {
@@ -151,6 +153,10 @@ export const DocodoQABot: React.FC = () => {
       handleSend();
     }
   };
+
+  if (pathname?.startsWith("/book/") || pathname?.startsWith("/dashboard")) {
+    return null;
+  }
 
   return (
     <>

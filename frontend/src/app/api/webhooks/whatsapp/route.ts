@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { generateAIResponse } from "@/lib/engines/ai-engine";
 import { DocodoBackendAPI } from "@/lib/api-client";
 import { sendAdminNotification } from "@/lib/notifications";
+import { detectHumanTakeoverIntent, sendTelegramAlert } from "@/lib/telegram";
+import { hasFeature } from "@/lib/services/entitlement-service";
+import { FEATURE_KEYS } from "@/lib/plans-config";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +43,34 @@ export async function GET(request: NextRequest) {
 // 2. POST: Inbound customer message processing & AI response pipeline
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const rawBody = await request.text();
+    const appSecret = process.env.WHATSAPP_APP_SECRET;
+
+    if (appSecret) {
+      const signatureHeader = request.headers.get("x-hub-signature-256") || "";
+      const expectedHex = crypto
+        .createHmac("sha256", appSecret)
+        .update(rawBody)
+        .digest("hex");
+      const expectedSig = `sha256=${expectedHex}`;
+
+      const expectedBuf = Buffer.from(expectedSig, "utf-8");
+      const receivedBuf = Buffer.from(signatureHeader, "utf-8");
+
+      const isValid =
+        expectedBuf.length === receivedBuf.length &&
+        crypto.timingSafeEqual(expectedBuf, receivedBuf);
+
+      if (!isValid) {
+        console.error("[WhatsApp Webhook] Invalid X-Hub-Signature-256 header.");
+        return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
+      }
+    } else if (process.env.NODE_ENV === "production") {
+      console.error("[WhatsApp Webhook] WHATSAPP_APP_SECRET is not configured in production.");
+      return NextResponse.json({ error: "WHATSAPP_APP_SECRET is not configured on server" }, { status: 500 });
+    }
+
+    const body = JSON.parse(rawBody);
 
     const entry = body.entry?.[0];
     const changes = entry?.changes?.[0];
@@ -76,25 +107,8 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // If business not found by receiver phone, find customer's associated business
     if (!business) {
-      const existingCustomer = await prisma.customer.findFirst({
-        where: { phone: { contains: fromPhone.slice(-10) } },
-        include: {
-          business: {
-            include: {
-              services: { where: { isActive: true } },
-              workingHours: true,
-              knowledgeBases: { where: { isActive: true } },
-            },
-          },
-        },
-      });
-      business = existingCustomer?.business || null;
-    }
-
-    if (!business) {
-      console.warn("[WhatsApp Webhook] No registered business matched for phone:", fromPhone);
+      console.warn("[WhatsApp Webhook] No registered business matched for receiver phone:", receiverPhone || fromPhone);
       return NextResponse.json({ status: "UNMATCHED_BUSINESS" }, { status: 200 });
     }
 
@@ -235,22 +249,37 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // 4. Human Handoff Check: Has staff paused the bot?
-    const lowerMessage = messageBody.toLowerCase();
-    const isHumanRequest =
-      lowerMessage.includes("human") ||
-      lowerMessage.includes("doctor") ||
-      lowerMessage.includes("staff") ||
-      lowerMessage.includes("reception") ||
-      lowerMessage.includes("baat karni hai") ||
-      lowerMessage.includes("call me");
+    // 4. Human Handoff Check: Has staff paused the bot or did user ask for takeover?
+    if (conversation.isBotPaused) {
+      console.log(`[WhatsApp Webhook] Bot paused for conversation ${conversation.id}. Awaiting staff reply.`);
+      return NextResponse.json({ status: "BOT_PAUSED_STAFF_TAKEOVER" }, { status: 200 });
+    }
 
-    if (isHumanRequest && !conversation.isBotPaused) {
-      // Pause bot for human takeover
+    const isHumanRequest = detectHumanTakeoverIntent(messageBody);
+
+    if (isHumanRequest) {
+      // Pause bot for human takeover and halt AI auto-reply
       await prisma.conversation.update({
         where: { id: conversation.id },
         data: { isBotPaused: true },
       });
+
+      const recentHistory = await prisma.chatMessage.findMany({
+        where: { conversationId: conversation.id },
+        orderBy: { timestamp: "desc" },
+        take: 5,
+      });
+
+      sendTelegramAlert({
+        eventType: "FOUNDER_TAKEOVER",
+        clinicName: business.name,
+        phone: fromPhone,
+        detectedProblem: messageBody,
+        recentMessages: recentHistory
+          .slice()
+          .reverse()
+          .map((m) => ({ sender: m.sender, text: m.text })),
+      }).catch(() => {});
 
       sendAdminNotification("ENQUIRY", {
         channel: "WHATSAPP_HANDOFF",
@@ -259,15 +288,38 @@ export async function POST(request: NextRequest) {
         message: messageBody,
         timestamp: new Date().toISOString(),
       }).catch(() => {});
+
+      return NextResponse.json({ status: "HUMAN_TAKEOVER_REQUESTED" }, { status: 200 });
     }
 
-    // If bot is currently paused by staff, do NOT auto-reply
-    if (conversation.isBotPaused && !isHumanRequest) {
-      console.log(`[WhatsApp Webhook] Bot paused for conversation ${conversation.id}. Awaiting staff reply.`);
-      return NextResponse.json({ status: "BOT_PAUSED_STAFF_TAKEOVER" }, { status: 200 });
+    // 5. Tier Entitlement Gate: Only invoke AI Assistant on Growth / Concierge plans
+    const hasAiAssistant = await hasFeature(business.id, FEATURE_KEYS.AI_ASSISTANT);
+    if (!hasAiAssistant) {
+      const bookingUrl = `https://docodo.in/book/${business.slug}`;
+      const fallbackReply = `Thank you for messaging *${business.name}*! Book your appointment online anytime here: ${bookingUrl}. Our clinic team will also reply to you shortly.`;
+
+      await prisma.chatMessage.create({
+        data: {
+          conversationId: conversation.id,
+          sender: "BOT",
+          text: fallbackReply,
+          status: "SENT",
+        },
+      });
+
+      await DocodoBackendAPI.dispatchWhatsAppMessage({
+        businessId: business.id,
+        recipientPhone: fromPhone,
+        messageType: "BROADCAST",
+        customMessage: fallbackReply,
+      }).catch((err) => {
+        console.warn("[WhatsApp Webhook] Fallback CTA dispatch notice:", err);
+      });
+
+      return NextResponse.json({ status: "AI_ASSISTANT_NOT_ENABLED" }, { status: 200 });
     }
 
-    // 5. Generate Multilingual AI Reply
+    // 6. Generate Multilingual AI Reply
     const chatHistory = await prisma.chatMessage.findMany({
       where: { conversationId: conversation.id },
       orderBy: { timestamp: "desc" },

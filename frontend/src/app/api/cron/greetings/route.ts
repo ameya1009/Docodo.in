@@ -25,7 +25,8 @@ export async function GET(req: NextRequest) {
         name: true,
         slug: true,
         customers: {
-          select: { id: true, name: true, phone: true, email: true, notes: true, tags: true },
+          where: { optedOut: false },
+          select: { id: true, name: true, phone: true, email: true, notes: true, tags: true, optedOut: true },
           take: 50,
         },
       },
@@ -49,6 +50,7 @@ export async function GET(req: NextRequest) {
       ];
 
       const birthdayCustomers = (biz.customers || []).filter((c) => {
+        if ((c as any).optedOut) return false;
         const text = `${c.notes || ""} ${c.tags || ""}`.toLowerCase();
         const hasBdayWord = /dob|birthday|bday|birth|janm/i.test(text);
         const hasDateMatch = patterns.some((p) => text.includes(p));

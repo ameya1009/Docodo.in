@@ -291,15 +291,33 @@ Provide engaging, high-converting, concise copy suited for Indian customers.`;
 
       const targetNumbers = params.numbers || [];
 
-      // If no explicit numbers provided, load customers for this business
-      let recipients = targetNumbers;
-      if (recipients.length === 0) {
+      // Load opted-out phones for this business (DPDP Act 2023 enforcement - fail closed on DB error)
+      const optedOutCustomers = await prisma.customer.findMany({
+        where: { businessId: params.businessId, optedOut: true },
+        select: { phone: true },
+      });
+      const optedOutSet = new Set(
+        optedOutCustomers.map((c) => c.phone.replace(/[^0-9]/g, "").slice(-10)).filter(Boolean)
+      );
+
+      // If no explicit numbers provided, load non-opted-out customers for this business
+      let recipients = targetNumbers.filter((phone) => {
+        const clean10 = phone.replace(/[^0-9]/g, "").slice(-10);
+        return clean10.length > 0 && !optedOutSet.has(clean10);
+      });
+      if (targetNumbers.length === 0) {
         const customers = await prisma.customer.findMany({
-          where: { businessId: params.businessId },
+          where: { businessId: params.businessId, optedOut: false },
           select: { phone: true },
           take: 500,
         });
-        recipients = customers.map((c) => c.phone).filter(Boolean);
+        recipients = customers
+          .map((c) => c.phone)
+          .filter((phone) => {
+            if (!phone) return false;
+            const clean10 = phone.replace(/[^0-9]/g, "").slice(-10);
+            return !optedOutSet.has(clean10);
+          });
       }
 
       if (recipients.length === 0) {

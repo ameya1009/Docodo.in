@@ -1,8 +1,28 @@
 import { MetadataRoute } from "next";
 import { SITE_CONFIG } from "@/lib/metadata";
 import { VERTICALS } from "@/lib/constants";
+import { prisma } from "@/lib/prisma";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function toUrlSegment(value: string): string {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const DEFAULT_STATE_CITIES = [
+  { state: "maharashtra", city: "pune" },
+  { state: "maharashtra", city: "mumbai" },
+  { state: "maharashtra", city: "nagpur" },
+  { state: "maharashtra", city: "nashik" },
+  { state: "maharashtra", city: "thane" },
+  { state: "maharashtra", city: "kolhapur" },
+  { state: "maharashtra", city: "solapur" },
+  { state: "maharashtra", city: "aurangabad" },
+];
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseRoutes: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }> = [
     { path: "", priority: 1.0, changeFrequency: "daily" },
     { path: "/features", priority: 0.9, changeFrequency: "weekly" },
@@ -20,18 +40,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/case-studies", priority: 0.8, changeFrequency: "monthly" },
     { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
     { path: "/privacy", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/privacy-policy", priority: 0.6, changeFrequency: "monthly" },
     { path: "/terms", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/terms-of-service", priority: 0.6, changeFrequency: "monthly" },
     { path: "/refund-policy", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/refunds", priority: 0.6, changeFrequency: "monthly" },
     { path: "/onboarding", priority: 0.95, changeFrequency: "weekly" },
     { path: "/automations", priority: 0.85, changeFrequency: "weekly" },
     { path: "/integrations", priority: 0.85, changeFrequency: "weekly" },
     { path: "/checkout", priority: 0.8, changeFrequency: "weekly" },
     { path: "/auth/signup", priority: 0.9, changeFrequency: "monthly" },
     { path: "/auth/login", priority: 0.7, changeFrequency: "monthly" },
-    { path: "/book/docodo-wellness-mumbai", priority: 0.8, changeFrequency: "daily" },
   ];
 
   const verticalRoutes = VERTICALS.map((v) => ({
@@ -40,13 +56,52 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly" as const,
   }));
 
-  const allRoutes = [...baseRoutes, ...verticalRoutes];
+  let publishedBusinesses: Array<{ slug: string; city: string | null; state: string | null; updatedAt?: Date }> = [];
+  try {
+    publishedBusinesses = await prisma.business.findMany({
+      where: { isPublished: true },
+      select: { slug: true, city: true, state: true, updatedAt: true },
+      take: 1000,
+    });
+  } catch {
+    publishedBusinesses = [];
+  }
 
-  return allRoutes.map((route) => ({
+  const businessRoutes: MetadataRoute.Sitemap = publishedBusinesses.map((biz) => ({
+    url: `${SITE_CONFIG.url}/book/${biz.slug}`,
+    lastModified: biz.updatedAt ? new Date(biz.updatedAt) : new Date(),
+    changeFrequency: "daily",
+    priority: 0.85,
+  }));
+
+  const cityPairs = new Map<string, { state: string; city: string }>();
+  for (const item of DEFAULT_STATE_CITIES) {
+    cityPairs.set(`${item.state}/${item.city}`, item);
+  }
+  for (const biz of publishedBusinesses) {
+    if (biz.city) {
+      const stateSeg = toUrlSegment(biz.state || "maharashtra");
+      const citySeg = toUrlSegment(biz.city);
+      if (stateSeg && citySeg) {
+        cityPairs.set(`${stateSeg}/${citySeg}`, { state: stateSeg, city: citySeg });
+      }
+    }
+  }
+
+  const clinicCityRoutes: MetadataRoute.Sitemap = Array.from(cityPairs.values()).map(({ state, city }) => ({
+    url: `${SITE_CONFIG.url}/clinics/${state}/${city}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.85,
+  }));
+
+  const staticEntries: MetadataRoute.Sitemap = [...baseRoutes, ...verticalRoutes].map((route) => ({
     url: `${SITE_CONFIG.url}${route.path}`,
     lastModified: new Date(),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
+
+  return [...staticEntries, ...clinicCityRoutes, ...businessRoutes];
 }
 

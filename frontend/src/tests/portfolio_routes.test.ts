@@ -98,8 +98,8 @@ describe("Portfolio Route & Fallback Coverage", () => {
       const req = new NextRequest("https://docodo.in/api/create-order", {
         method: "POST",
         body: JSON.stringify({
-          planId: "growth",
-          planName: "Growth Plan",
+          planId: "starter",
+          planName: "Starter Plan",
           amount: 99900.4,
           currency: "inr",
           receipt: longReceipt,
@@ -126,22 +126,17 @@ describe("Portfolio Route & Fallback Coverage", () => {
       expect(data.order_id).toBe("order_saas_001");
       expect(data.currency).toBe("INR");
       expect(data.receipt.length).toBeLessThanOrEqual(40);
-      expect(data.plan_id).toBe("growth");
+      expect(data.plan_id).toBe("starter");
     });
   });
 
   describe("BookingPage (/book/[slug]) Unclaimed Storefront Fallback", () => {
-    it("renders Business Not Found with slug and Return to Docodo Home link when business is missing", async () => {
-      const element = await BookingPage({
-        params: Promise.resolve({ slug: "demo-missing-clinic" }),
-      });
-      const html = renderToStaticMarkup(element);
-
-      expect(html).toContain("Business Not Found");
-      expect(html).toContain("/demo-missing-clinic");
-      expect(html).toContain("/onboarding?slug=demo-missing-clinic");
-      expect(html).toContain('href="/"');
-      expect(html).toContain("Return to Docodo Home");
+    it("invokes Next.js notFound() (HTTP 404) when business is missing or unpublished", async () => {
+      await expect(
+        BookingPage({
+          params: Promise.resolve({ slug: "demo-missing-clinic" }),
+        })
+      ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
     });
   });
 });

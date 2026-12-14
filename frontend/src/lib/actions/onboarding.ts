@@ -138,6 +138,21 @@ export async function save15MinuteOnboardingAction(payload: {
     };
   }
 
+  const cleanPhone = (payload.phone || "").trim();
+  const cleanCity = (payload.city || "").trim();
+  if (cleanPhone.replace(/\D/g, "").length < 10) {
+    return {
+      success: false,
+      error: "Please enter a valid 10-digit clinic phone number.",
+    };
+  }
+  if (cleanCity.length < 2) {
+    return {
+      success: false,
+      error: "Please enter your clinic city.",
+    };
+  }
+
   const startedAtDate = payload.startedAt ? new Date(payload.startedAt) : new Date();
   const completedAtDate = new Date();
   const diffMs = completedAtDate.getTime() - startedAtDate.getTime();
@@ -173,10 +188,10 @@ export async function save15MinuteOnboardingAction(payload: {
         data: {
           name: rawName,
           industry: (payload.category || "General").trim(),
-          phone: (payload.phone || "+91 9000000000").trim(),
-          whatsapp: (payload.whatsapp || payload.phone || "+91 9000000000").trim(),
+          phone: cleanPhone,
+          whatsapp: (payload.whatsapp || cleanPhone).trim(),
           address: payload.address?.trim() || null,
-          city: (payload.city || "Pune").trim(),
+          city: cleanCity,
           instagram: payload.instagram?.trim() || null,
           isPublished: true,
           onboardingComplete: true,
@@ -194,10 +209,10 @@ export async function save15MinuteOnboardingAction(payload: {
           name: rawName,
           slug: finalSlug,
           industry: (payload.category || "General").trim(),
-          phone: (payload.phone || "+91 9000000000").trim(),
-          whatsapp: (payload.whatsapp || payload.phone || "+91 9000000000").trim(),
+          phone: cleanPhone,
+          whatsapp: (payload.whatsapp || cleanPhone).trim(),
           address: payload.address?.trim() || null,
-          city: (payload.city || "Pune").trim(),
+          city: cleanCity,
           instagram: payload.instagram?.trim() || null,
           isPublished: true,
           onboardingComplete: true,
@@ -347,10 +362,10 @@ export async function save15MinuteOnboardingAction(payload: {
           name: rawName,
           slug: result.slug,
           industry: (payload.category || "General").trim(),
-          phone: (payload.phone || "+91 9000000000").trim(),
-          whatsapp: (payload.whatsapp || payload.phone || "+91 9000000000").trim(),
+          phone: cleanPhone,
+          whatsapp: (payload.whatsapp || cleanPhone).trim(),
           address: payload.address?.trim() || null,
-          city: (payload.city || "Pune").trim(),
+          city: cleanCity,
           isPublished: true,
           onboardingComplete: true,
           onboardingStep: 5,
@@ -363,10 +378,10 @@ export async function save15MinuteOnboardingAction(payload: {
           name: rawName,
           slug: result.slug,
           industry: (payload.category || "General").trim(),
-          phone: (payload.phone || "+91 9000000000").trim(),
-          whatsapp: (payload.whatsapp || payload.phone || "+91 9000000000").trim(),
+          phone: cleanPhone,
+          whatsapp: (payload.whatsapp || cleanPhone).trim(),
           address: payload.address?.trim() || null,
-          city: (payload.city || "Pune").trim(),
+          city: cleanCity,
           isPublished: true,
           onboardingComplete: true,
           onboardingStep: 5,
@@ -460,19 +475,27 @@ export async function saveBusinessInfo(rawInput: {
   return { businessId: business.id, slug: business.slug };
 }
 
-// Step 2: Save design style with Zod validation
+// Step 2: Save design style with Zod validation & ownership check
 export async function saveBusinessStyle(businessId: string, style: string) {
   const session = await auth();
-  if (!session?.user) throw new Error("Unauthorized");
+  if (!session?.user?.id) throw new Error("Unauthorized");
 
   const validated = BusinessStyleSchema.parse({ businessId, style });
+  const biz = await prisma.business.findUnique({
+    where: { id: validated.businessId },
+    select: { ownerId: true },
+  });
+  if (!biz || biz.ownerId !== session.user.id) {
+    throw new Error("Forbidden: you do not have access to this business.");
+  }
+
   await prisma.business.update({
     where: { id: validated.businessId },
     data: { style: validated.style, onboardingStep: 3 },
   });
 }
 
-// Step 3: Save visual theme tokens with Zod validation
+// Step 3: Save visual theme tokens with Zod validation & ownership check
 export async function saveBusinessTheme(businessId: string, rawInput: {
   primaryColor: string;
   accentColor: string;
@@ -481,9 +504,17 @@ export async function saveBusinessTheme(businessId: string, rawInput: {
   darkMode: boolean;
 }) {
   const session = await auth();
-  if (!session?.user) throw new Error("Unauthorized");
+  if (!session?.user?.id) throw new Error("Unauthorized");
 
   const validated = BusinessThemeSchema.parse({ businessId, ...rawInput });
+  const biz = await prisma.business.findUnique({
+    where: { id: validated.businessId },
+    select: { ownerId: true },
+  });
+  if (!biz || biz.ownerId !== session.user.id) {
+    throw new Error("Forbidden: you do not have access to this business.");
+  }
+
   await prisma.business.update({
     where: { id: validated.businessId },
     data: {
@@ -499,10 +530,27 @@ export async function saveBusinessTheme(businessId: string, rawInput: {
 
 // ─── PRODUCTION BUSINESS LAUNCH ENGINE EXECUTORS (ZERO PLACEHOLDERS / MOCKS) ───
 
+async function assertBusinessOwnership(businessId: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Unauthorized");
+  }
+  const business = await prisma.business.findUnique({
+    where: { id: businessId },
+    include: { services: true, workingHours: true },
+  });
+  if (!business) {
+    throw new Error("Business record not found in DB");
+  }
+  if (business.ownerId !== session.user.id) {
+    throw new Error("Forbidden: you do not have access to this business.");
+  }
+  return business;
+}
+
 export async function launchStep1_Website(rawBusinessId: string) {
   const { businessId } = LaunchEngineStepSchema.parse({ businessId: rawBusinessId });
-  const business = await prisma.business.findUnique({ where: { id: businessId } });
-  if (!business) throw new Error("Business record not found in DB");
+  const business = await assertBusinessOwnership(businessId);
 
   // Ensure persistent website config exists in DB
   const defaultWebsiteConfig = JSON.stringify({
@@ -528,11 +576,7 @@ export async function launchStep1_Website(rawBusinessId: string) {
 
 export async function launchStep2_BookingSystem(rawBusinessId: string) {
   const { businessId } = LaunchEngineStepSchema.parse({ businessId: rawBusinessId });
-  const business = await prisma.business.findUnique({
-    where: { id: businessId },
-    include: { services: true, workingHours: true },
-  });
-  if (!business) throw new Error("Business not found in DB");
+  const business = await assertBusinessOwnership(businessId);
 
   const defaultServices = getDefaultServices(business.industry);
   if (business.services.length === 0 && defaultServices.length > 0) {
@@ -554,8 +598,7 @@ export async function launchStep2_BookingSystem(rawBusinessId: string) {
 
 export async function launchStep3_CRM(rawBusinessId: string) {
   const { businessId } = LaunchEngineStepSchema.parse({ businessId: rawBusinessId });
-  const business = await prisma.business.findUnique({ where: { id: businessId } });
-  if (!business) throw new Error("Business not found in DB");
+  const business = await assertBusinessOwnership(businessId);
 
   if (business.phone) {
     await prisma.customer.upsert({
@@ -584,8 +627,7 @@ export async function launchStep3_CRM(rawBusinessId: string) {
 
 export async function launchStep4_SEOMetadata(rawBusinessId: string) {
   const { businessId } = LaunchEngineStepSchema.parse({ businessId: rawBusinessId });
-  const business = await prisma.business.findUnique({ where: { id: businessId } });
-  if (!business) throw new Error("Business not found in DB");
+  const business = await assertBusinessOwnership(businessId);
 
   const { seoTitle, seoDesc } = generateSEOMetadata(business.name, business.industry, business.city);
 
@@ -599,8 +641,7 @@ export async function launchStep4_SEOMetadata(rawBusinessId: string) {
 
 export async function launchStep5_AIContent(rawBusinessId: string) {
   const { businessId } = LaunchEngineStepSchema.parse({ businessId: rawBusinessId });
-  const business = await prisma.business.findUnique({ where: { id: businessId } });
-  if (!business) throw new Error("Business not found in DB");
+  const business = await assertBusinessOwnership(businessId);
 
   const apiKey = process.env.GEMINI_API_KEY;
   const fallback = getFallbackAIContent(business.name, business.industry, business.city, business.address);
@@ -652,8 +693,7 @@ Generate a JSON object with strictly these keys:
 
 export async function launchStep6_Analytics(rawBusinessId: string) {
   const { businessId } = LaunchEngineStepSchema.parse({ businessId: rawBusinessId });
-  const business = await prisma.business.findUnique({ where: { id: businessId } });
-  if (!business) throw new Error("Business not found in DB");
+  const business = await assertBusinessOwnership(businessId);
 
   await prisma.business.update({
     where: { id: businessId },

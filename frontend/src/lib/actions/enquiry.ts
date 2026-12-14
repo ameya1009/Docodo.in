@@ -3,8 +3,31 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
-
+import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
+
+const PublicEnquirySchema = z.object({
+  businessId: z.string().min(1, "Business ID is required"),
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(80, "Name is too long"),
+  phone: z
+    .string()
+    .trim()
+    .refine((val) => val.replace(/\D/g, "").length >= 10, "Valid 10-digit mobile number is required"),
+  serviceName: z.string().trim().max(120).optional(),
+  message: z.string().trim().max(1000).optional(),
+});
+
+const ClinicDemoWalkthroughSchema = z.object({
+  doctorName: z.string().trim().min(2, "Doctor name is required").max(80),
+  clinicName: z.string().trim().max(120).optional().default(""),
+  specialty: z.string().trim().min(2, "Specialty is required").max(80),
+  phone: z
+    .string()
+    .trim()
+    .refine((val) => val.replace(/\D/g, "").length >= 10, "Valid 10-digit mobile number is required"),
+  preferredTime: z.string().trim().min(2, "Preferred callback window is required").max(80),
+  consultationRooms: z.string().trim().max(20).optional(),
+});
 
 export async function createPublicEnquiry(rawInput: {
   businessId: string;
@@ -13,11 +36,11 @@ export async function createPublicEnquiry(rawInput: {
   serviceName?: string;
   message?: string;
 }) {
-  const { businessId, name, phone, serviceName, message } = rawInput;
-
-  if (!businessId || !name?.trim() || !phone?.trim()) {
-    throw new Error("Name and Phone are required to send an enquiry.");
+  const parsed = PublicEnquirySchema.safeParse(rawInput);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || "Invalid enquiry input.");
   }
+  const { businessId, name, phone, serviceName, message } = parsed.data;
 
   const rateLimit = checkRateLimit(`enquiry:${businessId}:${phone.trim()}`, {
     maxTokens: 5,
@@ -128,14 +151,17 @@ export async function requestClinicDemoWalkthrough(formData: {
   preferredTime: string;
   consultationRooms?: string;
 }) {
-  const { doctorName, clinicName, specialty, phone, preferredTime, consultationRooms } = formData;
-
-  if (!doctorName?.trim() || !phone?.trim()) {
-    throw new Error("Doctor name and mobile number are required for the live demo walkthrough.");
+  const parsed = ClinicDemoWalkthroughSchema.safeParse(formData);
+  if (!parsed.success) {
+    throw new Error(
+      parsed.error.issues[0]?.message ||
+        "Doctor name and valid mobile number are required for the live demo walkthrough."
+    );
   }
+  const { doctorName, clinicName, specialty, phone, preferredTime, consultationRooms } = parsed.data;
 
   // Rate limit demo submissions per phone
-  const rateLimit = checkRateLimit(`demo_walkthrough:${phone.trim()}`, {
+  const rateLimit = checkRateLimit(`demo_walkthrough:${phone}`, {
     maxTokens: 3,
     intervalMs: 60_000,
   });
@@ -143,77 +169,75 @@ export async function requestClinicDemoWalkthrough(formData: {
     throw new Error("A demo callback has already been requested for this number. Our doctor onboarding team will call you shortly.");
   }
 
-  try {
-    // Corporate platform demo isolation: do not attach marketing leads to arbitrary merchant tenants
-    let platformBiz = await prisma.business.findFirst({
-      where: { slug: "docodo-corporate" },
+  // Corporate platform demo isolation: do not attach marketing leads to arbitrary merchant tenants
+  let platformBiz = await prisma.business.findFirst({
+    where: { slug: "docodo-corporate" },
+    select: { id: true },
+  });
+
+  if (!platformBiz) {
+    // Find admin user or first owner to associate corporate platform container
+    const adminUser = (await prisma.user?.findFirst?.({
+      where: { email: "demo@docodo.in" },
       select: { id: true },
-    });
+    })) || (await prisma.user?.findFirst?.({ select: { id: true } }));
 
-    if (!platformBiz) {
-      // Find admin user or first owner to associate corporate platform container
-      const adminUser = await prisma.user.findFirst({
-        where: { email: "demo@docodo.in" },
-        select: { id: true },
-      }) || await prisma.user.findFirst({ select: { id: true } });
-
-      if (adminUser) {
-        platformBiz = await prisma.business.create({
-          data: {
-            slug: "docodo-corporate",
-            name: "Docodo Technologies Corporate",
-            industry: "technology",
-            ownerId: adminUser.id,
-            isPublished: false,
-            phone: "+919284310604",
-            email: "ameyakshirsagar@docodo.in",
-          },
-          select: { id: true },
-        }).catch(() => null);
-      }
-    }
-
-    if (platformBiz) {
-      await prisma.enquiry.create({
+    if (adminUser && prisma.business?.create) {
+      platformBiz = await prisma.business.create({
         data: {
-          businessId: platformBiz.id,
-          name: `${doctorName.trim()} (${clinicName.trim() || specialty})`,
-          phone: phone.trim(),
-          serviceName: `Live Demo: ${specialty}`,
-          message: `Specialty: ${specialty} | Rooms: ${consultationRooms || "1"} | Preferred Window: ${preferredTime}`,
-          status: "NEW",
+          slug: "docodo-corporate",
+          name: "Docodo Technologies Corporate",
+          industry: "technology",
+          ownerId: adminUser.id,
+          isPublished: false,
+          phone: "+919284310604",
+          email: "ameyakshirsagar@docodo.in",
         },
+        select: { id: true },
       });
     }
+  }
 
-    // Persist into omnichannel LeadEntity table for centralized growth CRM tracking
+  if (platformBiz) {
+    await prisma.enquiry.create({
+      data: {
+        businessId: platformBiz.id,
+        name: `${doctorName} (${clinicName || specialty})`,
+        phone,
+        serviceName: `Live Demo: ${specialty}`,
+        message: `Specialty: ${specialty} | Rooms: ${consultationRooms || "1"} | Preferred Window: ${preferredTime}`,
+        status: "NEW",
+      },
+    });
+  }
+
+  // Persist into omnichannel LeadEntity table for centralized growth CRM tracking
+  if (prisma.leadEntity?.create) {
     await prisma.leadEntity.create({
       data: {
-        canonicalName: `${doctorName.trim()} (${clinicName.trim() || specialty})`,
-        normalizedPhone: phone.trim(),
+        canonicalName: `${doctorName} (${clinicName || specialty})`,
+        normalizedPhone: phone,
         industry: "healthcare",
-        category: specialty.trim(),
+        category: specialty,
         crmStage: "demo",
         primarySource: "clinic_demo_walkthrough",
         notes: `Rooms: ${consultationRooms || "1"} | Preferred Window: ${preferredTime}`,
       },
-    }).catch(() => null);
-
-    // Dispatch instant internal email alert to sales (ameyakshirsagar@docodo.in) via Resend
-    const { sendAdminNotification } = await import("@/lib/notifications");
-    await sendAdminNotification("ENQUIRY", {
-      type: "CLINIC_DEMO_WALKTHROUGH",
-      doctorName: doctorName.trim(),
-      clinicName: clinicName.trim() || specialty,
-      specialty: specialty.trim(),
-      phone: phone.trim(),
-      preferredTime: preferredTime.trim(),
-      consultationRooms: consultationRooms || "1",
-      submittedAt: new Date().toISOString(),
     });
-  } catch (err) {
-    console.warn("[Demo Walkthrough] Enquiry processing notice:", err);
   }
+
+  // Dispatch instant internal email alert to sales (ameyakshirsagar@docodo.in) via Resend
+  const { sendAdminNotification } = await import("@/lib/notifications");
+  await sendAdminNotification("ENQUIRY", {
+    type: "CLINIC_DEMO_WALKTHROUGH",
+    doctorName,
+    clinicName: clinicName || specialty,
+    specialty,
+    phone,
+    preferredTime,
+    consultationRooms: consultationRooms || "1",
+    submittedAt: new Date().toISOString(),
+  });
 
   return {
     success: true,

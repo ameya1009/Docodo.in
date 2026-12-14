@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { razorpay } from "@/lib/razorpay";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { PLANS_CONFIG, PLAN_IDS, resolvePlan } from "@/lib/plans-config";
 
 export const dynamic = "force-dynamic";
 
@@ -44,13 +46,71 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const resolvedPlan = resolvePlan(String(planId));
+    const cleanPlanId = String(planId).toLowerCase().trim();
+    const isExplicitPaidPlan =
+      cleanPlanId.includes("starter") ||
+      cleanPlanId.includes("growth") ||
+      cleanPlanId.includes("pro") ||
+      cleanPlanId.includes("enterprise") ||
+      cleanPlanId.includes("setup") ||
+      cleanPlanId.includes("concierge");
+
+    if (!isExplicitPaidPlan || resolvedPlan.id === PLAN_IDS.PILOT || resolvedPlan.price <= 0) {
+      return NextResponse.json(
+        {
+          error: "Invalid or free plan selected. Only paid SaaS plans can be ordered via Razorpay.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Server-side authoritative price lookup (never trust client-supplied amount)
+    let authoritativePriceInr = PLANS_CONFIG[resolvedPlan.id].price;
+    const contractId = notes?.contractId || body.contractId;
+    if (contractId) {
+      const contract = await prisma.clinicContract.findUnique({
+        where: { id: String(contractId) },
+        select: { id: true, setupFeeInr: true },
+      }).catch(() => null);
+
+      if (!contract) {
+        return NextResponse.json(
+          { error: "Invalid contractId specified for setup order." },
+          { status: 400 }
+        );
+      }
+      if (resolvedPlan.id === PLAN_IDS.CONCIERGE && contract.setupFeeInr > 0) {
+        authoritativePriceInr = contract.setupFeeInr;
+      }
+    }
+
+    const expectedAmountInPaise = Math.round(authoritativePriceInr * 100);
+    if (amount !== undefined && amount !== null) {
+      const clientAmountInPaise = Number(amount);
+      if (!clientAmountInPaise || isNaN(clientAmountInPaise) || clientAmountInPaise < 100) {
+        return NextResponse.json(
+          { error: "Invalid amount. Minimum amount is 100 paise (₹1.00)." },
+          { status: 400 }
+        );
+      }
+      if (Math.round(clientAmountInPaise) !== expectedAmountInPaise) {
+        return NextResponse.json(
+          {
+            error: `Amount mismatch: expected ${expectedAmountInPaise} paise for plan ${resolvedPlan.id}.`,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const session = await auth();
     const userId = session?.user?.id || body.userId;
 
     notes = {
       ...notes,
-      planId: String(planId),
-      planName: notes.planName || body.planName || String(planId),
+      planId: resolvedPlan.id,
+      planName: notes.planName || body.planName || resolvedPlan.name,
       customerEmail: notes.customerEmail || body.customerEmail || session?.user?.email || "",
       customerPhone: notes.customerPhone || body.customerPhone || "",
       customerName: notes.customerName || body.customerName || session?.user?.name || "",
@@ -58,18 +118,9 @@ export async function POST(req: NextRequest) {
       userId: userId || "",
     };
 
-    // Validation: amount is mandatory and must be an integer >= 100 paise (₹1.00)
-    const amountInPaise = Number(amount);
-    if (!amountInPaise || isNaN(amountInPaise) || amountInPaise < 100) {
-      return NextResponse.json(
-        { error: "Invalid amount. Minimum amount is 100 paise (₹1.00)." },
-        { status: 400 }
-      );
-    }
-
     const orderOptions = {
-      amount: Math.round(amountInPaise),
-      currency: currency.toUpperCase(),
+      amount: expectedAmountInPaise,
+      currency: String(currency || "INR").toUpperCase(),
       receipt: (receipt || `rcpt_plan_${Date.now()}`).slice(0, 40),
       notes: notes,
     };

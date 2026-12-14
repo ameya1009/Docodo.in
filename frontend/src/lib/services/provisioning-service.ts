@@ -136,6 +136,15 @@ export async function provisionStarter(businessId: string, metadata: Provisionin
     } catch {}
   }
 
+  try {
+    await client.business.update({
+      where: { id: businessId },
+      data: { isPublished: true },
+    });
+  } catch (bizUpdateErr) {
+    console.warn("[provisioning] Starter business activation update handled:", bizUpdateErr);
+  }
+
   await recalculateEntitlements(businessId, client);
   return { success: true, plan: PLAN_IDS.STARTER };
 }
@@ -196,6 +205,15 @@ export async function provisionGrowth(businessId: string, metadata: Provisioning
         data: { plan: "GROWTH" },
       });
     } catch {}
+  }
+
+  try {
+    await client.business.update({
+      where: { id: businessId },
+      data: { isPublished: true },
+    });
+  } catch (bizUpdateErr) {
+    console.warn("[provisioning] Growth business activation update handled:", bizUpdateErr);
   }
 
   await recalculateEntitlements(businessId, client);
@@ -264,8 +282,17 @@ export async function provisionConcierge(businessId: string, metadata: Provision
 
   const biz = await client.business.findUnique({
     where: { id: businessId },
-    select: { ownerId: true },
+    select: { ownerId: true, name: true, phone: true, email: true, slug: true },
   }).catch((err: any) => { console.error('[provisioning]', err); throw err; });
+
+  try {
+    await client.business.update({
+      where: { id: businessId },
+      data: { isPublished: true },
+    });
+  } catch (bizUpdateErr) {
+    console.warn("[provisioning] Concierge business activation update handled:", bizUpdateErr);
+  }
 
   const targetUserId = metadata.userId || biz?.ownerId;
   if (targetUserId) {
@@ -284,6 +311,29 @@ export async function provisionConcierge(businessId: string, metadata: Provision
   }
 
   await recalculateEntitlements(businessId, client);
+
+  // Immediately notify specialist (Ameya Kshirsagar) of the ₹4,999 Done-For-You Setup order
+  try {
+    const { sendTelegramAlert } = await import("@/lib/telegram");
+    await sendTelegramAlert({
+      eventType: "CONCIERGE_ORDER_CREATED",
+      clinicName: biz?.name || `Business ${businessId}`,
+      phone: biz?.phone || null,
+      email: biz?.email || null,
+      detectedProblem: "Done-For-You Setup (₹4,999) — PAYMENT_CAPTURED",
+      metadata: {
+        Plan: "Done-For-You Setup (₹4,999)",
+        Specialist: "Ameya Kshirsagar (+91 9284310604)",
+        OrderId: conciergeOrder?.id || metadata.orderId || "N/A",
+        PaymentId: metadata.paymentId || "N/A",
+        Event: "CONCIERGE_ORDER_CREATED / PAYMENT_CAPTURED",
+      },
+    }).catch((err) => {
+      console.warn("[provisioning] Concierge Telegram alert failed:", err);
+    });
+  } catch (alertErr) {
+    console.warn("[provisioning] Concierge Telegram alert error:", alertErr);
+  }
 
   return {
     success: true,

@@ -26,7 +26,7 @@ export const Hero = () => {
           
           {/* Eyebrow & Clinician Cohort Badge */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[var(--bg-surface)]/90 backdrop-blur-xl border border-emerald-500/30 text-xs font-semibold mb-8 shadow-[0_0_20px_rgba(16,185,129,0.12)] hover:border-emerald-400/50 transition-colors"
@@ -39,7 +39,7 @@ export const Hero = () => {
 
           {/* Primary Headline */}
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
             className="font-display font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-white leading-[1.08] mb-6"
@@ -52,7 +52,7 @@ export const Hero = () => {
 
           {/* Supporting Subheadline */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-base sm:text-xl text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-10 font-normal"
@@ -62,7 +62,7 @@ export const Hero = () => {
 
           {/* Action CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-12"
@@ -89,7 +89,7 @@ export const Hero = () => {
 
           {/* Clinical Value Micro-Points */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.4 }}
             className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 text-xs text-[var(--text-muted)] font-medium mb-16"

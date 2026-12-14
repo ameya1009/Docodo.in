@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { DocodoBackendAPI } from "@/lib/api-client";
 import { sendBookingConfirmationEmail } from "@/lib/notifications";
+import { hasFeature } from "@/lib/services/entitlement-service";
+import { FEATURE_KEYS } from "@/lib/plans-config";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,7 @@ export async function GET(request: NextRequest) {
     let dispatched24h = 0;
     let dispatched2h = 0;
     let skippedOptOut = 0;
+    let skippedEntitlement = 0;
     let failedCount = 0;
 
     const BATCH_SIZE = 10;
@@ -59,6 +62,20 @@ export async function GET(request: NextRequest) {
     });
 
     const process24hBooking = async (booking: typeof upcoming24hBookings[number]): Promise<void> => {
+      // Gate pre-visit reminders by plan entitlement (Growth / Concierge only)
+      const hasRemindersEntitlement = await hasFeature(
+        booking.businessId,
+        FEATURE_KEYS.PREVISIT_REMINDERS
+      );
+      if (!hasRemindersEntitlement) {
+        skippedEntitlement++;
+        await prisma.booking.update({
+          where: { id: booking.id },
+          data: { reminderSent: true },
+        }).catch(() => {});
+        return;
+      }
+
       // Check if patient opted out
       if (booking.customer?.optedOut) {
         skippedOptOut++;
@@ -152,6 +169,20 @@ export async function GET(request: NextRequest) {
     });
 
     const process2hBooking = async (booking: typeof eligible2hBookings[number]): Promise<void> => {
+      // Gate pre-visit reminders by plan entitlement (Growth / Concierge only)
+      const hasRemindersEntitlement = await hasFeature(
+        booking.businessId,
+        FEATURE_KEYS.PREVISIT_REMINDERS
+      );
+      if (!hasRemindersEntitlement) {
+        skippedEntitlement++;
+        await prisma.booking.update({
+          where: { id: booking.id },
+          data: { reminder2hSent: true },
+        }).catch(() => {});
+        return;
+      }
+
       // Check if patient opted out
       if (booking.customer?.optedOut) {
         skippedOptOut++;
@@ -205,6 +236,7 @@ export async function GET(request: NextRequest) {
       reminders24hSent: dispatched24h,
       reminders2hSent: dispatched2h,
       skippedOptOut,
+      skippedEntitlement,
       failed: failedCount,
     });
   } catch (error: unknown) {

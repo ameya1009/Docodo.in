@@ -75,19 +75,23 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
 
   const isDayOpen = (date: Date) => {
     const dayKey = Object.keys(DAY_MAP).find(k => DAY_MAP[k] === date.getDay());
-    const wh = business.workingHours?.find((h: any) => h.day === dayKey);
-    return wh?.isOpen ?? true;
+    const wh = business.workingHours?.find((h: any) => h.day?.slice(0, 3).toUpperCase() === dayKey);
+    return wh?.isOpen ?? false;
   };
 
   const getAvailableSlots = (dateStr: string) => {
     if (!selectedService) return [];
     const d = new Date(dateStr + "T00:00:00");
     const dayKey = Object.keys(DAY_MAP).find(k => DAY_MAP[k] === d.getDay());
-    const wh = business.workingHours?.find((h: any) => h.day === dayKey);
+    const wh = business.workingHours?.find((h: any) => h.day?.slice(0, 3).toUpperCase() === dayKey);
     if (!wh?.isOpen) return [];
 
     const existingOnDate = bookedSlots
-      .filter((b) => b.date === dateStr)
+      .filter((b) => {
+        if (b.date !== dateStr) return false;
+        if (selectedStaff?.id && b.staffId && b.staffId !== selectedStaff.id) return false;
+        return true;
+      })
       .map((b) => ({ startTime: b.startTime, endTime: b.endTime, status: b.status || "CONFIRMED" }));
 
     return generateAvailableTimeSlots(

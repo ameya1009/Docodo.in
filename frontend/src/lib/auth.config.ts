@@ -1,9 +1,14 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 
+const authSecret =
+  process.env.AUTH_SECRET ||
+  process.env.NEXTAUTH_SECRET ||
+  (process.env.NODE_ENV !== "production" ? "docodo-dev-auth-secret-key-32-chars-minimum" : undefined);
+
 export const authConfig: NextAuthConfig = {
   trustHost: true,
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "docodo-production-auth-secret-key-32-chars-minimum",
+  secret: authSecret,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/auth/login",
@@ -23,14 +28,18 @@ export const authConfig: NextAuthConfig = {
         ? "https://docodo.in"
         : rawOrigin;
 
-      // Protect dashboard routes with explicit host redirect to avoid localhost fallback
-      if (pathname.startsWith("/dashboard")) {
+      // Protect dashboard and onboarding routes (except public activation if any)
+      const isProtectedRoute =
+        pathname.startsWith("/dashboard") ||
+        (pathname.startsWith("/onboarding") && !pathname.startsWith("/onboarding/activate"));
+
+      if (isProtectedRoute) {
         if (!isLoggedIn) {
           const redirectUrl = new URL("/auth/login", canonicalOrigin);
           redirectUrl.searchParams.set("callbackUrl", pathname);
           return NextResponse.redirect(redirectUrl);
         }
-        // Enforce canonical production domain when accessing dashboard from localhost
+        // Enforce canonical production domain when accessing protected routes from localhost
         if (nextUrl.hostname === "localhost" || nextUrl.hostname === "127.0.0.1") {
           return NextResponse.redirect(new URL(pathname + nextUrl.search, "https://docodo.in"));
         }

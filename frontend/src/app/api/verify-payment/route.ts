@@ -380,7 +380,7 @@ export async function POST(req: NextRequest) {
       order_id: finalOrderId,
       booking_id: bookingIdResult,
       plan: updatedPlanResult,
-      activation_url: (typeof activationUrl !== "undefined" ? activationUrl : undefined),
+      activation_email_sent: Boolean(activationUrl),
     });
   } catch (error: any) {
     console.error("[Razorpay Verify] Error processing verification:", error);

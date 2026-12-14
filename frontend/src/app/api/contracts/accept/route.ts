@@ -1,0 +1,126 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { sendTelegramAlert } from "@/lib/telegram";
+import { generateContractHtml } from "@/lib/contracts/contract-generator";
+
+export const dynamic = "force-dynamic";
+
+const AcceptSchema = z.object({
+  token: z.string().min(8),
+});
+
+export async function GET(req: NextRequest) {
+  const token = new URL(req.url).searchParams.get("token");
+  if (!token) {
+    return NextResponse.json({ error: "Missing acceptance token" }, { status: 400 });
+  }
+
+  const contract = await prisma.clinicContract.findUnique({
+    where: { acceptanceToken: token },
+  });
+
+  if (!contract) {
+    return NextResponse.json({ error: "Contract not found" }, { status: 404 });
+  }
+
+  const contractHtml = generateContractHtml({
+    clinicName: contract.clinicName,
+    doctorName: contract.doctorName,
+    doctorEmail: contract.doctorEmail,
+    doctorPhone: contract.doctorPhone,
+    clinicAddress: contract.clinicAddress,
+    city: contract.city,
+    detectedProblems: contract.detectedProblems,
+    setupFeeInr: contract.setupFeeInr,
+    monthlyPlanId: contract.monthlyPlanId,
+    monthlyFeeInr: contract.monthlyFeeInr,
+    acceptanceToken: contract.acceptanceToken,
+    clinicProvides: Array.isArray(contract.clinicProvides) ? (contract.clinicProvides as string[]) : undefined,
+    docodoProvides: Array.isArray(contract.docodoProvides) ? (contract.docodoProvides as string[]) : undefined,
+  });
+
+  return NextResponse.json({ contract, contractHtml });
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const parsed = AcceptSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid acceptance token" }, { status: 400 });
+    }
+
+    const existing = await prisma.clinicContract.findUnique({
+      where: { acceptanceToken: parsed.data.token },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Contract not found" }, { status: 404 });
+    }
+
+    const clientIp =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+
+    const updated =
+      existing.status === "ACCEPTED" || existing.status === "PAID" || existing.status === "PROVISIONED"
+        ? existing
+        : await prisma.clinicContract.update({
+            where: { id: existing.id },
+            data: {
+              status: "ACCEPTED",
+              acceptedAt: new Date(),
+              acceptedByIp: clientIp,
+            },
+          });
+
+    sendTelegramAlert({
+      eventType: "CONTRACT_ACCEPTED",
+      clinicName: updated.clinicName,
+      phone: updated.doctorPhone,
+      email: updated.doctorEmail,
+      detectedProblem: updated.detectedProblems || "Clinic Service Agreement Accepted",
+      metadata: {
+        SetupFee: `₹${updated.setupFeeInr}`,
+        MonthlyMaintenance: `₹${updated.monthlyFeeInr}/mo (${updated.monthlyPlanId})`,
+      },
+    }).catch(() => {});
+
+    return NextResponse.json({
+      success: true,
+      contract: updated,
+      splitBilling: {
+        setupOrderPayload: {
+          planId: "setup-service",
+          planName: "Done-For-You Clinic Setup",
+          amount: updated.setupFeeInr * 100,
+          currency: "INR",
+          customerEmail: updated.doctorEmail,
+          customerPhone: updated.doctorPhone,
+          customerName: updated.doctorName,
+          businessName: updated.clinicName,
+          notes: {
+            contractId: updated.id,
+            acceptanceToken: updated.acceptanceToken,
+            billingStage: "SETUP_FEE",
+          },
+        },
+        maintenanceSubscriptionPayload: {
+          planId: updated.monthlyPlanId,
+          contractId: updated.id,
+          acceptanceToken: updated.acceptanceToken,
+          customerEmail: updated.doctorEmail,
+          customerPhone: updated.doctorPhone,
+          customerName: updated.doctorName,
+          businessName: updated.clinicName,
+        },
+      },
+    });
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Failed to accept contract";
+    console.error("[Contracts Accept POST]", error);
+    return NextResponse.json({ error: msg }, { status: 500 });
+  }
+}

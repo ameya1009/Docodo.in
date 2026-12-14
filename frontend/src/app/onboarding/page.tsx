@@ -247,19 +247,37 @@ export default function OnboardingPage() {
   const handleFinishOnboarding = () => {
     setError("");
 
+    if (!info.name.trim()) {
+      setError("Please enter your clinic or business name.");
+      return;
+    }
+    if (info.phone.trim().replace(/\D/g, "").length < 10) {
+      setError("Please enter a valid 10-digit clinic phone number.");
+      return;
+    }
+    if (info.city.trim().length < 2) {
+      setError("Please enter your clinic city.");
+      return;
+    }
+
     if (!currentUser && (!accountEmail.trim() || !accountPassword)) {
       setError("Please enter your email and password below to secure your business account and publish.");
+      return;
+    }
+
+    if (!currentUser && accountPassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
       return;
     }
 
     startTransition(async () => {
       try {
         const res = await save15MinuteOnboardingAction({
-          name: info.name.trim() || "My Business",
+          name: info.name.trim(),
           category: info.category,
-          phone: info.phone.trim() || "+91 9000000000",
-          whatsapp: info.whatsapp.trim() || info.phone.trim() || "+91 9000000000",
-          city: info.city.trim() || "India",
+          phone: info.phone.trim(),
+          whatsapp: info.whatsapp.trim() || info.phone.trim(),
+          city: info.city.trim(),
           address: info.address.trim() || undefined,
           instagram: info.instagram.trim() || undefined,
           services: services.map((s) => ({
@@ -774,7 +792,8 @@ export default function OnboardingPage() {
                         type="password"
                         value={accountPassword}
                         onChange={(e) => setAccountPassword(e.target.value)}
-                        placeholder="Min 6 characters"
+                        placeholder="Min 8 characters"
+                        minLength={8}
                         className="w-full px-3 py-2 bg-[#161b22] border border-gray-700 rounded-xl text-white text-xs focus:outline-none focus:border-lime"
                         required
                       />

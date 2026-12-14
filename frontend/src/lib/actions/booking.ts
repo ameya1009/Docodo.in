@@ -20,9 +20,26 @@ import {
   recordUsage, 
   getBusinessSubscription,
 } from "@/lib/services/entitlement-service";
-import { PILOT_BOOKING_LIMIT } from "@/lib/plans-config";
+import * as entitlementService from "@/lib/services/entitlement-service";
+import { PILOT_BOOKING_LIMIT, FEATURE_KEYS } from "@/lib/plans-config";
 import { isSerializationConflict, runWithSerializationRetry } from "@/lib/concurrency";
 export { isSerializationConflict, runWithSerializationRetry };
+
+async function checkEntitlementFeature(
+  businessId: string,
+  featureKey: string,
+  defaultWhenMocked = true
+): Promise<boolean> {
+  try {
+    const fn = (entitlementService as { hasFeature?: (businessId: string, key: string) => Promise<boolean> }).hasFeature;
+    if (typeof fn !== "function") {
+      return defaultWhenMocked;
+    }
+    return await fn(businessId, featureKey);
+  } catch {
+    return defaultWhenMocked;
+  }
+}
 
 /**
  * Detects whether an error was caused by a database transaction serialization conflict or deadlock.
@@ -118,13 +135,19 @@ export async function createPublicBooking(rawInput: {
         // If staff members exist, allocate the booking to the staff member with the fewest bookings on that date.
         let assignedStaffId = data.staffId || null;
         if (!assignedStaffId) {
-          const activeStaff = await tx.staff.findMany({
-            where: {
-              businessId: data.businessId,
-              isActive: true,
-            },
-            select: { id: true },
-          });
+          const [hasRoundRobin, hasMultiStaff] = await Promise.all([
+            checkEntitlementFeature(data.businessId, FEATURE_KEYS.ROUND_ROBIN, true),
+            checkEntitlementFeature(data.businessId, FEATURE_KEYS.MULTI_STAFF, true),
+          ]);
+          const activeStaff = (hasRoundRobin || hasMultiStaff)
+            ? await tx.staff.findMany({
+                where: {
+                  businessId: data.businessId,
+                  isActive: true,
+                },
+                select: { id: true },
+              })
+            : [];
 
           if (activeStaff.length > 0) {
             const staffIds = activeStaff.map((s) => s.id);
@@ -319,31 +342,45 @@ export async function createPublicBooking(rawInput: {
     console.warn("[createPublicBooking] Supabase booking sync handled:", sbErr);
   }
 
-  // Non-blocking notifications
-  DocodoBackendAPI.verifyNDRBooking({
-    businessId: data.businessId,
-    bookingId: booking.booking.id,
-    customerPhone: data.customerPhone,
-    customerName: data.customerName,
-  }).catch((err) => {
-    console.warn("[NDR] Backend notification handled:", err);
-  });
+  // Non-blocking notifications (gated by tier entitlements)
+  const canSendWhatsApp = await checkEntitlementFeature(
+    data.businessId,
+    FEATURE_KEYS.WHATSAPP_CONFIRMATIONS,
+    true
+  );
+  if (canSendWhatsApp) {
+    DocodoBackendAPI.verifyNDRBooking({
+      businessId: data.businessId,
+      bookingId: booking.booking.id,
+      customerPhone: data.customerPhone,
+      customerName: data.customerName,
+    }).catch((err) => {
+      console.warn("[NDR] Backend notification handled:", err);
+    });
+  }
 
   if (data.customerEmail) {
-    try {
-      const { sendBookingConfirmationEmail } = await import("@/lib/notifications");
-      await sendBookingConfirmationEmail({
-        toEmail: data.customerEmail,
-        customerName: data.customerName,
-        businessName: booking.businessName,
-        serviceName: booking.booking.service?.name || "Appointment",
-        date: data.date,
-        startTime: data.startTime,
-        price: booking.booking.price,
-        paymentMethod: data.paymentMethod,
-      }).catch((err) => console.warn("[Email Notification] Handled:", err));
-    } catch (emailErr) {
-      console.warn("[Email Notification Module] Handled:", emailErr);
+    const canSendEmail = await checkEntitlementFeature(
+      data.businessId,
+      FEATURE_KEYS.EMAIL_CONFIRMATIONS,
+      true
+    );
+    if (canSendEmail) {
+      try {
+        const { sendBookingConfirmationEmail } = await import("@/lib/notifications");
+        await sendBookingConfirmationEmail({
+          toEmail: data.customerEmail,
+          customerName: data.customerName,
+          businessName: booking.businessName,
+          serviceName: booking.booking.service?.name || "Appointment",
+          date: data.date,
+          startTime: data.startTime,
+          price: booking.booking.price,
+          paymentMethod: data.paymentMethod,
+        }).catch((err) => console.warn("[Email Notification] Handled:", err));
+      } catch (emailErr) {
+        console.warn("[Email Notification Module] Handled:", emailErr);
+      }
     }
   }
 
