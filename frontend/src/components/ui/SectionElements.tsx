@@ -53,6 +53,7 @@ interface SectionHeadingProps {
   sub?: string;
   align?: "left" | "center";
   className?: string;
+  as?: "h1" | "h2";
 }
 
 export const SectionHeading = ({
@@ -61,26 +62,30 @@ export const SectionHeading = ({
   sub,
   align = "center",
   className,
-}: SectionHeadingProps) => (
-  <div className={cn(
-    "flex flex-col gap-4 mb-12",
-    align === "center" ? "items-center text-center" : "items-start text-left",
-    className
-  )}>
-    {eyebrow && <SectionLabel>{eyebrow}</SectionLabel>}
-    <h2 className={cn(
-      "text-4xl md:text-5xl lg:text-6xl font-black leading-[1.1]",
-      align === "center" && "max-w-3xl"
+  as = "h2",
+}: SectionHeadingProps) => {
+  const HeadingTag = as;
+  return (
+    <div className={cn(
+      "flex flex-col gap-4 mb-12",
+      align === "center" ? "items-center text-center" : "items-start text-left",
+      className
     )}>
-      {headline}
-    </h2>
-    {sub && (
-      <p className={cn(
-        "text-[var(--text-secondary)] text-lg max-w-xl",
-        align === "center" && "mx-auto"
+      {eyebrow && <SectionLabel>{eyebrow}</SectionLabel>}
+      <HeadingTag className={cn(
+        "text-4xl md:text-5xl lg:text-6xl font-black leading-[1.1]",
+        align === "center" && "max-w-3xl"
       )}>
-        {sub}
-      </p>
-    )}
-  </div>
-);
+        {headline}
+      </HeadingTag>
+      {sub && (
+        <p className={cn(
+          "text-[var(--text-secondary)] text-lg max-w-xl",
+          align === "center" && "mx-auto"
+        )}>
+          {sub}
+        </p>
+      )}
+    </div>
+  );
+};

@@ -6,6 +6,7 @@ import {
   createFounderToken,
   isFounderAuthenticated,
 } from "@/lib/founder-auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,24 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "login") {
+      const ip =
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        request.headers.get("x-real-ip") ||
+        "unknown";
+      const rl = checkRateLimit(`founder_login_${ip}`, {
+        maxTokens: 5,
+        intervalMs: 15 * 60 * 1000,
+      });
+      if (!rl.allowed) {
+        return NextResponse.json(
+          { success: false, error: "Too many login attempts. Please try again later." },
+          {
+            status: 429,
+            headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) },
+          }
+        );
+      }
+
       if (!email || !password) {
         return NextResponse.json(
           { success: false, error: "Email and password are required" },

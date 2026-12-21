@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, Calendar, Users, Globe, Sparkles,
   Settings, LogOut, Menu, X, ChevronRight, Bell, ExternalLink,
-  MessageSquare, BarChart3, Zap, ShieldCheck, Crown, Lock
+  MessageSquare, BarChart3, Zap, ShieldCheck, Crown, Lock, ShieldAlert
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true, mobileNav: true, minPlan: "PILOT" },
   { href: "/dashboard/bookings", label: "Bookings", icon: Calendar, mobileNav: true, minPlan: "PILOT" },
+  { href: "/dashboard/triage", label: "Clinical Triage", icon: ShieldAlert, mobileNav: false, minPlan: "PILOT" },
   { href: "/dashboard/customers", label: "Customers", icon: Users, mobileNav: true, minPlan: "PILOT" },
   { href: "/dashboard/whatsapp", label: "WhatsApp", icon: MessageSquare, mobileNav: true, minPlan: "STARTER" },
   { href: "/dashboard/automations", label: "Automations", icon: Zap, mobileNav: true, minPlan: "GROWTH" },

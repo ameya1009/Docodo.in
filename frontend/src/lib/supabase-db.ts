@@ -1,16 +1,42 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://undxnktmncfunryhjmlm.supabase.co";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || "";
 const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  "sb_publishable_u89PIOiarYqQ80NIIDc0BQ_O6wHN-yz";
+  process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+  "";
 
-export const supabaseAdmin = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: false,
-    autoRefreshToken: false,
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
+
+let _supabaseClient: SupabaseClient | null = null;
+
+function getSupabaseAdmin(): SupabaseClient {
+  if (!isSupabaseConfigured && !process.env.VITEST) {
+    throw new Error(
+      "Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+    );
+  }
+  if (!_supabaseClient) {
+    _supabaseClient = createClient(
+      supabaseUrl || "https://unconfigured.supabase.invalid",
+      supabaseKey || "unconfigured-key",
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+      }
+    );
+  }
+  return _supabaseClient;
+}
+
+export const supabaseAdmin: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, prop, receiver) {
+    const client = getSupabaseAdmin();
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === "function" ? value.bind(client) : value;
   },
 });
 
@@ -626,35 +652,48 @@ export const db = {
   businessEntitlement: {
     async findUnique({ where }: any): Promise<any> {
       let query = supabaseAdmin.from("BusinessEntitlement").select("*");
-      if (where.id) query = query.eq("id", where.id);
-      if (where.businessId) query = query.eq("businessId", where.businessId);
+      if (where?.id) query = query.eq("id", where.id);
+      const businessId = where?.businessId_featureKey?.businessId ?? where?.businessId;
+      const featureKey = where?.businessId_featureKey?.featureKey ?? where?.featureKey;
+      if (businessId) query = query.eq("businessId", businessId);
+      if (featureKey) query = query.eq("featureKey", featureKey);
       const { data } = await query.maybeSingle();
       return data || null;
     },
     async findFirst({ where }: any): Promise<any> {
       let query = supabaseAdmin.from("BusinessEntitlement").select("*");
-      if (where?.businessId) query = query.eq("businessId", where.businessId);
+      const businessId = where?.businessId_featureKey?.businessId ?? where?.businessId;
+      const featureKey = where?.businessId_featureKey?.featureKey ?? where?.featureKey;
+      if (businessId) query = query.eq("businessId", businessId);
+      if (featureKey) query = query.eq("featureKey", featureKey);
       const { data } = await query.limit(1).maybeSingle();
       return data || null;
     },
     async findMany({ where }: any): Promise<any[]> {
       let query = supabaseAdmin.from("BusinessEntitlement").select("*");
       if (where?.businessId) query = query.eq("businessId", where.businessId);
+      if (where?.featureKey) query = query.eq("featureKey", where.featureKey);
       const { data } = await query;
       return data || [];
     },
     async create({ data }: any): Promise<any> {
       const id = data.id || `ent_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-      const payload = { ...data, id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      const { createdAt: _c, updatedAt: _u, ...rest } = data || {};
+      const payload = { ...rest, id };
       const { data: res } = await supabaseAdmin.from("BusinessEntitlement").insert(payload).select().single();
       return res || payload;
     },
     async update({ where, data }: any): Promise<any> {
-      const { data: res } = await supabaseAdmin.from("BusinessEntitlement").update({ ...data, updatedAt: new Date().toISOString() }).eq("id", where.id).select().single();
-      return res || { ...data, id: where.id };
+      const { createdAt: _c, updatedAt: _u, ...rest } = data || {};
+      const { data: res } = await supabaseAdmin.from("BusinessEntitlement").update(rest).eq("id", where.id).select().single();
+      return res || { ...rest, id: where.id };
     },
     async upsert({ where, update, create }: any): Promise<any> {
-      const existing = await db.businessEntitlement.findFirst({ where });
+      const businessId = where?.businessId_featureKey?.businessId ?? where?.businessId ?? create?.businessId;
+      const featureKey = where?.businessId_featureKey?.featureKey ?? where?.featureKey ?? create?.featureKey;
+      const existing = await db.businessEntitlement.findFirst({
+        where: { businessId, featureKey },
+      });
       if (existing) {
         return db.businessEntitlement.update({ where: { id: existing.id }, data: update });
       }

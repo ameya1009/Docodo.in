@@ -49,27 +49,27 @@ export const PricingSection = () => {
                   {paidPlan} Activated! 🎉
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1.5 font-mono">
-                  Cryptographic HMAC SHA-256 signature verified.
+                  Verified via Razorpay — your clinic workspace is ready.
                 </p>
               </div>
 
               {/* Progressive Provisioning Checklist */}
               <div className="p-5 bg-[var(--bg-elevated)] rounded-2xl border border-[var(--border-subtle)] text-left space-y-3">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 font-mono">
-                  Provisioning Clinical Engines
+                  Activating Your Clinic Tools
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-emerald-400">
                     <CheckCircle2 size={14} className="shrink-0" />
-                    <span>PostgreSQL connection pool &amp; tenant security initialized</span>
+                    <span>Isolated DPDP 2023 patient database initialized</span>
                   </div>
                   <div className="flex items-center gap-2 text-emerald-400">
                     <CheckCircle2 size={14} className="shrink-0" />
-                    <span>Dynamic appointment slot calculation engine active</span>
+                    <span>Morning &amp; evening OPD calendar + printable QR standee active</span>
                   </div>
                   <div className="flex items-center gap-2 text-emerald-400">
                     <CheckCircle2 size={14} className="shrink-0" />
-                    <span>WhatsApp 24h reminder &amp; assistant webhook ready</span>
+                    <span>Automated 24h WhatsApp reminders &amp; zero-missed-call triage ready</span>
                   </div>
                 </div>
               </div>
@@ -100,22 +100,26 @@ export const PricingSection = () => {
             Predictable Practice Pricing. 0% Aggregator Cuts.
           </h2>
           <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
-            Start completely free on our Pilot tier. Upgrade only when you want automated WhatsApp pre-visit reminders, multi-doctor scheduling, and automated Google Review collection.
+            Start free on our Pilot tier. Upgrade when you need automated 24h WhatsApp reminders, a printable reception QR standee, multi-doctor OPD scheduling, and 100% direct UPI settlements with 0% aggregator commission.
           </p>
+          <div className="mt-5">
+            <Link
+              href="/book/demo-clinic"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
+            >
+              Experience a live patient booking page (/book/demo-clinic) <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
 
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
-          {PRICING_PLANS.map((plan, idx) => {
+          {PRICING_PLANS.map((plan) => {
             const isConcierge = plan.id === "setup-service";
             return (
-              <motion.div
+              <div
                 key={plan.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className={`p-8 bg-[var(--bg-surface)] rounded-3xl flex flex-col justify-between relative transition-all duration-300 hover:-translate-y-1 shadow-xl ${
+                className={`min-w-0 p-6 sm:p-8 bg-[var(--bg-surface)] rounded-3xl flex flex-col justify-between relative transition-all duration-300 hover:-translate-y-1 shadow-xl ${
                   plan.popular
                     ? "border-2 border-emerald-400 shadow-[0_0_40px_rgba(16,185,129,0.15)] ring-1 ring-emerald-400/40"
                     : isConcierge
@@ -124,12 +128,12 @@ export const PricingSection = () => {
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1.5">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1.5 whitespace-nowrap">
                     <Sparkles size={11} className="text-black" /> Most Popular for Clinics
                   </div>
                 )}
                 {isConcierge && !plan.popular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1.5">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-amber-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1.5 whitespace-nowrap">
                     <Sparkles size={11} className="text-black" /> Concierge Setup
                   </div>
                 )}
@@ -189,7 +193,7 @@ export const PricingSection = () => {
                     )}
                   </Button>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -221,8 +225,8 @@ export const PricingSection = () => {
               <Lock size={20} />
             </div>
             <div>
-              <p className="font-bold text-base text-white font-display mb-1">Verified Razorpay Gateway</p>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Instant automated workspace provisioning, timing-safe HMAC SHA-256 signatures &amp; zero escrow.</p>
+              <p className="font-bold text-base text-white font-display mb-1">100% Direct UPI Settlement</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Instant clinic workspace activation, direct Razorpay UPI bank settlement &amp; zero escrow.</p>
             </div>
           </div>
         </div>

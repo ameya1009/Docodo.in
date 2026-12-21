@@ -8,6 +8,7 @@ import {
 import { SUBSCRIPTION_STATES } from "@/lib/plans-config";
 import { sendTelegramAlert } from "@/lib/telegram";
 import { generateClinicQrStandeeSvg } from "@/lib/contracts/contract-generator";
+import { createSaasReceiptData, renderSaasReceiptHtml } from "@/lib/billing/saas-receipt";
 import { Resend } from "resend";
 
 export interface QueueJobPayload {
@@ -51,7 +52,11 @@ export class WebhookQueueManager {
 
     // 3. Trigger Asynchronous Processing Worker (Non-blocking)
     if (process.env.QSTASH_URL && process.env.QSTASH_TOKEN) {
-      await this.publishToQStash(eventId, eventType, payload);
+      try {
+        await this.publishToQStash(eventId, eventType, payload, rawBody);
+      } catch (err) {
+        console.error(`[WebhookQueue:CRITICAL] QStash + fallback worker failed for ${eventId}:`, err);
+      }
     } else {
       // Serverless edge background execution
       try {
@@ -84,7 +89,12 @@ export class WebhookQueueManager {
   /**
    * Dispatches event payload to Upstash QStash for multi-region durable queueing
    */
-  private static async publishToQStash(eventId: string, eventType: string, payload: any) {
+  private static async publishToQStash(
+    eventId: string,
+    eventType: string,
+    payload: any,
+    rawBody: string = ""
+  ) {
     try {
       const rawUrl = process.env.NEXTAUTH_URL || "https://docodo.in";
       const webhookBase = (!rawUrl || rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1")) ? "https://docodo.in" : rawUrl;
@@ -92,7 +102,7 @@ export class WebhookQueueManager {
         `${webhookBase}/api/queue/process-webhook`
       )}`;
 
-      await fetch(qstashEndpoint, {
+      const res = await fetch(qstashEndpoint, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${process.env.QSTASH_TOKEN}`,
@@ -102,8 +112,19 @@ export class WebhookQueueManager {
         },
         body: JSON.stringify({ eventId, eventType, payload }),
       });
+
+      if (!res.ok) {
+        throw new Error(`QStash publish failed with status ${res.status}`);
+      }
     } catch (error) {
       console.warn("[QStash] Queue dispatch fallback to internal worker:", error);
+      await this.processWorkerJob({
+        eventId,
+        eventType,
+        payload,
+        rawBody: rawBody || JSON.stringify(payload ?? {}),
+        attempts: 1,
+      });
     }
   }
 
@@ -251,8 +272,11 @@ export class WebhookQueueManager {
               acceptanceToken: notes.acceptanceToken,
               setupOrderId: orderId,
               setupPaymentId: paymentId,
-              amountInr: amount,
+              amountInr: amount > 0 ? amount : isConcierge ? 4999 : isGrowth ? 2499 : 999,
+              planName: isConcierge ? "Done-For-You Setup" : isGrowth ? "Growth" : "Starter",
+              billingPeriod: isConcierge ? "One-time setup + 30 days Growth" : "Monthly",
               customerEmail,
+              customerName: notes.customerName || notes.name,
             });
           }
         }
@@ -326,7 +350,11 @@ export class WebhookQueueManager {
             contractId: notes.contractId,
             acceptanceToken: notes.acceptanceToken,
             subscriptionId: subId,
+            amountInr: isGrowth ? 2499 : 999,
+            planName: isGrowth ? "Growth" : "Starter",
+            billingPeriod: "Monthly",
             customerEmail,
+            customerName: notes.customerName || notes.name,
           });
         }
       } else if (eventType === "subscription.cancelled") {
@@ -338,13 +366,74 @@ export class WebhookQueueManager {
           });
         }
       } else if (eventType === "payment.failed") {
-        const orderId = payload.payload?.payment?.entity?.order_id;
-        if (orderId) {
+        const paymentEntity = payload.payload?.payment?.entity;
+        const orderId = paymentEntity?.order_id;
+        const subId = paymentEntity?.subscription_id || payload.payload?.subscription?.entity?.id;
+        const paymentId = paymentEntity?.id;
+        const notes = paymentEntity?.notes || payload.payload?.order?.entity?.notes || {};
+        const providerId = subId || orderId;
+
+        let updatedCount = 0;
+        if (providerId) {
+          const res = await prisma.subscription.updateMany({
+            where: { providerSubscriptionId: providerId },
+            data: { status: SUBSCRIPTION_STATES.PAYMENT_FAILED },
+          });
+          updatedCount = res?.count ?? 0;
+        }
+        if (updatedCount === 0 && notes.businessId) {
           await prisma.subscription.updateMany({
-            where: { providerSubscriptionId: orderId },
+            where: { businessId: String(notes.businessId) },
             data: { status: SUBSCRIPTION_STATES.PAYMENT_FAILED },
           });
         }
+
+        await sendTelegramAlert({
+          eventType: "PAYMENT_FAILED",
+          clinicName: notes.businessName || notes.customerName || "Unknown Clinic",
+          phone: notes.customerPhone || paymentEntity?.contact || null,
+          email: notes.customerEmail || paymentEntity?.email || null,
+          detectedProblem:
+            paymentEntity?.error_description ||
+            "Razorpay payment.failed webhook received — subscription marked PAYMENT_FAILED",
+          metadata: {
+            OrderId: orderId,
+            PaymentId: paymentId,
+            SubscriptionId: subId,
+            ErrorCode: paymentEntity?.error_code,
+          },
+        }).catch(() => null);
+      } else if (eventType === "subscription.halted") {
+        const subEntity = payload.payload?.subscription?.entity;
+        const subId = subEntity?.id;
+        const notes = subEntity?.notes || {};
+
+        let haltedUpdatedCount = 0;
+        if (subId) {
+          const res = await prisma.subscription.updateMany({
+            where: { providerSubscriptionId: subId },
+            data: { status: SUBSCRIPTION_STATES.PAST_DUE },
+          });
+          haltedUpdatedCount = res?.count ?? 0;
+        }
+        if (haltedUpdatedCount === 0 && notes.businessId) {
+          await prisma.subscription.updateMany({
+            where: { businessId: String(notes.businessId) },
+            data: { status: SUBSCRIPTION_STATES.PAST_DUE },
+          });
+        }
+
+        await sendTelegramAlert({
+          eventType: "PAYMENT_FAILED",
+          clinicName: notes.businessName || notes.customerName || "Unknown Clinic",
+          phone: notes.customerPhone || null,
+          email: notes.customerEmail || notes.email || null,
+          detectedProblem: "Razorpay subscription.halted — renewal failed; marked PAST_DUE",
+          metadata: {
+            SubscriptionId: subId,
+            PlanId: notes.planId,
+          },
+        }).catch(() => null);
       }
 
       // Mark Event PROCESSED
@@ -374,7 +463,10 @@ export class WebhookQueueManager {
     setupPaymentId?: string;
     subscriptionId?: string;
     amountInr?: number;
+    planName?: string;
+    billingPeriod?: string;
     customerEmail?: string;
+    customerName?: string;
   }) {
     try {
       const biz = await prisma.business.findUnique({
@@ -449,21 +541,34 @@ export class WebhookQueueManager {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
-      // 4. Email onboarding kit + QR standee
+      // 4. Email onboarding kit + QR standee + itemized B2B SaaS receipt
       const recipientEmail = params.customerEmail || biz.email;
+      const receiptData = createSaasReceiptData({
+        planName: params.planName || "Docodo Clinical OS",
+        billingPeriod: params.billingPeriod || "Monthly",
+        amountInr: params.amountInr ?? 999,
+        razorpayOrderId: params.setupOrderId || params.subscriptionId || `order_${biz.id}`,
+        razorpayPaymentId: params.setupPaymentId || params.subscriptionId || `pay_${biz.id}`,
+        customerName: params.customerName || "Doctor / Practice Owner",
+        customerEmail: recipientEmail || undefined,
+        businessName: biz.name,
+      });
+      const receiptHtml = renderSaasReceiptHtml(receiptData);
+
       const resendKey = process.env.RESEND_API_KEY;
       if (resendKey && recipientEmail) {
         const resend = new Resend(resendKey);
         await resend.emails.send({
           from: process.env.OUTREACH_FROM_EMAIL || "Docodo Onboarding <welcome@docodo.in>",
           to: [recipientEmail],
-          subject: `Your Clinic is Live on Docodo! Booking Page & QR Kit (${biz.name})`,
+          subject: `Your Clinic is Live on Docodo! Receipt #${receiptData.invoiceNumber} & QR Kit (${biz.name})`,
           html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;">
             <h2>Welcome to Docodo, ${safeBizName}!</h2>
             <p>Your clinic booking page is live:</p>
             <p><a href="${bookingUrl}">${bookingUrl}</a></p>
-            <p>Attached below is your printable counter QR standee (0% booking commission, direct UPI).</p>
+            <p>Attached below is your printable counter QR standee (0% booking commission, direct UPI) and your itemized B2B SaaS tax receipt.</p>
             <div>${qrSvg}</div>
+            <div style="margin-top:24px;">${receiptHtml}</div>
           </div>`,
         }).catch(() => null);
       }

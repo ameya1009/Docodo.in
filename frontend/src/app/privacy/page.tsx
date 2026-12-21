@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
             <Shield size={13} /> Digital Personal Data Protection (DPDP) Act 2023 Compliant
           </div>
           <h1 className="text-3xl sm:text-4xl font-black font-display text-white">Privacy Policy</h1>
-          <p className="text-sm text-[var(--text-secondary)]">Last updated: August 2026</p>
+          <p className="text-sm text-[var(--text-secondary)]">Last updated: December 2026</p>
         </div>
 
         <div className="space-y-8 pt-8 text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -32,45 +32,51 @@ export default function PrivacyPolicyPage() {
               <Eye size={18} className="text-[var(--lime)]" /> 1. Information We Collect
             </h2>
             <p>
-              Docodo Technologies Private Limited (&quot;Docodo&quot;, &quot;we&quot;, &quot;our&quot;) provides an automated B2B SaaS booking, CRM, and growth platform for Indian local appointment-based businesses. We collect:
+              Docodo Technologies (&quot;Docodo&quot;, &quot;we&quot;, &quot;our&quot;) provides an automated B2B SaaS booking, CRM, and growth platform for Indian clinics and doctors. We collect:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-[var(--text-muted)]">
-              <li><strong>Business Account Information:</strong> Name, phone number, email address, business location, GSTIN (if applicable), and account credentials.</li>
-              <li><strong>Customer Booking Data:</strong> Customer name, phone number, appointment schedule, selected service, and transaction identifiers collected strictly on behalf of the merchant.</li>
-              <li><strong>Payment Telemetry:</strong> Transaction identifiers, payment methods, and timestamps processed securely through our RBI-authorized payment partner (Razorpay). We do not store raw card numbers or CVVs.</li>
+              <li><strong>Clinic Account Information:</strong> Doctor/clinic name, phone number, email address, clinic location, GSTIN (if applicable), and account credentials.</li>
+              <li><strong>Patient Booking Data:</strong> Patient name, phone number, appointment schedule, selected consultation type, and optional visit notes collected strictly on behalf of the clinic.</li>
+              <li><strong>B2B SaaS Payment Telemetry:</strong> Subscription transaction identifiers and timestamps processed securely through Razorpay exclusively for Docodo B2B SaaS plans &amp; setup fees. Patient consultation fees settle directly with the clinic (Pay at Clinic or Direct Clinic UPI, 0% Docodo commission). We do not store raw card numbers or CVVs.</li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Lock size={18} className="text-[var(--lime)]" /> 2. How We Use & Protect Your Data
+              <Lock size={18} className="text-[var(--lime)]" /> 2. How We Use &amp; Protect Your Data
             </h2>
             <p>We use the collected information solely to:</p>
             <ul className="list-disc pl-5 space-y-1.5 text-[var(--text-muted)]">
               <li>Facilitate real-time appointment reservations and prevent double-booking collisions.</li>
               <li>Dispatch automated transactional WhatsApp and email confirmations for confirmed slots.</li>
-              <li>Enable merchants to manage their customer database and view real-time revenue analytics.</li>
-              <li>Process payments and settle merchant payouts in compliance with Indian financial regulations.</li>
+              <li>Enable clinics to manage their patient directory and view appointment analytics.</li>
+              <li>Process Docodo B2B SaaS subscription billing in compliance with Indian financial regulations.</li>
             </ul>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <FileText size={18} className="text-[var(--lime)]" /> 3. Data Storage & Security
+              <FileText size={18} className="text-[var(--lime)]" /> 3. Data Storage, Retention &amp; Consent Withdrawal
             </h2>
             <p>
-              All personal and financial data is encrypted in transit using TLS 1.3 and at rest with AES-256 encryption. Databases reside in certified high-security cloud regions in India. We do not sell, rent, or trade merchant or customer data to third-party advertisers.
+              All personal data is encrypted in transit using TLS 1.3 and at rest with AES-256 encryption. Databases reside in certified high-security cloud regions. We do not sell, rent, or trade clinic or patient data to third-party advertisers.
+            </p>
+            <p>
+              Booking and clinic records are retained only for as long as necessary to provide scheduling services or comply with applicable Indian statutory obligations. Patients and clinics may withdraw consent or request correction/erasure of personal data at any time by emailing{" "}
+              <a href="mailto:privacy@docodo.in" className="text-[var(--lime)] underline">privacy@docodo.in</a>{" "}
+              with their registered phone number and clinic name.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-white">4. Your Rights & Grievance Redressal</h2>
+            <h2 className="text-lg font-bold text-white">4. Your Rights &amp; DPDP Grievance Officer</h2>
             <p>
-              Under the Indian Digital Personal Data Protection (DPDP) Act 2023, you have the right to access, rectify, or request deletion of your personal data. For grievances, contact our Data Protection Officer at:
+              Under the Indian Digital Personal Data Protection (DPDP) Act 2023, you have the right to access, rectify, withdraw consent for, or request deletion of your personal data. For grievances, contact our Grievance Officer (acknowledged within 48 hours and resolved within 7 business days):
             </p>
             <div className="p-4 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl font-mono text-xs text-white space-y-1">
+              <p>Grievance Officer: Data Protection &amp; Privacy Desk, Docodo Technologies</p>
               <p>Email: <a href="mailto:privacy@docodo.in" className="text-[var(--lime)] underline">privacy@docodo.in</a></p>
-              <p>Address: Docodo Technologies Pvt Ltd, Pune, Maharashtra, India 411045</p>
+              <p>Address: Docodo Technologies, Pune, Maharashtra, India 411045</p>
             </div>
           </section>
         </div>

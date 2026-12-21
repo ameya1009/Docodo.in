@@ -2,6 +2,7 @@
 
 import { outreachAgent, OutreachMode } from "../../growth-os/agents/OutreachAgent";
 import { CanonicalLead } from "../../growth-os/agents/types";
+import { requireFounderOrAdmin } from "./auth-guard";
 
 export async function createOutreachDraftAction(
   lead: CanonicalLead,
@@ -9,6 +10,7 @@ export async function createOutreachDraftAction(
   mode: OutreachMode = "APPROVAL_REQUIRED"
 ) {
   try {
+    await requireFounderOrAdmin();
     const draft = outreachAgent.generatePersonalizedDraft(lead, channel, mode);
     return { success: true, draft };
   } catch (error: any) {
@@ -18,6 +20,7 @@ export async function createOutreachDraftAction(
 
 export async function approveOutreachDraftAction(draftId: string) {
   try {
+    await requireFounderOrAdmin();
     const draft = outreachAgent.approveDraft(draftId);
     if (!draft) return { success: false, error: "Draft not found or already processed" };
     return { success: true, draft };
@@ -28,6 +31,7 @@ export async function approveOutreachDraftAction(draftId: string) {
 
 export async function dispatchOutreachAction(draftId: string) {
   try {
+    await requireFounderOrAdmin();
     const result = await outreachAgent.dispatchOutreach(draftId);
     return result;
   } catch (error: any) {
@@ -37,9 +41,10 @@ export async function dispatchOutreachAction(draftId: string) {
 
 export async function getOutreachDraftsAction() {
   try {
+    await requireFounderOrAdmin();
     const drafts = outreachAgent.getDrafts();
     return { success: true, drafts };
   } catch (error: any) {
-    return { success: false, drafts: [] };
+    return { success: false, drafts: [], error: error?.message || "Failed to fetch drafts" };
   }
 }

@@ -7,17 +7,19 @@ import { CustomerProof } from "@/components/sections/10-CustomerProof";
 import { Footer } from "@/components/sections/13-Footer";
 import { Stethoscope } from "lucide-react";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Pricing | Docodo — Transparent Plans with 0% Aggregator Commissions",
-  description: "Simple, honest practice pricing. Join our Clinician Pilot Program for ₹0 forever, or choose Starter at ₹999/mo or Growth at ₹2,499/mo.",
-};
+export const metadata: Metadata = buildPageMetadata(
+  "Clinic Software Pricing: Pilot ₹0, Starter ₹999",
+  "Simple, transparent practice pricing with 0% commission. Join our Clinician Pilot Program for ₹0, or choose Starter at ₹999/mo or Growth at ₹2,499/mo.",
+  "/pricing"
+);
 
 export default function PricingPage() {
   return (
     <main className="relative bg-[var(--bg-void)] min-h-screen">
       <Nav />
-      <section className="pt-36 pb-16 text-center">
+      <section className="pt-40 pb-16 text-center">
         <div className="container">
           <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/25 mb-4 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
             <Stethoscope size={14} className="text-emerald-400" /> Transparent Pricing

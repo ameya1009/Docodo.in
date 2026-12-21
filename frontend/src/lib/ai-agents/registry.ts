@@ -20,6 +20,8 @@ export interface AgentVerificationResult {
 export const TOKEN_PREFIX = "docodo_agy_";
 export const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
+let devEphemeralAgentSecret: string | null = null;
+
 function getSigningSecret(): string {
   const sec = process.env.AUTH_SECRET || process.env.FOUNDER_SECRET || process.env.NEXTAUTH_SECRET;
   if (!sec) {
@@ -28,7 +30,10 @@ function getSigningSecret(): string {
         "[ai-agents] Critical: AUTH_SECRET, FOUNDER_SECRET, or NEXTAUTH_SECRET must be set in production."
       );
     }
-    return "docodo_autonomous_agent_protocol_master_signing_key_2026";
+    if (!devEphemeralAgentSecret) {
+      devEphemeralAgentSecret = crypto.randomBytes(32).toString("hex");
+    }
+    return devEphemeralAgentSecret;
   }
   return sec;
 }

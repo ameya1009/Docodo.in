@@ -1,5 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { isFounderAuthenticated } from "@/lib/founder-auth";
 import {
   Sparkles,
   Search,
@@ -14,11 +17,20 @@ import {
   ShieldAlert,
 } from "lucide-react";
 
-export default function GrowthOSLayout({
+export default async function GrowthOSLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [session, isFounder] = await Promise.all([
+    auth().catch(() => null),
+    isFounderAuthenticated().catch(() => false),
+  ]);
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "ADMIN";
+  if (!isFounder && !isAdmin) {
+    redirect(session?.user ? "/dashboard" : "/auth/login");
+  }
+
   const navItems = [
     { name: "Overview", href: "/dashboard/growth-os", icon: Sparkles },
     { name: "Discovery", href: "/dashboard/growth-os/discovery", icon: Search },

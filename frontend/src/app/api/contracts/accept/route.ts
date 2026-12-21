@@ -3,17 +3,40 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sendTelegramAlert } from "@/lib/telegram";
 import { generateContractHtml } from "@/lib/contracts/contract-generator";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
+const TOKEN_REGEX = /^[a-zA-Z0-9_-]{8,128}$/;
+
 const AcceptSchema = z.object({
-  token: z.string().min(8),
+  token: z.string().regex(TOKEN_REGEX, "Invalid acceptance token format"),
 });
 
+function getClientIp(req: NextRequest): string {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown"
+  );
+}
+
 export async function GET(req: NextRequest) {
-  const token = new URL(req.url).searchParams.get("token");
-  if (!token) {
-    return NextResponse.json({ error: "Missing acceptance token" }, { status: 400 });
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`contracts_accept_get_${ip}`, {
+    maxTokens: 20,
+    intervalMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) } }
+    );
+  }
+
+  const token = new URL(req.url).searchParams.get("token")?.trim();
+  if (!token || !TOKEN_REGEX.test(token)) {
+    return NextResponse.json({ error: "Missing or invalid acceptance token" }, { status: 400 });
   }
 
   const contract = await prisma.clinicContract.findUnique({
@@ -40,11 +63,26 @@ export async function GET(req: NextRequest) {
     docodoProvides: Array.isArray(contract.docodoProvides) ? (contract.docodoProvides as string[]) : undefined,
   });
 
-  return NextResponse.json({ contract, contractHtml });
+  // Redact internal/sensitive fields (acceptedByIp, leadEntityId) from unauthenticated token lookup
+  const { acceptedByIp: _ip, leadEntityId: _leadId, ...safeContract } = contract;
+
+  return NextResponse.json({ contract: safeContract, contractHtml });
 }
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req);
+    const rl = checkRateLimit(`contracts_accept_post_${clientIp}`, {
+      maxTokens: 20,
+      intervalMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many acceptance attempts. Please try again shortly." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) } }
+      );
+    }
+
     const body = await req.json();
     const parsed = AcceptSchema.safeParse(body);
     if (!parsed.success) {
@@ -59,38 +97,40 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Contract not found" }, { status: 404 });
     }
 
-    const clientIp =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "unknown";
+    const alreadyAccepted =
+      existing.status === "ACCEPTED" || existing.status === "PAID" || existing.status === "PROVISIONED";
 
-    const updated =
-      existing.status === "ACCEPTED" || existing.status === "PAID" || existing.status === "PROVISIONED"
-        ? existing
-        : await prisma.clinicContract.update({
-            where: { id: existing.id },
-            data: {
-              status: "ACCEPTED",
-              acceptedAt: new Date(),
-              acceptedByIp: clientIp,
-            },
-          });
+    const updated = alreadyAccepted
+      ? existing
+      : await prisma.clinicContract.update({
+          where: { id: existing.id },
+          data: {
+            status: "ACCEPTED",
+            acceptedAt: new Date(),
+            acceptedByIp: clientIp,
+          },
+        });
 
-    sendTelegramAlert({
-      eventType: "CONTRACT_ACCEPTED",
-      clinicName: updated.clinicName,
-      phone: updated.doctorPhone,
-      email: updated.doctorEmail,
-      detectedProblem: updated.detectedProblems || "Clinic Service Agreement Accepted",
-      metadata: {
-        SetupFee: `₹${updated.setupFeeInr}`,
-        MonthlyMaintenance: `₹${updated.monthlyFeeInr}/mo (${updated.monthlyPlanId})`,
-      },
-    }).catch(() => {});
+    if (!alreadyAccepted) {
+      sendTelegramAlert({
+        eventType: "CONTRACT_ACCEPTED",
+        clinicName: updated.clinicName,
+        phone: updated.doctorPhone,
+        email: updated.doctorEmail,
+        detectedProblem: updated.detectedProblems || "Clinic Service Agreement Accepted",
+        metadata: {
+          SetupFee: `₹${updated.setupFeeInr}`,
+          MonthlyMaintenance: `₹${updated.monthlyFeeInr}/mo (${updated.monthlyPlanId})`,
+        },
+      }).catch(() => {});
+    }
+
+    const { acceptedByIp: _ip, leadEntityId: _leadId, ...safeContract } = updated;
 
     return NextResponse.json({
       success: true,
-      contract: updated,
+      alreadyAccepted,
+      contract: safeContract,
       splitBilling: {
         setupOrderPayload: {
           planId: "setup-service",

@@ -32,6 +32,7 @@ const {
   mockPrismaWebhookEventUpdate,
   mockPrismaUserFindUnique,
   mockPrismaUserCreate,
+  mockAuth,
   mockIsFounderAuthenticated,
   mockGenerateAIResponse,
   mockDispatchWhatsAppMessage,
@@ -68,6 +69,7 @@ const {
   mockPrismaWebhookEventUpdate: vi.fn(),
   mockPrismaUserFindUnique: vi.fn(),
   mockPrismaUserCreate: vi.fn(),
+  mockAuth: vi.fn(() => Promise.resolve(null)),
   mockIsFounderAuthenticated: vi.fn(() => Promise.resolve(true)),
   mockGenerateAIResponse: vi.fn(() =>
     Promise.resolve({ text: "Demo AI reply", providerUsed: "mock" })
@@ -86,7 +88,7 @@ vi.mock("@/lib/razorpay", () => ({
 }));
 
 vi.mock("@/lib/auth", () => ({
-  auth: vi.fn(() => Promise.resolve(null)),
+  auth: mockAuth,
 }));
 
 vi.mock("@/lib/founder-auth", () => ({
@@ -326,6 +328,7 @@ describe("Docodo Doctor Automation Pipeline Suite", () => {
 
   describe("3. Split Monthly Maintenance Subscription API", () => {
     it("creates a Razorpay recurring subscription for starter/growth monthly maintenance", async () => {
+      mockAuth.mockResolvedValueOnce({ user: { id: "user_1", email: "dr@aundh.in", name: "Dr. Aundh" } } as any);
       mockRazorpaySubscriptionsCreate.mockResolvedValueOnce({
         id: "sub_test_999",
         status: "created",
@@ -363,6 +366,7 @@ describe("Docodo Doctor Automation Pipeline Suite", () => {
     });
 
     it("rejects invalid planId with 400", async () => {
+      mockAuth.mockResolvedValueOnce({ user: { id: "user_1", email: "dr@aundh.in", name: "Dr. Aundh" } } as any);
       const req = new NextRequest("http://localhost:3000/api/create-subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

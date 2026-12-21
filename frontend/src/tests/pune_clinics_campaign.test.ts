@@ -1,4 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(() => Promise.resolve({ user: { id: "admin_1", role: "ADMIN" } })),
+}));
+
+vi.mock("@/lib/founder-auth", () => ({
+  isFounderAuthenticated: vi.fn(() => Promise.resolve(true)),
+}));
+
 import { PuneClinicsCampaignEngine, PUNE_CLINICS_RAW_DATA } from "../lib/growth-os/campaigns/pune_clinics_100";
 import { dispatchPuneClinicsBatchAction } from "../lib/actions/growth-os/dispatch-campaign";
 

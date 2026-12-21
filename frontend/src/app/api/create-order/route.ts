@@ -3,6 +3,8 @@ import { razorpay } from "@/lib/razorpay";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PLANS_CONFIG, PLAN_IDS, resolvePlan } from "@/lib/plans-config";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { sendTelegramAlert } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,29 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: NextRequest) {
   try {
-    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_docodo";
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const rl = checkRateLimit(`create_order_${ip}`, { maxTokens: 15, intervalMs: 60_000 });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many order requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) } }
+      );
+    }
+
+    const keyId =
+      process.env.RAZORPAY_KEY_ID ||
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+      (process.env.NODE_ENV !== "production" ? "rzp_test_docodo" : "");
+
+    if (!keyId) {
+      return NextResponse.json(
+        { error: "RAZORPAY_KEY_ID environment variable is not configured." },
+        { status: 500 }
+      );
+    }
 
     const body = await req.json();
     const { currency = "INR", bookingId, amount, receipt } = body;
@@ -105,7 +129,8 @@ export async function POST(req: NextRequest) {
     }
 
     const session = await auth();
-    const userId = session?.user?.id || body.userId;
+    // Never trust arbitrary client-supplied body.userId; only use authenticated session user ID
+    const userId = session?.user?.id || "";
 
     notes = {
       ...notes,
@@ -126,6 +151,21 @@ export async function POST(req: NextRequest) {
     };
 
     const order = await razorpay.orders.create(orderOptions);
+
+    void sendTelegramAlert({
+      eventType: "CHECKOUT_STARTED",
+      clinicName: notes.businessName || notes.customerName || "Docodo Clinic Lead",
+      phone: notes.customerPhone || null,
+      email: notes.customerEmail || null,
+      metadata: {
+        planId: resolvedPlan.id,
+        planName: notes.planName,
+        amountInr: authoritativePriceInr,
+        orderId: order.id,
+      },
+    }).catch((err) => {
+      console.warn("[Telegram Alert] CHECKOUT_STARTED failed:", err);
+    });
 
     return NextResponse.json({
       order_id: order.id,

@@ -56,13 +56,31 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+export function resolvePublicBaseUrl(rawUrl = process.env.NEXTAUTH_URL): string {
+  const trimmed = (rawUrl || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "https://www.docodo.in";
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0") {
+      return "https://www.docodo.in";
+    }
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.origin;
+    }
+  } catch {
+    // Invalid URL falls back to canonical production domain
+  }
+  return "https://www.docodo.in";
+}
+
 export function generateContractHtml(input: ClinicContractInput): string {
   const setupFee = input.setupFeeInr ?? 4999;
   const resolved = resolveMonthlyFee(input.monthlyPlanId);
   const monthlyFee = input.monthlyFeeInr ?? resolved.monthlyFeeInr;
   const clinicItems = input.clinicProvides?.length ? input.clinicProvides : DEFAULT_CLINIC_PROVIDES;
   const docodoItems = input.docodoProvides?.length ? input.docodoProvides : DEFAULT_DOCODO_PROVIDES;
-  const baseUrl = process.env.NEXTAUTH_URL || "https://docodo.in";
+  const baseUrl = resolvePublicBaseUrl();
   const acceptUrl = `${baseUrl}/contracts/accept/${input.acceptanceToken}`;
 
   return `<!DOCTYPE html>

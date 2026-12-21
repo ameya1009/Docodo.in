@@ -5,37 +5,37 @@ import { DocodoBackendAPI } from "@/lib/api-client";
 export const dynamic = "force-dynamic";
 
 const CAMPAIGN_PROMPTS: Record<string, string> = {
-  INSTA_REEL_FOUNDER: `You are the lead viral marketing strategist for Docodo.in (an AI booking & growth operating system for Indian salons, spas, clinics, gyms, and local businesses).
-Task: Write a high-converting 30-45s Instagram Reel Script to get local salon/clinic/gym owners to sign up on docodo.in.
+  INSTA_REEL_FOUNDER: `You are the lead healthcare marketing strategist for Docodo.in (an AI appointment booking & WhatsApp CRM operating system for Indian doctors, dental clinics, dermatologists, and specialty OPD practices).
+Task: Write a high-converting 30-45s Instagram Reel Script to get clinic owners and doctors to sign up on docodo.in.
 Format:
-1. ⚡ 3s Scroll-Stopping Hook (Visual + Audio) e.g., "If you own a salon in India and still take bookings manually on WhatsApp, you're losing ₹40,000 every month..."
-2. 💡 Problem Agitation: Double-bookings, missed calls while attending clients, no automated reminders causing 30% no-shows.
-3. 🚀 The Docodo Solution: 24/7 AI WhatsApp Booking, instant UPI payments, 0% commission, and automated reminder alerts.
-4. 🎯 Clear CTA: "Link in bio to set up your online store in 15 minutes or DM 'GROWTH' for a free live demo."
+1. ⚡ 3s Scroll-Stopping Hook (Visual + Audio) e.g., "If you run a clinic in India and still manage OPD bookings manually on WhatsApp, you're losing ₹40,000 every month to no-shows..."
+2. 💡 Problem Agitation: Double-bookings, missed patient calls during consultations, no automated reminders causing 30% no-shows.
+3. 🚀 The Docodo Solution: 24/7 AI WhatsApp Booking, direct clinic UPI / Pay-at-Clinic settlement with 0% commission, and automated reminder alerts.
+4. 🎯 Clear CTA: "Link in bio to launch your clinic booking page in 15 minutes or DM 'CLINIC' for a free live walkthrough."
 5. 🎵 Trending Audio & Visual B-Roll recommendations.`,
 
   INSTA_CAROUSEL_FOUNDER: `You are the chief content creator for Docodo.in's official Instagram.
-Task: Create a 5-Slide educational carousel blueprint designed to attract local business owners.
+Task: Create a 5-Slide educational carousel blueprint designed to attract Indian doctors and clinic owners.
 Format:
-- Slide 1: High curiosity title (e.g. "5 Reasons Why Indian Salons & Spas Lose ₹50,000/Month (And The 1-Click Fix)")
-- Slide 2: The "Manual WhatsApp" Trap (Why typing messages by hand kills your time)
-- Slide 3: The "No-Show" Epidemic (Why automated WhatsApp reminders cut cancellations by 70%)
-- Slide 4: Instant UPI & Advance Payments (Why advance deposits eliminate wasted slots)
-- Slide 5: The Fix: Set up your automated booking website on Docodo.in in under 15 mins (Link in bio)
-Include caption with 10 viral Indian business growth hashtags (#IndianBusiness #SalonOwner #ClinicManagement #Docodo #SmallBusinessIndia).`,
+- Slide 1: High curiosity title (e.g. "5 Reasons Why Indian Clinics Lose ₹50,000/Month (And The 1-Click Fix)")
+- Slide 2: The "Manual WhatsApp" Trap (Why front-desk manual replies lose evening & weekend patients)
+- Slide 3: The "No-Show" Epidemic (Why automated WhatsApp reminders cut missed OPD slots by 70%)
+- Slide 4: Direct Clinic UPI & 0% Commission (Keep 100% of your consultation fees with zero middleman deductions)
+- Slide 5: The Fix: Launch your automated clinic booking page on Docodo.in in under 15 mins (Link in bio)
+Include caption with 10 viral Indian healthcare growth hashtags (#IndianDoctors #ClinicManagement #DentalClinicIndia #Docodo #HealthcareIndia).`,
 
-  COLD_WHATSAPP_PITCH: `Write a high-converting, respectful, and personalized cold WhatsApp outreach message from Ameya (Founder of Docodo.in) to a local salon/clinic/gym owner in India.
+  COLD_WHATSAPP_PITCH: `Write a high-converting, respectful, and personalized cold WhatsApp outreach message from Ameya (Founder of Docodo.in) to a doctor or clinic owner in India.
 Key Points:
-- Warm greeting addressing the business owner
-- Mention we noticed their great customer reviews and want to help them automate appointments & cut no-shows
-- 14-day free trial with zero setup fees
-- Direct link to test a live demo: docodo.in/demo
+- Warm greeting addressing the doctor/clinic
+- Mention we noticed their great patient reviews and want to help them automate OPD appointments & cut no-shows
+- 14-day free trial with 0% commission on consultation fees
+- Direct link to test a live clinic demo: docodo.in/demo
 - Keep it under 120 words with clean formatting and emojis.`,
 
-  INSTA_COLD_DM: `Write a 3-step high-converting Instagram DM outreach script for Docodo.in sales team messaging local beauty salons, dental clinics, physiotherapists, and fitness trainers.
-Step 1: Casual, value-first opener complimenting their work.
-Step 2: Mentioning how similar studios in Pune/Mumbai saved 10+ hours/week and stopped no-shows using 24/7 WhatsApp AI booking.
-Step 3: Low-friction CTA (e.g., "Would it be okay if I share a 60-second video of how it works for your page?").`,
+  INSTA_COLD_DM: `Write a 3-step high-converting Instagram DM outreach script for Docodo.in sales team messaging dental clinics, dermatologists, physiotherapists, and specialty OPD doctors.
+Step 1: Casual, value-first opener complimenting their patient care.
+Step 2: Mentioning how similar clinics in Pune/Mumbai saved 10+ hours/week and stopped no-shows using 24/7 WhatsApp AI booking.
+Step 3: Low-friction CTA (e.g., "Would it be okay if I share a 60-second video of how it works for your clinic?").`,
 
   GOOGLE_MAPS_OUTREACH: `Write a step-by-step cold outreach script for calling or messaging 4.5+ star rated businesses found on Google Maps that lack a direct booking website.
 Format:
@@ -47,7 +47,7 @@ Format:
 Task: Provide high-converting, empathetic, and persuasive scripts to crush the 4 most common merchant objections in India:
 1. "We already manage everything fine on paper / WhatsApp": (Show how manual replies lose after-hours night bookings).
 2. "We are not tech-savvy / Staff can't use computers": (Explain it's 100% automated on their existing WhatsApp number with zero tech skills needed).
-3. "₹999/₹2,499 per month is too expensive": (Show ROI: saving just ONE missed haircut/facial or dental appointment pays for the entire monthly subscription).
+3. "₹999/₹2,499 per month is too expensive": (Show ROI: saving just ONE missed consultation or dental appointment pays for the entire monthly subscription).
 4. "We already get enough clients through word-of-mouth": (Explain how automated reminder alerts cut 30% no-shows and increase repeat visit frequency).`,
 
   FOLLOWUP_SEQUENCE: `Write a 3-part WhatsApp automated follow-up sequence for Docodo.in leads who asked for info or received a demo link but haven't activated their account yet:
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { campaignType = "INSTA_REEL_FOUNDER", targetIndustry = "Salons & Clinics" } = body;
+    const { campaignType = "INSTA_REEL_FOUNDER", targetIndustry = "Medical & Dental Clinics" } = body;
 
     const basePrompt = CAMPAIGN_PROMPTS[campaignType] || CAMPAIGN_PROMPTS.INSTA_REEL_FOUNDER;
     const prompt = `${basePrompt}\n\nTailor this specifically for target industry: ${targetIndustry}.`;

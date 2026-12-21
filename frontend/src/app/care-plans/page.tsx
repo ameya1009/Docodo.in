@@ -1,11 +1,15 @@
-"use client";
-
 import React from "react";
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import { Nav } from "@/components/sections/01-Nav";
 import { CarePlans as CarePlansSection } from "@/components/sections/07-CarePlans";
 import { Footer } from "@/components/sections/13-Footer";
-import { SectionHeading } from "@/components/ui/SectionElements";
-import { Badge } from "@/components/ui/FeedbackElements";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Clinic Care Plans & AI Practice Growth",
+  "Predictable monthly Care Plans for clinics and doctors: AI WhatsApp bots, automated reminders, review collection, and Indian DPDP Act 2023 hosting.",
+  "/care-plans"
+);
 
 export default function CarePlansPage() {
   return (

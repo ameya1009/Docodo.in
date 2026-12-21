@@ -3,6 +3,7 @@
 import { PuneClinicsCampaignEngine, PersonalizedOutreachDraft } from "@/lib/growth-os/campaigns/pune_clinics_100";
 import { adapterRegistry } from "@/lib/growth-os/adapters/AdapterRegistry";
 import { OutreachPayload } from "@/lib/growth-os/adapters/types";
+import { requireFounderOrAdmin } from "./auth-guard";
 
 export interface BatchDispatchResult {
   totalProcessed: number;
@@ -14,6 +15,7 @@ export interface BatchDispatchResult {
 }
 
 export async function getPuneClinicsDraftsAction(): Promise<PersonalizedOutreachDraft[]> {
+  await requireFounderOrAdmin();
   return PuneClinicsCampaignEngine.generateAllPersonalizedDrafts();
 }
 
@@ -21,6 +23,7 @@ export async function dispatchPuneClinicsBatchAction(
   batchLimit: number = 20,
   suppressionList: string[] = []
 ): Promise<BatchDispatchResult> {
+  await requireFounderOrAdmin();
   const allDrafts = PuneClinicsCampaignEngine.generateAllPersonalizedDrafts();
   const selectedBatch = allDrafts.slice(0, batchLimit);
 

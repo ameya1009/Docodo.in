@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { razorpay } from "@/lib/razorpay";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { resolvePlan } from "@/lib/plans-config";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,26 @@ const CreateSubscriptionSchema = z.object({
  */
 export async function POST(req: NextRequest) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const rateCheck = checkRateLimit(`create_sub:${session.user.id}:${ip}`, {
+      maxTokens: 15,
+      intervalMs: 15 * 60 * 1000,
+    });
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: "Too many subscription requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const parsed = CreateSubscriptionSchema.safeParse(body);
     if (!parsed.success) {
@@ -35,15 +57,45 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
-    const plan = resolvePlan(data.planId);
-    const session = await auth();
-    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_docodo";
+    if (data.businessId) {
+      const business = await prisma.business.findUnique({
+        where: { id: data.businessId },
+        select: { ownerId: true },
+      });
+      if (!business || business.ownerId !== session.user.id) {
+        return NextResponse.json(
+          { error: "Forbidden: you do not own this business" },
+          { status: 403 }
+        );
+      }
+    }
 
-    const razorpayPlanId =
-      data.razorpayPlanId ||
-      (data.planId === "growth"
+    const plan = resolvePlan(data.planId);
+    const keyId =
+      process.env.RAZORPAY_KEY_ID ||
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+      (process.env.NODE_ENV !== "production" ? "rzp_test_docodo" : "");
+
+    if (!keyId) {
+      return NextResponse.json(
+        { error: "RAZORPAY_KEY_ID is not configured on the server" },
+        { status: 500 }
+      );
+    }
+
+    const expectedRazorpayPlanId =
+      data.planId === "growth"
         ? process.env.RAZORPAY_GROWTH_PLAN_ID || "plan_docodo_growth_2499"
-        : process.env.RAZORPAY_STARTER_PLAN_ID || "plan_docodo_starter_999");
+        : process.env.RAZORPAY_STARTER_PLAN_ID || "plan_docodo_starter_999";
+
+    if (data.razorpayPlanId && data.razorpayPlanId !== expectedRazorpayPlanId) {
+      return NextResponse.json(
+        { error: "Invalid razorpayPlanId override" },
+        { status: 400 }
+      );
+    }
+
+    const razorpayPlanId = expectedRazorpayPlanId;
 
     const notes: Record<string, string> = {
       planId: plan.id,

@@ -32,6 +32,7 @@ export const CarePlans = () => {
 
       <div className="container">
         <SectionHeading
+          as="h1"
           eyebrow="Docodo Care Plans"
           headline="Stop paying per project. Start owning your growth."
           sub="Monthly AI-powered tools, bots & marketing — running 24/7 for your business."

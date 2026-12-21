@@ -2,17 +2,18 @@ import { Metadata } from "next";
 
 export const SITE_CONFIG = {
   name: "Docodo",
-  title: "Docodo | #1 CRM, Automation, Marketing & Dashboard for Doctors, Clinics & Local Businesses",
-  description: "Docodo is India's leading B2B operating system: combining #1 Clinic CRM, WhatsApp Appointment Automation, Digital Marketing Engine, and Real-Time Practice Dashboard with 0% aggregator commissions and DPDP Act compliance.",
-  url: "https://docodo.in",
-  ogImage: "https://docodo.in/og-image.png",
+  title: "Docodo | #1 CRM, Automation, Marketing & Dashboard for Indian Doctors & Clinics",
+  description: "Automate clinic OPD bookings, WhatsApp reminders & patient CRM in 15 mins. Keep 100% of fees via direct UPI with 0% commission & DPDP compliance.",
+  url: "https://www.docodo.in",
+  ogImage: "https://www.docodo.in/og-image.png",
   twitterHandle: "@docodo_in",
 };
 
 export const defaultMetadata: Metadata = {
+  applicationName: "Docodo",
   title: {
-    default: "Docodo | #1 CRM, Automation, Marketing & Dashboard for Doctors & Clinics",
-    template: "%s | Docodo OS",
+    default: "Docodo | Clinic Booking & WhatsApp CRM for Doctors",
+    template: "%s | Docodo",
   },
   description: SITE_CONFIG.description,
   keywords: [
@@ -49,13 +50,10 @@ export const defaultMetadata: Metadata = {
     "DPDP Act 2023 compliant medical software",
     "UPI advance token booking",
   ],
-  authors: [{ name: "Docodo Technologies", url: "https://docodo.in" }],
+  authors: [{ name: "Docodo Technologies", url: "https://www.docodo.in" }],
   creator: "Docodo Technologies",
   publisher: "Docodo Technologies Private Limited",
   metadataBase: new URL(SITE_CONFIG.url),
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -75,7 +73,7 @@ export const defaultMetadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Docodo | #1 CRM, Automation, Marketing & Dashboard",
-    description: "The dedicated operating system for clinics, doctors & local appointment businesses. Zero aggregator commissions, 100% direct UPI settlement.",
+    description: "The dedicated operating system for Indian doctors & clinics. Zero aggregator commissions, 100% direct UPI settlement.",
     images: [SITE_CONFIG.ogImage],
     creator: SITE_CONFIG.twitterHandle,
   },
@@ -94,15 +92,55 @@ export const defaultMetadata: Metadata = {
   category: "technology",
 };
 
+export function buildPageMetadata(
+  title: string,
+  description: string,
+  path: string
+): Metadata {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const canonicalUrl = `${SITE_CONFIG.url}${normalizedPath === "/" ? "/" : normalizedPath}`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: canonicalUrl,
+      title,
+      description,
+      siteName: SITE_CONFIG.name,
+      images: [
+        {
+          url: SITE_CONFIG.ogImage,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [SITE_CONFIG.ogImage],
+      creator: SITE_CONFIG.twitterHandle,
+    },
+  };
+}
+
 export const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://docodo.in/#organization",
+      "@id": "https://www.docodo.in/#organization",
       "name": "Docodo Technologies",
-      "url": "https://docodo.in",
-      "logo": "https://docodo.in/logo.png",
+      "url": "https://www.docodo.in",
+      "logo": "https://www.docodo.in/images/logo.png",
       "sameAs": [
         "https://www.youtube.com/channel/UCAgiu7bzl3QvGLNKhXcXsxw/",
         "https://www.youtube.com/channel/UCOxuYbcj1vUjItVTKXd8xgQ/",
@@ -121,13 +159,13 @@ export const jsonLd = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://docodo.in/#website",
-      "url": "https://docodo.in",
+      "@id": "https://www.docodo.in/#website",
+      "url": "https://www.docodo.in",
       "name": "Docodo — #1 CRM, Automation, Marketing & Dashboard Platform",
-      "publisher": { "@id": "https://docodo.in/#organization" },
+      "publisher": { "@id": "https://www.docodo.in/#organization" },
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://docodo.in/book/{slug}",
+        "target": "https://www.docodo.in/book/{slug}",
         "query-input": "required name=slug"
       }
     },

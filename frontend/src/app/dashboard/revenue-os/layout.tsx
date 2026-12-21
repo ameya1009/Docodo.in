@@ -1,6 +1,18 @@
 import React from "react";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { isFounderAuthenticated } from "@/lib/founder-auth";
 
-export default function RevenueOSLayout({ children }: { children: React.ReactNode }) {
+export default async function RevenueOSLayout({ children }: { children: React.ReactNode }) {
+  const [session, isFounder] = await Promise.all([
+    auth().catch(() => null),
+    isFounderAuthenticated().catch(() => false),
+  ]);
+  const isAdmin = (session?.user as { role?: string } | undefined)?.role === "ADMIN";
+  if (!isFounder && !isAdmin) {
+    redirect(session?.user ? "/dashboard" : "/auth/login");
+  }
+
   return (
     <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-800 pb-4 gap-4">

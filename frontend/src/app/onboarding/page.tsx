@@ -936,7 +936,7 @@ export default function OnboardingPage() {
                     src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
                       `${origin}/book/${publishedSlug}`
                     )}`}
-                    alt="Scan to Book Online"
+                    alt={`QR code to book an appointment online at ${info.name || "this clinic"}`}
                     className="w-36 h-36 rounded-lg"
                   />
                   <div className="text-black space-y-0.5">

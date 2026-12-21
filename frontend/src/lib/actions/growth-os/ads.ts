@@ -2,6 +2,7 @@
 
 import { adsAgent, ManagedCampaign } from "../../growth-os/agents/AdsAgent";
 import { PlatformSource } from "../../growth-os/adapters/types";
+import { requireFounderOrAdmin } from "./auth-guard";
 
 export async function createAdCampaignAction(
   platform: PlatformSource,
@@ -11,6 +12,7 @@ export async function createAdCampaignAction(
   dailyBudget?: number
 ) {
   try {
+    await requireFounderOrAdmin();
     const campaign = adsAgent.createCampaignDraft(platform, objective, businessCategory, city, dailyBudget);
     return { success: true, campaign };
   } catch (error: any) {
@@ -20,6 +22,7 @@ export async function createAdCampaignAction(
 
 export async function approveAndLaunchCampaignAction(campaignId: string) {
   try {
+    await requireFounderOrAdmin();
     const approved = adsAgent.approveCampaign(campaignId);
     if (!approved) return { success: false, error: "Campaign not found" };
 

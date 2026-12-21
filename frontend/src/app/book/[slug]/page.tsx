@@ -2,6 +2,7 @@ import React, { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { DEMO_CLINIC_BUSINESS, DEMO_CLINIC_SLUG } from "@/lib/demo-clinic";
 import BookingPageClient from "./BookingPageClient";
 import type { Metadata } from "next";
 
@@ -47,6 +48,10 @@ const getCachedBusiness = cache(async (slug: string) => {
     }
   }
 
+  if (!business && slug === DEMO_CLINIC_SLUG) {
+    return DEMO_CLINIC_BUSINESS;
+  }
+
   return business;
 });
 
@@ -83,7 +88,7 @@ export default async function BookingPage({ params }: Props) {
   const business = await getCachedBusiness(slug);
   let bookedSlots: any[] = [];
 
-  if (business) {
+  if (business && !business.isDemo) {
     try {
       const today = new Date().toISOString().split("T")[0];
       const in30 = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];

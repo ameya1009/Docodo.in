@@ -9,6 +9,7 @@ import {
   DEFAULT_DOCODO_PROVIDES,
   generateContractHtml,
   resolveMonthlyFee,
+  resolvePublicBaseUrl,
 } from "@/lib/contracts/contract-generator";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
     const clinicProvides = data.clinicProvides?.length ? data.clinicProvides : DEFAULT_CLINIC_PROVIDES;
     const docodoProvides = data.docodoProvides?.length ? data.docodoProvides : DEFAULT_DOCODO_PROVIDES;
 
-    const baseUrl = process.env.NEXTAUTH_URL || "https://docodo.in";
+    const baseUrl = resolvePublicBaseUrl();
     const acceptanceUrl = `${baseUrl}/contracts/accept/${acceptanceToken}`;
 
     const contractHtml = generateContractHtml({

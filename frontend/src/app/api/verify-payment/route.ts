@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { checkRateLimit } from "@/lib/rate-limit";
 import {
   provisionStarter,
   provisionGrowth,
@@ -12,6 +13,21 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const rl = checkRateLimit(`verify_payment_${ip}`, {
+      maxTokens: 20,
+      intervalMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: "Too many payment verification attempts. Please try again shortly." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) } }
+      );
+    }
+
     const keySecret = process.env.RAZORPAY_KEY_SECRET || (process.env.NODE_ENV !== "production" ? "docodo_sandbox_secret" : "");
     if (!keySecret) {
       return NextResponse.json(
@@ -89,6 +105,26 @@ export async function POST(req: NextRequest) {
     }
 
     if (targetBooking) {
+      // Prevent order substitution / amount mismatch attacks
+      if (targetBooking.razorpayOrderId && targetBooking.razorpayOrderId !== finalOrderId) {
+        return NextResponse.json(
+          { success: false, error: "Order mismatch: payment order does not match this booking." },
+          { status: 400 }
+        );
+      }
+
+      // Replay protection: if booking is already PAID, return idempotent success without re-incrementing LTV
+      if (targetBooking.paymentStatus === "PAID") {
+        return NextResponse.json({
+          success: true,
+          alreadyVerified: true,
+          message: "Payment already verified",
+          payment_id: targetBooking.razorpayPaymentId || razorpay_payment_id,
+          order_id: finalOrderId,
+          booking_id: targetBooking.id,
+        });
+      }
+
       let updatedBooking = targetBooking;
       try {
         updatedBooking = await prisma.booking.update({
@@ -176,18 +212,79 @@ export async function POST(req: NextRequest) {
       try {
         const { auth } = await import("@/lib/auth");
         const session = await auth();
-        let userId = session?.user?.id || body.userId;
+        // Never trust unauthenticated body.userId (prevents IDOR)
+        let userId = session?.user?.id;
+        let isNewlyCreatedGuestUser = false;
         const planStr = String(planIdentifier).toLowerCase();
         const isDoneForYou = planStr.includes("setup") || planStr.includes("concierge");
         const isGrowth = planStr.includes("growth") || planStr.includes("pro");
         const normalizedPlan = isDoneForYou ? "CONCIERGE" : isGrowth ? "GROWTH" : "STARTER";
 
+        // Replay protection for ALL SaaS orders (Concierge, Growth, Starter)
+        const existingConcierge = await (prisma as any).conciergeOrder
+          ?.findFirst?.({ where: { razorpayPaymentId: razorpay_payment_id }, select: { id: true } })
+          .catch(() => null);
+        const existingSubscription = await (prisma as any).subscription
+          ?.findFirst?.({ where: { providerSubscriptionId: finalOrderId }, select: { id: true, planId: true } })
+          .catch(() => null);
+        if (existingConcierge || existingSubscription) {
+          return NextResponse.json({
+            success: true,
+            alreadyVerified: true,
+            message: "Payment already verified",
+            payment_id: razorpay_payment_id,
+            order_id: finalOrderId,
+          });
+        }
+
+        // Server-side Razorpay Order amount & plan verification (prevents tier-escalation / amount-mismatch attacks)
+        const expectedAmountInPaise = (isDoneForYou ? 4999 : isGrowth ? 2499 : 999) * 100;
+        const hasLiveRazorpayKey = Boolean(
+          process.env.RAZORPAY_KEY_ID &&
+          !process.env.RAZORPAY_KEY_ID.includes("placeholder") &&
+          !process.env.RAZORPAY_KEY_ID.includes("dummy")
+        );
+        const { razorpay } = await import("@/lib/razorpay");
+        const fetchOrder = (razorpay as { orders?: { fetch?: (id: string) => Promise<{ amount?: number; notes?: Record<string, unknown> }> } })?.orders?.fetch;
+        if (typeof fetchOrder === "function" && (hasLiveRazorpayKey || process.env.NODE_ENV === "production")) {
+          let rzpOrder: { amount?: number; notes?: Record<string, unknown> } | null = null;
+          try {
+            rzpOrder = await fetchOrder(finalOrderId);
+          } catch {
+            return NextResponse.json(
+              { success: false, error: "Unable to verify Razorpay order amount." },
+              { status: 400 }
+            );
+          }
+          if (!rzpOrder || Number(rzpOrder.amount) < expectedAmountInPaise) {
+            return NextResponse.json(
+              { success: false, error: "Order amount mismatch: paid amount is less than selected plan price." },
+              { status: 400 }
+            );
+          }
+          const orderPlanId = typeof rzpOrder.notes?.planId === "string" ? rzpOrder.notes.planId.toLowerCase() : "";
+          if (orderPlanId) {
+            const orderIsDoneForYou = orderPlanId.includes("setup") || orderPlanId.includes("concierge");
+            const orderIsGrowth = orderPlanId.includes("growth") || orderPlanId.includes("pro");
+            const orderNormalizedPlan = orderIsDoneForYou ? "CONCIERGE" : orderIsGrowth ? "GROWTH" : "STARTER";
+            if (orderNormalizedPlan !== normalizedPlan) {
+              return NextResponse.json(
+                { success: false, error: "Order plan mismatch: order was created for a different plan." },
+                { status: 400 }
+              );
+            }
+          }
+        }
+
         // Auto-resolve user by email if session is absent (Guest SaaS Checkout)
         const emailToMatch = body.email || body.customerEmail || body.notes?.customerEmail || session?.user?.email;
 
+        let existingUserHasPassword = false;
         if (!userId && emailToMatch) {
           let existingUser = await prisma.user.findUnique({ where: { email: emailToMatch } }).catch(() => null);
-          if (!existingUser) {
+          if (existingUser) {
+            existingUserHasPassword = Boolean((existingUser as { password?: string | null }).password);
+          } else {
             existingUser = await prisma.user.create({
               data: {
                 email: emailToMatch,
@@ -196,6 +293,9 @@ export async function POST(req: NextRequest) {
                 plan: normalizedPlan,
               },
             }).catch(() => null);
+            if (existingUser) {
+              isNewlyCreatedGuestUser = true;
+            }
 
             // Also create in Supabase DB for resilient fallback
             try {
@@ -218,8 +318,8 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        // Generate password activation token for guest checkout or passwordless users
-        if (emailToMatch) {
+        // Generate password activation token ONLY for newly created guest checkout users or passwordless accounts
+        if (emailToMatch && (isNewlyCreatedGuestUser || (!session?.user?.id && !existingUserHasPassword))) {
           try {
             const resetToken = crypto.randomBytes(32).toString("hex");
             const expires = new Date(Date.now() + 7 * 24 * 3600 * 1000); // 7 days token validity
@@ -257,8 +357,21 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        // P0-2: Auto-resolve or create business entity for user
-        let resolvedBusinessId = body.businessId;
+        // P0-2: Auto-resolve or create business entity for user (verify ownership if businessId provided)
+        let resolvedBusinessId: string | undefined;
+        if (body.businessId && userId) {
+          const ownedBiz = await prisma.business.findFirst({
+            where: { id: String(body.businessId), ownerId: userId },
+            select: { id: true },
+          });
+          if (!ownedBiz) {
+            return NextResponse.json(
+              { success: false, error: "Forbidden: business does not belong to authenticated user." },
+              { status: 403 }
+            );
+          }
+          resolvedBusinessId = ownedBiz.id;
+        }
         if (!resolvedBusinessId && userId) {
           const biz = await prisma.business.findFirst({
             where: { ownerId: userId },

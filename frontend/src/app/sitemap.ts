@@ -16,10 +16,14 @@ const DEFAULT_STATE_CITIES = [
   { state: "maharashtra", city: "mumbai" },
   { state: "maharashtra", city: "nagpur" },
   { state: "maharashtra", city: "nashik" },
-  { state: "maharashtra", city: "thane" },
-  { state: "maharashtra", city: "kolhapur" },
-  { state: "maharashtra", city: "solapur" },
-  { state: "maharashtra", city: "aurangabad" },
+  { state: "karnataka", city: "bengaluru" },
+  { state: "karnataka", city: "mysuru" },
+  { state: "delhi", city: "new-delhi" },
+  { state: "tamil-nadu", city: "chennai" },
+  { state: "tamil-nadu", city: "coimbatore" },
+  { state: "telangana", city: "hyderabad" },
+  { state: "gujarat", city: "ahmedabad" },
+  { state: "gujarat", city: "surat" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -32,8 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/demo", priority: 0.9, changeFrequency: "weekly" },
     { path: "/care-plans", priority: 0.9, changeFrequency: "weekly" },
     { path: "/tools", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/tools/roi-calculator", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/tools/qr-standee", priority: 0.85, changeFrequency: "weekly" },
     { path: "/tools/whatsapp-nurturer", priority: 0.8, changeFrequency: "weekly" },
     { path: "/tools/content-repurposer", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/clinics", priority: 0.9, changeFrequency: "weekly" },
     { path: "/audit", priority: 0.8, changeFrequency: "weekly" },
     { path: "/about", priority: 0.7, changeFrequency: "monthly" },
     { path: "/faq", priority: 0.7, changeFrequency: "monthly" },
@@ -46,8 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/automations", priority: 0.85, changeFrequency: "weekly" },
     { path: "/integrations", priority: 0.85, changeFrequency: "weekly" },
     { path: "/checkout", priority: 0.8, changeFrequency: "weekly" },
-    { path: "/auth/signup", priority: 0.9, changeFrequency: "monthly" },
-    { path: "/auth/login", priority: 0.7, changeFrequency: "monthly" },
   ];
 
   const verticalRoutes = VERTICALS.map((v) => ({

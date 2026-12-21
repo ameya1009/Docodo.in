@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { sendTelegramAlert } from "@/lib/telegram";
 
 const PublicEnquirySchema = z.object({
   businessId: z.string().min(1, "Business ID is required"),
@@ -237,6 +238,21 @@ export async function requestClinicDemoWalkthrough(formData: {
     preferredTime,
     consultationRooms: consultationRooms || "1",
     submittedAt: new Date().toISOString(),
+  });
+
+  // Fire non-blocking instant Telegram alert for immediate founder follow-up
+  void sendTelegramAlert({
+    eventType: "DEMO_LEAD_CAPTURED",
+    clinicName: clinicName || `${doctorName} (${specialty})`,
+    phone,
+    metadata: {
+      doctorName,
+      specialty,
+      preferredTime,
+      consultationRooms: consultationRooms || "1",
+    },
+  }).catch((err) => {
+    console.warn("[Telegram Alert] DEMO_LEAD_CAPTURED failed:", err);
   });
 
   return {

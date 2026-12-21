@@ -580,11 +580,11 @@ describe("Phase 3 Autonomous State-Wide Upgrades & Security Hardening", () => {
       const entries = await sitemap();
       const urls = entries.map((e) => e.url);
 
-      expect(urls).toContain("https://docodo.in/book/kothrud-dental");
-      expect(urls).toContain("https://docodo.in/clinics/maharashtra/pune");
-      expect(urls).not.toContain("https://docodo.in/privacy-policy");
-      expect(urls).not.toContain("https://docodo.in/terms-of-service");
-      expect(urls).not.toContain("https://docodo.in/refunds");
+      expect(urls).toContain("https://www.docodo.in/book/kothrud-dental");
+      expect(urls).toContain("https://www.docodo.in/clinics/maharashtra/pune");
+      expect(urls).not.toContain("https://www.docodo.in/privacy-policy");
+      expect(urls).not.toContain("https://www.docodo.in/terms-of-service");
+      expect(urls).not.toContain("https://www.docodo.in/refunds");
     });
 
     it("verifies book/[slug]/page.tsx uses notFound(), business.state, and removes latitude/longitude", () => {

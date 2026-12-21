@@ -24,17 +24,21 @@ export const Hero = () => {
       <div className="container relative z-10">
         <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
           
-          {/* Eyebrow & Clinician Cohort Badge */}
+          {/* Official Preferred Source & Clinician Cohort Badge */}
           <motion.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[var(--bg-surface)]/90 backdrop-blur-xl border border-emerald-500/30 text-xs font-semibold mb-8 shadow-[0_0_20px_rgba(16,185,129,0.12)] hover:border-emerald-400/50 transition-colors"
+            className="flex flex-col sm:flex-row items-center gap-2.5 mb-8"
           >
-            <span className="flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#10B981] animate-pulse" />
-            <span className="text-emerald-300 font-bold tracking-wide">{HERO_CONTENT.pilotBadge}</span>
-            <span className="text-white/20">•</span>
-            <span className="text-[var(--text-secondary)] font-mono text-[11px]">0% Aggregator Cut</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 backdrop-blur-xl border border-emerald-400/40 text-[11px] font-mono font-bold text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.12)]">
+              <ShieldCheck size={13} className="text-emerald-400 shrink-0" />
+              <span>Official Preferred Source • www.docodo.in</span>
+            </div>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-surface)]/90 backdrop-blur-xl border border-white/10 text-xs font-semibold">
+              <span className="flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#10B981] animate-pulse" />
+              <span className="text-zinc-200 font-semibold tracking-wide">{HERO_CONTENT.pilotBadge}</span>
+            </div>
           </motion.div>
 
           {/* Primary Headline */}
@@ -65,7 +69,7 @@ export const Hero = () => {
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-12"
+            className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-5"
           >
             <Link href="/auth/signup" className="w-full sm:w-auto">
               <Button 
@@ -87,24 +91,40 @@ export const Hero = () => {
             </Link>
           </motion.div>
 
+          {/* 1-Click Live Sample Clinic Link */}
+          <motion.div
+            initial={false}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.35 }}
+            className="mb-10"
+          >
+            <Link
+              href="/book/demo-clinic"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-emerald-300 hover:text-emerald-200 underline underline-offset-4 decoration-emerald-500/40 hover:decoration-emerald-300 transition-colors"
+            >
+              <Sparkles size={14} className="text-emerald-400" />
+              Try live patient booking flow in 1 click (Sample Clinic) <ArrowRight size={14} />
+            </Link>
+          </motion.div>
+
           {/* Clinical Value Micro-Points */}
           <motion.div
             initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.4 }}
-            className="flex flex-wrap justify-center items-center gap-6 sm:gap-8 text-xs text-[var(--text-muted)] font-medium mb-16"
+            className="flex flex-wrap justify-center items-center gap-5 sm:gap-7 text-xs text-[var(--text-muted)] font-medium mb-16"
           >
             <span className="flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-emerald-400" /> No Credit Card Required
+              <CheckCircle2 size={15} className="text-emerald-400" /> Zero Missed OPD Calls (24x7 WhatsApp)
             </span>
             <span className="flex items-center gap-2">
-              <Zap size={15} className="text-emerald-400" /> 15-Minute Instant OPD Setup
+              <Zap size={15} className="text-emerald-400" /> Automated 24h Patient Reminders
             </span>
             <span className="flex items-center gap-2">
-              <ShieldCheck size={15} className="text-emerald-400" /> DPDP Act 2023 Compliant (India)
+              <ShieldCheck size={15} className="text-emerald-400" /> DPDP 2023 Patient Data Ownership
             </span>
             <span className="flex items-center gap-2">
-              <Stethoscope size={15} className="text-emerald-400" /> 0% Aggregator Commission
+              <Stethoscope size={15} className="text-emerald-400" /> 100% Direct UPI • 0% Commission
             </span>
           </motion.div>
         </div>
@@ -115,7 +135,7 @@ export const Hero = () => {
         {/* Trust Ticker Bar */}
         <div className="mt-16 pt-8 border-t border-[var(--border-subtle)] overflow-hidden">
           <p className="text-[11px] font-mono uppercase tracking-widest text-center text-[var(--text-muted)] mb-5">
-            Operational Guarantees for Modern Outpatient Practices
+            Verified Indian Clinic Platform • DPDP 2023, Direct UPI &amp; Printable Reception QR Standee
           </p>
           <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-4">
             {HERO_CONTENT.trustTicker.map((item, idx) => (

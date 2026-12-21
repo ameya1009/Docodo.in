@@ -9,29 +9,43 @@ export async function POST(req: NextRequest) {
     const signature = req.headers.get("x-docodo-signature");
     const bodyText = await req.text();
 
-    // Verify HMAC signature — mandatory when DOCODO_WEBHOOK_SECRET is configured.
-    // A missing or invalid signature is always rejected; only an unconfigured secret
-    // (dev/local mode) skips verification.
+    // Verify HMAC signature — fail closed if neither secret is configured.
     const webhookSecret = process.env.DOCODO_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET;
-    if (webhookSecret) {
-      if (!signature) {
-        return NextResponse.json({ error: "Missing x-docodo-signature header" }, { status: 401 });
-      }
-      const expectedSig = crypto
-        .createHmac("sha256", webhookSecret)
-        .update(bodyText)
-        .digest("hex");
-
-      const expectedBuf = Buffer.from(expectedSig, "utf-8");
-      const receivedBuf = Buffer.from(signature, "utf-8");
-
-      if (expectedBuf.length !== receivedBuf.length || !crypto.timingSafeEqual(expectedBuf, receivedBuf)) {
-        return NextResponse.json({ error: "Invalid webhook HMAC signature" }, { status: 401 });
-      }
+    if (!webhookSecret) {
+      return NextResponse.json(
+        { error: "Webhook secret is not configured" },
+        { status: 500 }
+      );
     }
 
-    const payload = JSON.parse(bodyText);
-    const { eventType, businessId, entityId, data, idempotencyKey } = payload;
+    if (!signature) {
+      return NextResponse.json({ error: "Missing x-docodo-signature header" }, { status: 401 });
+    }
+    const expectedSig = crypto
+      .createHmac("sha256", webhookSecret)
+      .update(bodyText)
+      .digest("hex");
+
+    const expectedBuf = Buffer.from(expectedSig, "utf-8");
+    const receivedBuf = Buffer.from(signature, "utf-8");
+
+    if (expectedBuf.length !== receivedBuf.length || !crypto.timingSafeEqual(expectedBuf, receivedBuf)) {
+      return NextResponse.json({ error: "Invalid webhook HMAC signature" }, { status: 401 });
+    }
+
+    let payload: Record<string, unknown>;
+    try {
+      payload = JSON.parse(bodyText);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+    }
+    const { eventType, businessId, entityId, data, idempotencyKey } = payload as {
+      eventType?: string;
+      businessId?: string;
+      entityId?: string;
+      data?: Record<string, unknown>;
+      idempotencyKey?: string;
+    };
 
     if (!eventType || !businessId || !entityId) {
       return NextResponse.json(

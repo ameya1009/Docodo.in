@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
 
     const businessSlug = req.nextUrl.searchParams.get("slug");
     const now = new Date();
+    const istNow = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
 
     // Query target businesses
     const businesses = await prisma.business.findMany({
@@ -38,10 +39,10 @@ export async function GET(req: NextRequest) {
     for (const biz of businesses) {
       const status = getHinduCalendarStatus(now, biz.name);
 
-      // Check for customers with birthday today
+      // Check for customers with birthday today (IST Asia/Kolkata, +5.5h)
       // Birthday can be recorded in notes or tags as YYYY-MM-DD, MM-DD, DD-MM, etc.
-      const nowMonth = String(now.getMonth() + 1).padStart(2, "0");
-      const nowDate = String(now.getDate()).padStart(2, "0");
+      const nowMonth = String(istNow.getUTCMonth() + 1).padStart(2, "0");
+      const nowDate = String(istNow.getUTCDate()).padStart(2, "0");
       const patterns = [
         `${nowMonth}-${nowDate}`,
         `${nowDate}-${nowMonth}`,

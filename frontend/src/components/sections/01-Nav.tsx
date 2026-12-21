@@ -22,7 +22,7 @@ export const Nav = () => {
 
   return (
     <nav className={cn(
-      "fixed top-0 left-0 w-full z-50 transition-all duration-300",
+      "fixed top-0 left-0 w-full z-[60] transition-all duration-300",
       scrolled 
         ? "bg-[var(--bg-void)]/90 backdrop-blur-xl border-b border-[var(--border-subtle)] h-16" 
         : "bg-transparent h-20"
@@ -49,7 +49,7 @@ export const Nav = () => {
         </Link>
 
         {/* Center: Desktop Links */}
-        <div className="hidden lg:flex items-center gap-7">
+        <div className="hidden lg:flex items-center gap-4 xl:gap-7">
           {NAVIGATION.map((link) => {
             if (link.label === "Solutions") {
               return (
@@ -58,9 +58,16 @@ export const Nav = () => {
                   className="relative"
                   onMouseEnter={() => setSolutionsOpen(true)}
                   onMouseLeave={() => setSolutionsOpen(false)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setSolutionsOpen(false);
+                  }}
                 >
-                  <button 
-                    className="flex items-center gap-1 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-2"
+                  <button
+                    type="button"
+                    onClick={() => setSolutionsOpen((prev) => !prev)}
+                    aria-expanded={solutionsOpen}
+                    aria-haspopup="true"
+                    className="flex items-center gap-1 text-xs xl:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-2 whitespace-nowrap"
                   >
                     {link.label} <ChevronDown size={14} className={cn("transition-transform duration-200", solutionsOpen && "rotate-180")} />
                   </button>
@@ -101,7 +108,7 @@ export const Nav = () => {
               <Link 
                 key={link.label} 
                 href={link.href}
-                className="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
+                className="text-xs xl:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
               >
                 {link.label}
               </Link>
@@ -126,6 +133,7 @@ export const Nav = () => {
             href={WHATSAPP_LINK("Hi Docodo team! I am a doctor and I want to set up my clinic practice on Docodo.")}
             className="p-2 text-emerald-400 hover:bg-emerald-500/10 rounded-full transition-colors"
             title="Chat with Founder on WhatsApp"
+            aria-label="Chat with Founder on WhatsApp"
           >
             <MessageCircle size={20} />
           </Link>
@@ -148,7 +156,7 @@ export const Nav = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-40 bg-[var(--bg-void)]/98 backdrop-blur-2xl lg:hidden overflow-y-auto"
+            className="fixed inset-0 z-[70] bg-[var(--bg-void)]/98 backdrop-blur-2xl lg:hidden overflow-y-auto"
           >
             <div className="flex flex-col min-h-full p-6 pt-20">
               <div className="flex flex-col gap-4">

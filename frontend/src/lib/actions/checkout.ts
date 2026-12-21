@@ -1,11 +1,34 @@
 "use server";
 
 import crypto from "crypto";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { razorpay } from "@/lib/razorpay";
 import { revalidatePath } from "next/cache";
 
 export async function createCheckoutOrder(bookingId: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Unauthorized");
+  }
+
+  // RBI PA & Direct Settlement Compliance: central Razorpay orders are strictly
+  // restricted to Docodo SaaS subscriptions (/api/create-order), never bookingId.
+  if (bookingId) {
+    throw new Error(
+      "RBI_PA_DIRECT_SETTLEMENT_MANDATE: Platform Razorpay account cannot collect customer appointment payments directly. Merchant appointments must be settled directly with the business via Pay at Venue or Merchant UPI."
+    );
+  }
+
+  const keyId =
+    process.env.RAZORPAY_KEY_ID ||
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
+    (process.env.NODE_ENV !== "production" ? "rzp_test_dummy" : "");
+
+  if (!keyId) {
+    throw new Error("RAZORPAY_KEY_ID environment variable is not configured.");
+  }
+
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
     include: { business: true },
@@ -40,7 +63,7 @@ export async function createCheckoutOrder(bookingId: string) {
   });
 
   return {
-    keyId: process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_dummy",
+    keyId,
     orderId: order.id,
     amount: order.amount,
     currency: order.currency,
@@ -57,6 +80,11 @@ export async function verifyPayment(
   razorpayOrderId: string,
   razorpaySignature: string
 ) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    throw new Error("Unauthorized");
+  }
+
   const secret = process.env.RAZORPAY_KEY_SECRET || (process.env.NODE_ENV !== "production" ? "docodo_sandbox_secret" : "");
   if (!secret) {
     throw new Error("RAZORPAY_KEY_SECRET environment variable is not configured.");
@@ -76,11 +104,24 @@ export async function verifyPayment(
 
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
-    select: { id: true, price: true },
+    select: {
+      id: true,
+      price: true,
+      razorpayOrderId: true,
+      business: { select: { ownerId: true } },
+    },
   });
 
   if (!booking) {
     throw new Error("Booking not found");
+  }
+
+  if (booking.business.ownerId !== session.user.id) {
+    throw new Error("Forbidden");
+  }
+
+  if (booking.razorpayOrderId && booking.razorpayOrderId !== razorpayOrderId) {
+    throw new Error("Payment verification failed: order mismatch.");
   }
 
   const updatedBooking = await prisma.booking.update({
