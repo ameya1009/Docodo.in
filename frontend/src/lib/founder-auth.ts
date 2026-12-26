@@ -110,7 +110,7 @@ export function verifyFounderToken(tokenString: string): boolean {
     }
 
     const issuedAt = parseInt(timestampStr, 10);
-    const maxAge = 30 * 24 * 60 * 60 * 1000; // 30 days
+    const maxAge = 24 * 60 * 60 * 1000; // 24 hours
     if (isNaN(issuedAt) || Date.now() - issuedAt > maxAge) {
       return false;
     }
@@ -141,10 +141,13 @@ export async function isFounderAuthenticated(): Promise<boolean> {
     return true;
   }
 
-  // 2. Check NextAuth session email
+  // 2. Check NextAuth session email (requires verified email)
   try {
     const session = await auth();
-    if (session?.user?.email?.toLowerCase() === FOUNDER_CONFIG.email.toLowerCase()) {
+    if (
+      session?.user?.email?.toLowerCase() === FOUNDER_CONFIG.email.toLowerCase() &&
+      Boolean((session?.user as { emailVerified?: unknown })?.emailVerified)
+    ) {
       return true;
     }
   } catch {

@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { db } from "@/lib/supabase-db";
 import { z } from "zod";
 import { authConfig } from "./auth.config";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -50,6 +51,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const { email, password } = parsed.data;
         const normalizedEmail = email.trim().toLowerCase();
+
+        const rl = await checkRateLimitAsync(`nextauth_login:${normalizedEmail}`, {
+          maxTokens: 10,
+          intervalMs: 15 * 60 * 1000,
+        });
+        if (!rl.allowed) return null;
 
         let user: any = null;
         try {

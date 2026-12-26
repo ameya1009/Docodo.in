@@ -3,7 +3,7 @@ import { razorpay } from "@/lib/razorpay";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PLANS_CONFIG, PLAN_IDS, resolvePlan } from "@/lib/plans-config";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 import { sendTelegramAlert } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip") ||
       "unknown";
-    const rl = checkRateLimit(`create_order_${ip}`, { maxTokens: 15, intervalMs: 60_000 });
+    const rl = await checkRateLimitAsync(`create_order_${ip}`, { maxTokens: 15, intervalMs: 60_000 });
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Too many order requests. Please try again later." },
