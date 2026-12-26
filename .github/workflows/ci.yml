@@ -46,7 +46,7 @@ jobs:
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
           AUTH_SECRET: "ci-pipeline-test-secret-32-chars-minimum"
           NEXTAUTH_SECRET: "ci-pipeline-test-secret-32-chars-minimum"
-          NEXTAUTH_URL: "https://www.docodo.in"
+          NEXTAUTH_URL: "https://docodo.in"
 
       - name: Next.js Production Build
         run: npm run build
