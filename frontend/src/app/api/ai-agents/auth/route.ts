@@ -1,9 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAgentAccessToken, extractAgentToken } from "@/lib/ai-agents/registry";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
+function checkAuthRateLimit(req: NextRequest) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+  return checkRateLimit(`ai_agent_auth_${ip}`, { maxTokens: 60, intervalMs: 60_000 });
+}
+
 export async function GET(req: NextRequest) {
+  const rl = checkAuthRateLimit(req);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { authenticated: false, error: "Rate limit exceeded." },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) } }
+    );
+  }
+
   const token = extractAgentToken(req.headers);
 
   if (!token) {
@@ -38,6 +55,14 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const rl = checkAuthRateLimit(req);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { authenticated: false, error: "Rate limit exceeded." },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) } }
+    );
+  }
+
   let token = extractAgentToken(req.headers);
 
   if (!token) {

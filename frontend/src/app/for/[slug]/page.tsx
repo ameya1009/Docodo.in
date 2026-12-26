@@ -50,6 +50,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const SINGULAR_CLINIC_LABEL: Record<string, string> = {
+  clinics: "Dental Clinic",
+  dermatology: "Dermatology Clinic",
+  "general-physicians": "General Physician OPD",
+  physiotherapy: "Physiotherapy Center",
+  pediatrics: "Pediatrics Clinic",
+  ayurveda: "Ayurveda Clinic",
+  orthopedics: "Orthopedics Clinic",
+  polyclinics: "Specialty Polyclinic",
+};
+
 export default async function VerticalPage({ params }: Props) {
   const { slug } = await params;
   const canonicalSlug = LEGACY_SLUG_MAP[slug] || slug;
@@ -57,13 +68,14 @@ export default async function VerticalPage({ params }: Props) {
   if (!vertical) notFound();
 
   const Icon = iconMap[vertical.icon] || Stethoscope;
+  const singularClinicName = SINGULAR_CLINIC_LABEL[vertical.slug] || vertical.name;
 
   return (
     <main className="relative bg-[var(--bg-void)] min-h-screen">
       <Nav />
 
       {/* Hero Section */}
-      <section className="pt-32 pb-20 container text-center relative overflow-hidden">
+      <section className="pt-40 pb-20 container text-center relative overflow-hidden">
         <div className="max-w-4xl mx-auto flex flex-col items-center">
           <div className="w-16 h-16 rounded-3xl bg-[var(--lime-ghost)] text-[var(--lime)] border border-[var(--lime)]/30 flex items-center justify-center mb-6 shadow-md">
             {Icon && <Icon className="w-8 h-8" />}
@@ -87,7 +99,7 @@ export default async function VerticalPage({ params }: Props) {
                 Launch Clinic OPD Workspace <ArrowRight size={18} className="ml-2" />
               </Button>
             </Link>
-            <Link href={WHATSAPP_LINK(`Hi! I run a ${vertical.name} and want to set up Docodo Clinic Software.`)}>
+            <Link href={WHATSAPP_LINK(`Hi! I run a ${singularClinicName} and want to set up Docodo Clinic Software.`)}>
               <Button variant="secondary" size="lg" className="text-base">
                 Chat with Onboarding Specialist
               </Button>

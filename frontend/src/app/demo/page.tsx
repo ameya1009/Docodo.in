@@ -16,17 +16,27 @@ export default function DemoPage() {
   return (
     <main className="relative bg-[var(--bg-void)] min-h-screen">
       <Nav />
-      <div className="pt-28 pb-6 text-center container">
-        <span className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--lime)] bg-[var(--lime-ghost)] px-3 py-1 rounded-full border border-[var(--lime)]/30 mb-3 inline-block">
-          Interactive Clinic Sandbox
-        </span>
-        <h1 className="text-4xl sm:text-6xl font-black text-[var(--text-primary)] font-display tracking-tight mb-4">
-          Experience Docodo Firsthand
-        </h1>
-        <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto">
-          Simulate managing OPD slots as a doctor, booking an appointment as a patient, and receiving instant WhatsApp token alerts.
-        </p>
-      </div>
+      <section className="pt-40 pb-6 text-center">
+        <div className="container">
+          <span className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--lime)] bg-[var(--lime-ghost)] px-3 py-1 rounded-full border border-[var(--lime)]/30 mb-3 inline-block">
+            Interactive Clinic Sandbox
+          </span>
+          <h1 className="text-4xl sm:text-6xl font-black text-[var(--text-primary)] font-display tracking-tight mb-4">
+            Experience Docodo Firsthand
+          </h1>
+          <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto mb-6">
+            Simulate managing OPD slots as a doctor, booking an appointment as a patient, and receiving instant WhatsApp token alerts.
+          </p>
+          <div className="flex justify-center">
+            <Link
+              href="/book/demo-clinic"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-400 text-black font-bold text-sm hover:bg-emerald-300 transition-all shadow-[0_0_25px_rgba(16,185,129,0.25)]"
+            >
+              Open Live Sample Clinic Booking Page →
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Live Walkthrough Request Form for Doctors */}
       <ClinicWalkthroughForm />

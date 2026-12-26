@@ -31,8 +31,8 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
       expect(SITE_CONFIG.title).toContain("Automation");
       expect(SITE_CONFIG.title).toContain("Marketing");
       expect(SITE_CONFIG.title).toContain("Dashboard");
-      expect(SITE_CONFIG.description).toContain("0% aggregator commissions");
-      expect(SITE_CONFIG.description).toContain("DPDP Act");
+      expect(SITE_CONFIG.description).toContain("0% commission");
+      expect(SITE_CONFIG.description).toContain("DPDP compliance");
     });
 
     it("verifies JSON-LD Schema.org graph for SoftwareApplication & FAQPage", () => {

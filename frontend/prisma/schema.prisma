@@ -850,3 +850,38 @@ model CommissionLedger {
   @@index([partnerId, status])
 }
 
+// ─── CLINIC SERVICE AGREEMENTS & SPLIT SETUP + MAINTENANCE BILLING ──────────
+
+model ClinicContract {
+  id               String    @id @default(cuid())
+  leadEntityId     String?
+  businessId       String?
+  clinicName       String
+  doctorName       String
+  doctorEmail      String
+  doctorPhone      String
+  clinicAddress    String?
+  city             String?   @default("Pune")
+  detectedProblems String?
+  clinicProvides   Json
+  docodoProvides   Json
+  setupFeeInr      Int       @default(4999)
+  monthlyPlanId    String    @default("starter") // starter | growth
+  monthlyFeeInr    Int       @default(999)     // 999 | 2499
+  acceptanceToken  String    @unique
+  status           String    @default("DRAFT") // DRAFT | SENT | ACCEPTED | PAID | PROVISIONED
+  acceptedAt       DateTime?
+  acceptedByIp     String?
+  setupOrderId     String?
+  setupPaymentId   String?
+  subscriptionId   String?
+  pdfUrl           String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([acceptanceToken])
+  @@index([status])
+  @@index([doctorEmail])
+}
+
+

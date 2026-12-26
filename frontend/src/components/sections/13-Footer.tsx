@@ -26,6 +26,10 @@ export const Footer = () => {
               <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
                 Practice OS
               </span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/5 text-emerald-300 border border-emerald-400/30">
+                <ShieldCheck size={11} className="text-emerald-400" />
+                Official Preferred Source • www.docodo.in
+              </span>
             </div>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               The sovereign clinic and doctor practice operating system. 0% aggregator take-rate, automated WhatsApp digital tokens, 10-second front desk OPD entry, and instant direct UPI bank settlements.

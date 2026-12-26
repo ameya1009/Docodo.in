@@ -8,11 +8,13 @@ import { Footer } from "@/components/sections/13-Footer";
 import { ArrowRight, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Clinical Practice Features | Docodo — Sovereign Operating System for Doctors & Clinics",
-  description: "Explore Docodo's 9 core clinical practice features: sovereign booking storefront, dynamic consultation catalogue, central OPD calendar, patient CRM, automated WhatsApp tokens, direct UPI settlements, and practice telemetry.",
-};
+export const metadata: Metadata = buildPageMetadata(
+  "Clinic Booking & WhatsApp Automation Features",
+  "Explore Docodo's 9 clinical practice features: branded booking page, OPD calendar, patient CRM, automated WhatsApp tokens, direct UPI settlements & telemetry.",
+  "/features"
+);
 
 export default function FeaturesPage() {
   return (

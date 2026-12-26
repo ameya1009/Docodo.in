@@ -19,6 +19,9 @@ if (!process.env.AUTH_URL || process.env.AUTH_URL.includes("localhost")) {
 function getAuthSecret(): string {
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
   if (!secret) {
+    if (process.env.NEXT_PHASE === "phase-production-build") {
+      return "docodo-build-phase-placeholder-secret-32-chars";
+    }
     if (process.env.NODE_ENV === "production") {
       throw new Error(
         "[auth] Critical: AUTH_SECRET or NEXTAUTH_SECRET must be set in production environments."

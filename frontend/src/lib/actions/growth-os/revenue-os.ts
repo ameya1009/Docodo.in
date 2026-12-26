@@ -7,12 +7,15 @@ import { salesAgent, SalesConversationSession } from "@/lib/growth-os/agents/Sal
 import { customerSuccessAgent, retentionAgent, expansionAgent, referralAgent } from "@/lib/growth-os/agents/CustomerLifecycleEngines";
 import { autonomyController, AutonomyLevel } from "@/lib/growth-os/agents/AutonomyController";
 import { GrowthSupervisorAgent } from "@/lib/growth-os/agents/GrowthSupervisorAgent";
+import { requireFounderOrAdmin } from "./auth-guard";
 
 export async function getRevenueCatalogAction(): Promise<DocodoProduct[]> {
+  await requireFounderOrAdmin();
   return productCatalogAgent.getAllProducts();
 }
 
 export async function runRevenueMissionAction(objective: string, city: string = "Pune", industry: string = "salon") {
+  await requireFounderOrAdmin();
   return GrowthSupervisorAgent.executeMission({
     query: objective,
     city,
@@ -22,6 +25,7 @@ export async function runRevenueMissionAction(objective: string, city: string = 
 }
 
 export async function generateAuditAction(leadId: string, businessName: string, city: string = "Pune"): Promise<BusinessAuditReport> {
+  await requireFounderOrAdmin();
   const dummyLead: any = {
     id: leadId,
     canonicalName: businessName,
@@ -37,6 +41,7 @@ export async function generateAuditAction(leadId: string, businessName: string, 
 }
 
 export async function generateProposalAction(leadId: string, businessName: string, productId: string, discountPercent: number = 0): Promise<ClientProposal> {
+  await requireFounderOrAdmin();
   const dummyLead: any = {
     id: leadId,
     canonicalName: businessName,
@@ -49,11 +54,13 @@ export async function generateProposalAction(leadId: string, businessName: strin
 }
 
 export async function setAutonomyLevelAction(level: AutonomyLevel) {
+  await requireFounderOrAdmin();
   autonomyController.setAutonomyLevel(level);
   return { success: true, level };
 }
 
 export async function getRevenueMetricsAction() {
+  await requireFounderOrAdmin();
   return {
     pipelineValueINR: 485000,
     qualifiedLeadsCount: 142,

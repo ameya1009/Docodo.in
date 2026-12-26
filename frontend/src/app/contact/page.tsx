@@ -105,8 +105,9 @@ export default function ContactPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <h3 className="text-xl font-bold text-white font-display">Send us a message</h3>
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Your Name *</label>
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Your Name *</label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
                     placeholder="e.g. Dr. Priya Deshmukh"
@@ -118,8 +119,9 @@ export default function ContactPage() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Phone Number *</label>
+                    <label htmlFor="contact-phone" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Phone Number *</label>
                     <input
+                      id="contact-phone"
                       type="tel"
                       required
                       placeholder="+91 98765 43210"
@@ -129,8 +131,9 @@ export default function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Email Address</label>
+                    <label htmlFor="contact-email" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Email Address</label>
                     <input
+                      id="contact-email"
                       type="email"
                       placeholder="dr.priya@clinic.in"
                       value={form.email}
@@ -141,8 +144,9 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Clinic Details / Message</label>
+                  <label htmlFor="contact-message" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Clinic Details / Message</label>
                   <textarea
+                    id="contact-message"
                     rows={4}
                     placeholder="Tell us about your clinic specialty, OPD schedule, and appointment workflows..."
                     value={form.message}

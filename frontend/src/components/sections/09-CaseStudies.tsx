@@ -12,6 +12,7 @@ export const CaseStudies = () => {
     <section className="py-24 bg-[var(--bg-void)]">
       <div className="container">
         <SectionHeading
+          as="h1"
           eyebrow="Clinical Pilot Results"
           headline="Real Practice Workflows. Direct Doctor Feedback."
           sub="Case studies from our active clinical pilot cohorts in Pune & Mumbai."

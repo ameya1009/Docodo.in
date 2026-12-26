@@ -10,7 +10,9 @@ const DEFAULT_SCOPES = [
   "read:services",
   "read:availability",
   "book:appointments",
-];
+] as const;
+
+const ALLOWED_AGENT_SCOPES = new Set<string>(DEFAULT_SCOPES);
 
 export async function GET() {
   return NextResponse.json({
@@ -40,12 +42,15 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown";
-    const rl = checkRateLimit(`ai_agent_reg_${ip}`, { maxTokens: 120, intervalMs: 60_000 });
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const rl = checkRateLimit(`ai_agent_reg_${ip}`, { maxTokens: 20, intervalMs: 60_000 });
     if (!rl.allowed) {
       return NextResponse.json(
-        { error: "Agent registration rate limit exceeded. Max 120 requests per minute." },
-        { status: 429 }
+        { error: "Agent registration rate limit exceeded. Max 20 requests per minute." },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(rl.resetInMs / 1000)) } }
       );
     }
 
@@ -88,9 +93,10 @@ export async function POST(req: NextRequest) {
     }
 
     const agentId = `agy_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
-    const scopes = Array.isArray(requestedScopes) && requestedScopes.length > 0
-      ? requestedScopes.filter((s: any) => typeof s === "string")
-      : DEFAULT_SCOPES;
+    const filteredScopes = Array.isArray(requestedScopes)
+      ? requestedScopes.filter((s: unknown): s is string => typeof s === "string" && ALLOWED_AGENT_SCOPES.has(s))
+      : [];
+    const scopes = filteredScopes.length > 0 ? filteredScopes : [...DEFAULT_SCOPES];
 
     const token = createAgentToken({
       agentId,

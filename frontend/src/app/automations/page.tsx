@@ -5,11 +5,13 @@ import { Footer } from "@/components/sections/13-Footer";
 import { PREBUILT_AUTOMATION_TEMPLATES } from "@/lib/automations/automation-engine";
 import { ArrowRight, Zap, CheckCircle2, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Automations Library | Docodo — Ready-to-Run Business Workflows",
-  description: "Browse pre-built automation workflows for salons, clinics, gyms, and local services. Instant 1-click install.",
-};
+export const metadata: Metadata = buildPageMetadata(
+  "24/7 WhatsApp & OPD Queue Automation",
+  "Pre-built WhatsApp appointment reminders, digital token slips, Google review collection, and patient reactivation workflows for Indian clinics.",
+  "/automations"
+);
 
 export default function AutomationsDirectoryPage() {
   return (

@@ -7,6 +7,7 @@
  */
 
 import { Resend } from "resend";
+import { escapeHtml } from "@/lib/billing/saas-receipt";
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
@@ -82,12 +83,21 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
   const appUrl = (!rawUrl || rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1")) ? "https://docodo.in" : rawUrl;
   const dashboardUrl = `${appUrl}/dashboard`;
 
+  const safeInvoiceNumber = escapeHtml(invoice.invoiceNumber);
+  const safePlanName = escapeHtml(invoice.planName);
+  const safeClientName = escapeHtml(invoice.clientName);
+  const safeInvoiceDate = escapeHtml(invoice.invoiceDate);
+  const safeBusinessName = escapeHtml(invoice.businessName);
+  const safeClientEmail = escapeHtml(invoice.clientEmail);
+  const safePaymentId = escapeHtml(invoice.paymentId);
+  const safePaymentMethod = escapeHtml(invoice.paymentMethod || "Razorpay UPI");
+
   return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Docodo Tax Invoice ${invoice.invoiceNumber}</title>
+  <title>Docodo Tax Invoice ${safeInvoiceNumber}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #050505; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #FFFFFF;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #050505; padding: 32px 16px;">
@@ -122,10 +132,10 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
           <tr>
             <td style="padding: 24px 32px 16px;">
               <h1 style="margin: 0 0 8px; font-size: 20px; font-weight: 800; color: #FFFFFF;">
-                Welcome to ${invoice.planName}! 🎉
+                Welcome to ${safePlanName}! 🎉
               </h1>
               <p style="margin: 0; font-size: 13px; color: #A1A1AA; line-height: 1.6;">
-                Dear <strong>${invoice.clientName}</strong>, thank you for choosing Docodo. Your payment of <strong style="color: #FFFFFF;">₹${gross.toLocaleString("en-IN")}</strong> has been received and your practice workspace has been upgraded with full plan capabilities.
+                Dear <strong>${safeClientName}</strong>, thank you for choosing Docodo. Your payment of <strong style="color: #FFFFFF;">₹${gross.toLocaleString("en-IN")}</strong> has been received and your practice workspace has been upgraded with full plan capabilities.
               </p>
             </td>
           </tr>
@@ -137,23 +147,23 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
                 <tr>
                   <td width="50%" style="vertical-align: top; padding: 6px 8px;">
                     <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Invoice Number</div>
-                    <div style="font-size: 13px; font-weight: bold; color: #FFFFFF; font-family: monospace; margin-top: 2px;">${invoice.invoiceNumber}</div>
+                    <div style="font-size: 13px; font-weight: bold; color: #FFFFFF; font-family: monospace; margin-top: 2px;">${safeInvoiceNumber}</div>
                   </td>
                   <td width="50%" style="vertical-align: top; padding: 6px 8px;">
                     <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Invoice Date</div>
-                    <div style="font-size: 13px; font-weight: bold; color: #FFFFFF; margin-top: 2px;">${invoice.invoiceDate}</div>
+                    <div style="font-size: 13px; font-weight: bold; color: #FFFFFF; margin-top: 2px;">${safeInvoiceDate}</div>
                   </td>
                 </tr>
                 <tr>
                   <td width="50%" style="vertical-align: top; padding: 6px 8px;">
                     <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Billed To</div>
-                    <div style="font-size: 12px; font-weight: bold; color: #FFFFFF; margin-top: 2px;">${invoice.businessName}</div>
-                    <div style="font-size: 11px; color: #A1A1AA;">${invoice.clientEmail}</div>
+                    <div style="font-size: 12px; font-weight: bold; color: #FFFFFF; margin-top: 2px;">${safeBusinessName}</div>
+                    <div style="font-size: 11px; color: #A1A1AA;">${safeClientEmail}</div>
                   </td>
                   <td width="50%" style="vertical-align: top; padding: 6px 8px;">
                     <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Payment Transaction</div>
-                    <div style="font-size: 11px; font-family: monospace; color: #A1A1AA; margin-top: 2px;">ID: ${invoice.paymentId}</div>
-                    <div style="font-size: 10px; font-family: monospace; color: #71717A;">Method: ${invoice.paymentMethod || "Razorpay UPI"}</div>
+                    <div style="font-size: 11px; font-family: monospace; color: #A1A1AA; margin-top: 2px;">ID: ${safePaymentId}</div>
+                    <div style="font-size: 10px; font-family: monospace; color: #71717A;">Method: ${safePaymentMethod}</div>
                   </td>
                 </tr>
               </table>
@@ -174,7 +184,7 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
                 <tbody>
                   <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                     <td style="padding: 12px; font-size: 12px; color: #FFFFFF;">
-                      <strong>${invoice.planName}</strong>
+                      <strong>${safePlanName}</strong>
                       <div style="font-size: 11px; color: #71717A;">Docodo Clinical CRM, Automated WhatsApp Booking &amp; Practice Dashboard</div>
                     </td>
                     <td align="center" style="padding: 12px; font-size: 11px; font-family: monospace; color: #A1A1AA;">998313</td>
@@ -305,7 +315,7 @@ export function generateForgotPasswordHtml(params: { resetUrl: string; email: st
             <td style="padding: 28px 32px;">
               <h1 style="margin: 0 0 12px; font-size: 18px; font-weight: 800; color: #FFFFFF;">Password Reset Request</h1>
               <p style="margin: 0 0 16px; font-size: 13px; color: #A1A1AA; line-height: 1.6;">
-                We received a request to reset the password for your Docodo account associated with <strong style="color: #FFFFFF;">${params.email}</strong>.
+                We received a request to reset the password for your Docodo account associated with <strong style="color: #FFFFFF;">${escapeHtml(params.email)}</strong>.
               </p>
               <p style="margin: 0 0 24px; font-size: 13px; color: #A1A1AA; line-height: 1.6;">
                 Click the secure link below to set a new password. For security reasons, this single-use link will expire in <strong>60 minutes</strong>.

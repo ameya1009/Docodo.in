@@ -86,7 +86,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "client";
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "client";
     const agentToken = extractAgentToken(req.headers);
 
     let isVerifiedAgent = false;
@@ -102,6 +105,17 @@ export async function POST(req: NextRequest) {
       }
       isVerifiedAgent = true;
       agentPayload = verification.payload;
+
+      const scopes = Array.isArray(agentPayload?.scopes) ? agentPayload.scopes : [];
+      if (!scopes.includes("book:appointments")) {
+        return NextResponse.json(
+          {
+            error: "Forbidden: Agent token lacks required 'book:appointments' scope.",
+            requiredScope: "book:appointments",
+          },
+          { status: 403 }
+        );
+      }
     } else if (isAiAgent(req.headers)) {
       // Compulsory AI Agent Registration Mark (DAAMP-2026)
       return NextResponse.json(
@@ -120,16 +134,39 @@ export async function POST(req: NextRequest) {
       ? { maxTokens: 120, intervalMs: 60000 }
       : { maxTokens: 10, intervalMs: 60000 };
 
-    const rateKey = isVerifiedAgent
-      ? `api_v1_bookings_agent_${agentPayload?.agentId || ip}`
-      : `api_v1_bookings_ip_${ip}`;
-
-    const rl = checkRateLimit(rateKey, rateLimitConfig);
-    if (!rl.allowed) {
+    const rlIp = checkRateLimit(`api_v1_bookings_ip_${ip}`, rateLimitConfig);
+    if (!rlIp.allowed) {
       return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
     }
 
+    if (isVerifiedAgent && agentPayload?.agentId) {
+      const rlAgent = checkRateLimit(`api_v1_bookings_agent_${agentPayload.agentId}`, rateLimitConfig);
+      if (!rlAgent.allowed) {
+        return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+      }
+    }
+
     const body = await req.json();
+
+    const bizIdentifier = typeof body?.businessId === "string" && body.businessId.trim()
+      ? body.businessId.trim()
+      : typeof body?.slug === "string" && body.slug.trim()
+      ? body.slug.trim()
+      : "";
+
+    if (bizIdentifier) {
+      const rlBiz = checkRateLimit(`api_v1_bookings_biz_${bizIdentifier}`, {
+        maxTokens: 60,
+        intervalMs: 60000,
+      });
+      if (!rlBiz.allowed) {
+        return NextResponse.json(
+          { error: "Rate limit exceeded for this clinic" },
+          { status: 429 }
+        );
+      }
+    }
+
     const booking = await createPublicBooking(body);
 
     return NextResponse.json({

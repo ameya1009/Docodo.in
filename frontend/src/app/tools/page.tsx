@@ -1,15 +1,41 @@
-"use client";
-
 import React from "react";
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Nav } from "@/components/sections/01-Nav";
 import { Footer } from "@/components/sections/13-Footer";
 import { SectionHeading } from "@/components/ui/SectionElements";
 import { Badge } from "@/components/ui/FeedbackElements";
-import { MessageSquare, Video, ShieldCheck, Sparkles, ArrowRight, Zap, Calculator, Smartphone } from "lucide-react";
+import { MessageSquare, Video, ShieldCheck, Sparkles, ArrowRight, Zap, Calculator, Smartphone, QrCode } from "lucide-react";
+
+export const metadata: Metadata = buildPageMetadata(
+  "Clinical Practice Tools & Free AI Demos",
+  "Explore Docodo's free clinical practice tools: WhatsApp AI Speed-to-Lead Nurturer, AI Video Content Repurposer, Website Booking Diagnostic, and Live Sandbox.",
+  "/tools"
+);
 
 export default function ToolsPage() {
   const tools = [
+    {
+      id: "roi-calculator",
+      title: "Clinic Missed-Call & No-Show ROI Calculator",
+      badge: "Free Revenue Diagnostic",
+      description: "Quantify how much monthly OPD revenue your clinic loses to unanswered phone calls and patient no-shows—and your net ROI with Docodo.",
+      icon: Calculator,
+      stat: "Instant monthly & annual leak report",
+      href: "/tools/roi-calculator",
+      cta: "Calculate Clinic ROI",
+    },
+    {
+      id: "qr-standee",
+      title: "Clinic Reception QR Standee Generator",
+      badge: "Free Printable Tool",
+      description: "Generate a print-ready reception desk QR standee and pre-filled WhatsApp OPD booking link for your clinic in 30 seconds.",
+      icon: QrCode,
+      stat: "30-second printable standee",
+      href: "/tools/qr-standee",
+      cta: "Create Reception QR Standee",
+    },
     {
       id: "whatsapp-nurturer",
       title: "WhatsApp AI Speed-to-Lead Nurturer",
@@ -59,6 +85,7 @@ export default function ToolsPage() {
         <div className="container">
           <Badge variant="lime" className="mb-6">Clinical Practice Tools</Badge>
           <SectionHeading
+            as="h1"
             headline="Powerful operational tools for Indian outpatient clinics & doctors."
             sub="Turn patient enquiries into confirmed consultations, eliminate front-desk telephone overload, and maximize your OPD chair occupancy."
             align="left"

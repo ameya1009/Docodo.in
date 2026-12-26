@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin, Phone, Clock, Star, CheckCircle2, ArrowRight, ArrowLeft, Loader2,
@@ -9,6 +10,7 @@ import {
 import { cn, formatCurrency } from "@/lib/utils";
 import { generateAvailableTimeSlots } from "@/lib/engines/booking-engine";
 import { createPublicEnquiry } from "@/lib/actions/enquiry";
+import { generateQrStandeeSvgDataUrl } from "@/lib/tools/qr-standee";
 
 interface BookingPageClientProps {
   business: any;
@@ -66,28 +68,43 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
     (s: any) => s.isActive !== false && s.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Calendar: show 14 days starting from today + offset
+  const istDateFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
+
+  // Calendar: show 14 days starting from today + offset (anchored to IST Asia/Kolkata)
   const calendarDays = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() + calendarOffset * 14 + i);
-    return d;
+    const dateStr = istDateFormatter.format(d);
+    const [yearStr, monthStr, dayStr] = dateStr.split("-");
+    const year = Number(yearStr);
+    const monthIndex = Number(monthStr) - 1;
+    const dayOfMonth = Number(dayStr);
+    const dayOfWeek = new Date(Date.UTC(year, monthIndex, dayOfMonth)).getUTCDay();
+    return { dateStr, year, monthIndex, dayOfMonth, dayOfWeek };
   });
 
-  const isDayOpen = (date: Date) => {
-    const dayKey = Object.keys(DAY_MAP).find(k => DAY_MAP[k] === date.getDay());
-    const wh = business.workingHours?.find((h: any) => h.day === dayKey);
-    return wh?.isOpen ?? true;
+  const todayIstStr = istDateFormatter.format(new Date());
+
+  const isDayOpen = (dayOfWeek: number) => {
+    const dayKey = Object.keys(DAY_MAP).find(k => DAY_MAP[k] === dayOfWeek);
+    const wh = business.workingHours?.find((h: any) => h.day?.slice(0, 3).toUpperCase() === dayKey);
+    return wh?.isOpen ?? false;
   };
 
   const getAvailableSlots = (dateStr: string) => {
     if (!selectedService) return [];
-    const d = new Date(dateStr + "T00:00:00");
-    const dayKey = Object.keys(DAY_MAP).find(k => DAY_MAP[k] === d.getDay());
-    const wh = business.workingHours?.find((h: any) => h.day === dayKey);
+    const [y, m, day] = dateStr.split("-").map(Number);
+    const dayOfWeek = new Date(Date.UTC(y, m - 1, day)).getUTCDay();
+    const dayKey = Object.keys(DAY_MAP).find(k => DAY_MAP[k] === dayOfWeek);
+    const wh = business.workingHours?.find((h: any) => h.day?.slice(0, 3).toUpperCase() === dayKey);
     if (!wh?.isOpen) return [];
 
     const existingOnDate = bookedSlots
-      .filter((b) => b.date === dateStr)
+      .filter((b) => {
+        if (b.date !== dateStr) return false;
+        if (selectedStaff?.id && b.staffId && b.staffId !== selectedStaff.id) return false;
+        return true;
+      })
       .map((b) => ({ startTime: b.startTime, endTime: b.endTime, status: b.status || "CONFIRMED" }));
 
     return generateAvailableTimeSlots(
@@ -112,10 +129,24 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
     setPaymentError("");
     startTransition(async () => {
       try {
-        const { createPublicBooking } = await import("@/lib/actions/booking");
         const isFree = (selectedService?.price || 0) === 0;
         const isUpi = !isFree && paymentPreference === "upi";
         const selectedMethod = isFree ? "FREE" : isUpi ? "UPI" : "CASH_ON_DELIVERY";
+
+        if (business.isDemo) {
+          setBookingResult({
+            id: `demo-booking-${Date.now()}`,
+            status: "CONFIRMED",
+            paymentMethod: selectedMethod,
+            tokenNumber: "DEMO-042",
+            date: selectedDate,
+            startTime: selectedTime,
+          });
+          setStep("success");
+          return;
+        }
+
+        const { createPublicBooking } = await import("@/lib/actions/booking");
 
         const booking = await createPublicBooking({
           businessId: business.id,
@@ -282,6 +313,10 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                   setEnquiryError("");
                   startTransition(async () => {
                     try {
+                      if (business.isDemo) {
+                        setEnquirySent(true);
+                        return;
+                      }
                       await createPublicEnquiry({
                         businessId: business.id,
                         name: enquiryForm.name,
@@ -497,7 +532,7 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                     <ChevronLeft size={18} />
                   </button>
                   <span className="text-sm font-bold text-gray-800">
-                    {MONTHS[calendarDays[0].getMonth()]} {calendarDays[0].getFullYear()}
+                    {MONTHS[calendarDays[0].monthIndex]} {calendarDays[0].year}
                   </span>
                   <button
                     type="button"
@@ -509,11 +544,10 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                   </button>
                 </div>
                 <div className="grid grid-cols-7 gap-1.5">
-                  {calendarDays.map((d) => {
-                    const dateStr = d.toISOString().split("T")[0];
-                    const isOpen = isDayOpen(d);
+                  {calendarDays.map(({ dateStr, dayOfMonth, dayOfWeek }) => {
+                    const isOpen = isDayOpen(dayOfWeek);
                     const isSelected = selectedDate === dateStr;
-                    const isPast = d < new Date(new Date().toDateString());
+                    const isPast = dateStr < todayIstStr;
                     const slots = getAvailableSlots(dateStr);
                     return (
                       <button
@@ -530,8 +564,8 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                         )}
                         style={isSelected ? { backgroundColor: primaryColor } : {}}
                       >
-                        <span className="text-[10px] mb-1 font-mono">{DAYS[d.getDay()]}</span>
-                        <span className="font-bold text-sm leading-none">{d.getDate()}</span>
+                        <span className="text-[10px] mb-1 font-mono">{DAYS[dayOfWeek]}</span>
+                        <span className="font-bold text-sm leading-none">{dayOfMonth}</span>
                         {isOpen && !isPast && (
                           <span className="w-1.5 h-1.5 rounded-full mt-1.5" style={{ backgroundColor: isSelected ? "white" : slots.length > 0 ? primaryColor : "#D1D5DB" }} />
                         )}
@@ -545,7 +579,7 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
               {selectedDate && (
                 <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
                   <h3 className="text-sm font-bold text-gray-800 mb-3">
-                    Available Times — {new Date(selectedDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+                    Available Times — {new Date(selectedDate + "T00:00:00+05:30").toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" })}
                   </h3>
                   {getAvailableSlots(selectedDate).length === 0 ? (
                     <p className="text-sm text-gray-400 py-6 text-center font-medium">No available slots for this day</p>
@@ -749,6 +783,13 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                 </div>
               )}
 
+              <p className="text-[11px] text-gray-500 text-center mb-3 leading-relaxed">
+                By confirming, you consent to sharing your appointment details with {business.name} under our{" "}
+                <Link href="/privacy" className="underline text-gray-700 hover:text-gray-900">
+                  DPDP Act 2023 Privacy Policy
+                </Link>.
+              </p>
+
               <button
                 onClick={handleConfirmBooking}
                 disabled={isPending}
@@ -790,7 +831,8 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                   ? (selectedStaff.name.toLowerCase().startsWith("dr") ? selectedStaff.name : `Dr. ${selectedStaff.name}`)
                   : business.name;
                 const dateDisplay = selectedDate
-                  ? new Date(selectedDate + "T00:00:00").toLocaleDateString("en-IN", {
+                  ? new Date(selectedDate + "T00:00:00+05:30").toLocaleDateString("en-IN", {
+                      timeZone: "Asia/Kolkata",
                       weekday: "short",
                       day: "numeric",
                       month: "short",
@@ -841,7 +883,7 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                 <p className="font-bold text-center text-gray-700 mb-2 text-sm uppercase tracking-wider">Booking Details</p>
                 {[
                   { label: "Service", value: selectedService?.name },
-                  { label: "Date", value: selectedDate ? new Date(selectedDate + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "" },
+                  { label: "Date", value: selectedDate ? new Date(selectedDate + "T00:00:00+05:30").toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" }) : "" },
                   { label: "Time", value: selectedTime },
                   {
                     label: "Payment Mode",
@@ -877,7 +919,7 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
                       <div className="space-y-3">
                         <div className="bg-white p-3 rounded-2xl border border-emerald-200 inline-block shadow-sm">
                           <img
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUri)}`}
+                            src={generateQrStandeeSvgDataUrl(upiUri, "Direct Merchant UPI QR")}
                             alt="Direct Merchant UPI QR"
                             width={160}
                             height={160}
@@ -972,16 +1014,28 @@ export default function BookingPageClient({ business, bookedSlots }: BookingPage
       </div>
 
       {/* Footer */}
-      <div className="text-center py-6 mt-4 border-t border-gray-100">
+      <div className="text-center py-6 mt-4 border-t border-gray-100 space-y-1.5">
         <p className="text-xs text-gray-500">
-          Are you a Doctor or Clinic Owner?{" "}
+          Powered by{" "}
           <a
-            href="https://docodo.in?ref=patient_storefront&utm_source=rx_slip&utm_medium=footer_referral"
+            href={`https://www.docodo.in/?ref=clinic_${encodeURIComponent(business.slug || "demo")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-bold hover:underline text-emerald-600"
+            className="font-bold hover:underline text-emerald-700"
           >
-            Launch your 0% commission clinic page in 15 mins →
+            Docodo.in
+          </a>{" "}
+          · 0% Commission Clinic Booking
+        </p>
+        <p className="text-[11px] text-gray-400">
+          Are you a Doctor or Clinic Owner?{" "}
+          <a
+            href={`https://www.docodo.in/?ref=clinic_${encodeURIComponent(business.slug || "demo")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold hover:underline text-emerald-600"
+          >
+            Launch your clinic page in 15 mins →
           </a>
         </p>
       </div>

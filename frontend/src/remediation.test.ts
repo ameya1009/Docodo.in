@@ -28,7 +28,7 @@ describe("Remediation Suite - 13 Stakeholder Audit", () => {
   });
 
   it("Item 2: SEO OG Image URL must point to valid absolute path without /images/", () => {
-    expect(SITE_CONFIG.ogImage).toBe("https://docodo.in/og-image.png");
+    expect(SITE_CONFIG.ogImage).toBe("https://www.docodo.in/og-image.png");
     expect(SITE_CONFIG.ogImage).not.toContain("/images/og-image.png");
   });
 

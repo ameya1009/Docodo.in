@@ -167,6 +167,15 @@ function CheckoutContent() {
                 orderId: response.razorpay_order_id,
                 activationUrl: verifyData.activation_url,
               });
+              const successQuery = new URLSearchParams({
+                plan: plan.id,
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+              });
+              if (verifyData.activation_email_sent) {
+                successQuery.set("activation", "sent");
+              }
+              router.push(`/checkout/success?${successQuery.toString()}`);
             } else {
               setErrorMessage(verifyData.error || "Payment verification failed. Please contact support.");
             }
@@ -322,10 +331,11 @@ function CheckoutContent() {
 
               <form onSubmit={handleCheckout} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
+                  <label htmlFor="checkout-name" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
                     Your Name *
                   </label>
                   <input
+                    id="checkout-name"
                     type="text"
                     required
                     value={name}
@@ -336,10 +346,11 @@ function CheckoutContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
+                  <label htmlFor="checkout-phone" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
                     WhatsApp Number *
                   </label>
                   <input
+                    id="checkout-phone"
                     type="tel"
                     required
                     value={phone}
@@ -353,10 +364,11 @@ function CheckoutContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
+                  <label htmlFor="checkout-email" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
                     Email Address
                   </label>
                   <input
+                    id="checkout-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -366,10 +378,11 @@ function CheckoutContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
+                  <label htmlFor="checkout-business" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase mb-1">
                     Clinic / Practice Name (Optional)
                   </label>
                   <input
+                    id="checkout-business"
                     type="text"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}

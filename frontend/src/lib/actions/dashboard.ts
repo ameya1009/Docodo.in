@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { DocodoBackendAPI } from "@/lib/api-client";
 import { GetDashboardStatsSchema } from "@/lib/validations/dashboard";
+import { PLANS_CONFIG, PLAN_IDS, resolvePlan } from "@/lib/plans-config";
 import {
   calculateTotalRevenue,
   calculateCompletionRate,
@@ -229,8 +230,53 @@ export async function getDashboardData() {
       console.warn("[getDashboardData] Subscription query:", subErr);
     }
 
+    let conciergeOrder: any = null;
+    try {
+      conciergeOrder = await prisma.conciergeOrder.findFirst({
+        where: { businessId: business.id },
+        orderBy: { createdAt: "desc" },
+      });
+    } catch (conciergeErr) {
+      console.warn("[getDashboardData] ConciergeOrder query:", conciergeErr);
+    }
+
     const rawPlan = subscription?.planId || user?.plan || "PILOT";
     const normalizedPlan = String(rawPlan).toUpperCase();
+    const resolvedPlanConfig = resolvePlan(rawPlan);
+    const hasActiveConciergeGrant =
+      conciergeOrder &&
+      conciergeOrder.growthEnd &&
+      new Date(conciergeOrder.growthEnd) > new Date();
+
+    const entitlements: Record<string, boolean | number | string> = {
+      ...(hasActiveConciergeGrant
+        ? PLANS_CONFIG[PLAN_IDS.CONCIERGE].entitlements
+        : resolvedPlanConfig.entitlements),
+    };
+
+    try {
+      const dbEntitlements = await prisma.businessEntitlement.findMany({
+        where: { businessId: business.id },
+      });
+      const now = new Date();
+      for (const row of dbEntitlements || []) {
+        if (!row.expiresAt || new Date(row.expiresAt) > now) {
+          if (row.value === "true") {
+            entitlements[row.featureKey] = true;
+          } else if (row.value === "false") {
+            entitlements[row.featureKey] = false;
+          } else if (row.value === "UNLIMITED") {
+            entitlements[row.featureKey] = "UNLIMITED";
+          } else if (!isNaN(Number(row.value))) {
+            entitlements[row.featureKey] = Number(row.value);
+          } else {
+            entitlements[row.featureKey] = row.value;
+          }
+        }
+      }
+    } catch (entErr) {
+      console.warn("[getDashboardData] BusinessEntitlement query:", entErr);
+    }
 
     return {
       business: business || {},
@@ -239,6 +285,8 @@ export async function getDashboardData() {
         status: subscription?.status || "ACTIVE",
         currentPeriodEnd: subscription?.currentPeriodEnd || null,
       },
+      entitlements,
+      conciergeOrder: conciergeOrder || null,
       upcomingBookings: upcomingBookings || [],
       recentBookings: (business && business.bookings) || [],
       recentEnquiries: recentEnquiries || [],
@@ -269,6 +317,13 @@ export async function getDashboardData() {
       upcomingBookings: [],
       recentBookings: [],
       recentEnquiries: [],
+      subscription: {
+        planId: "PILOT",
+        status: "ACTIVE",
+        currentPeriodEnd: null,
+      },
+      entitlements: { ...PLANS_CONFIG[PLAN_IDS.PILOT].entitlements },
+      conciergeOrder: null,
       stats: {
         todayBookings: 0,
         monthlyRevenue: 0,

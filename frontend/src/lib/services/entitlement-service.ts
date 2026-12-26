@@ -14,6 +14,7 @@ import {
   FEATURE_KEYS, 
   SUBSCRIPTION_STATES,
   PILOT_BOOKING_LIMIT,
+  PILOT_TRIAL_DAYS,
   resolvePlan,
   PlanId
 } from "@/lib/plans-config";
@@ -32,15 +33,12 @@ export class EntitlementError extends Error {
 }
 
 /**
- * Computes calendar monthly billing period for Pilot, or subscription period for paid plans.
+ * Computes 14-day trial period for Pilot, or 30-day subscription period for paid plans.
  */
 export function calculateBillingPeriod(baseDate: Date = new Date(), planId: string = PLAN_IDS.PILOT): { periodStart: Date; periodEnd: Date } {
   if (planId === PLAN_IDS.PILOT) {
-    const year = baseDate.getFullYear();
-    const month = baseDate.getMonth();
-    const periodStart = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
-    const nextMonth = new Date(Date.UTC(year, month + 1, 1, 0, 0, 0, 0));
-    const periodEnd = new Date(nextMonth.getTime() - 1);
+    const periodStart = new Date(baseDate);
+    const periodEnd = new Date(baseDate.getTime() + PILOT_TRIAL_DAYS * 24 * 60 * 60 * 1000);
     return { periodStart, periodEnd };
   } else {
     const periodStart = new Date(baseDate);

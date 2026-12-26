@@ -135,10 +135,11 @@ export function ClinicWalkthroughForm() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {/* Doctor Name */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label htmlFor="walkthrough-doctor-name" className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
                       <Stethoscope size={14} className="text-[var(--lime)]" /> Doctor / Practice Lead Name *
                     </label>
                     <input
+                      id="walkthrough-doctor-name"
                       type="text"
                       required
                       placeholder="e.g. Dr. Rajesh Kulkarni"
@@ -150,10 +151,11 @@ export function ClinicWalkthroughForm() {
 
                   {/* Clinic Name */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label htmlFor="walkthrough-clinic-name" className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
                       <Building2 size={14} className="text-[var(--lime)]" /> Clinic or Hospital Name
                     </label>
                     <input
+                      id="walkthrough-clinic-name"
                       type="text"
                       placeholder="e.g. Apex Multi-Specialty Dental Care"
                       value={formData.clinicName}
@@ -164,10 +166,11 @@ export function ClinicWalkthroughForm() {
 
                   {/* Specialty */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[var(--text-secondary)]">
+                    <label htmlFor="walkthrough-specialty" className="text-xs font-bold text-[var(--text-secondary)]">
                       Medical Specialty *
                     </label>
                     <select
+                      id="walkthrough-specialty"
                       value={formData.specialty}
                       onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
                       className="w-full px-4 py-2.5 bg-[var(--bg-void)] border border-[var(--border-subtle)] focus:border-[var(--lime)] rounded-xl text-sm text-white outline-none transition-colors"
@@ -185,7 +188,7 @@ export function ClinicWalkthroughForm() {
 
                   {/* Phone */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label htmlFor="walkthrough-phone" className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
                       <Phone size={14} className="text-[var(--lime)]" /> WhatsApp / Mobile Number *
                     </label>
                     <div className="relative">
@@ -193,6 +196,7 @@ export function ClinicWalkthroughForm() {
                         +91
                       </span>
                       <input
+                        id="walkthrough-phone"
                         type="tel"
                         required
                         maxLength={10}
@@ -206,10 +210,11 @@ export function ClinicWalkthroughForm() {
 
                   {/* Preferred Callback Time */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <label htmlFor="walkthrough-preferred-time" className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
                       <Clock size={14} className="text-[var(--lime)]" /> Preferred Walkthrough Window
                     </label>
                     <select
+                      id="walkthrough-preferred-time"
                       value={formData.preferredTime}
                       onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
                       className="w-full px-4 py-2.5 bg-[var(--bg-void)] border border-[var(--border-subtle)] focus:border-[var(--lime)] rounded-xl text-sm text-white outline-none transition-colors"
@@ -223,10 +228,11 @@ export function ClinicWalkthroughForm() {
 
                   {/* Practice Scale */}
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-[var(--text-secondary)]">
+                    <label htmlFor="walkthrough-consultation-rooms" className="text-xs font-bold text-[var(--text-secondary)]">
                       Active Consultation Rooms / Chairs
                     </label>
                     <select
+                      id="walkthrough-consultation-rooms"
                       value={formData.consultationRooms}
                       onChange={(e) => setFormData({ ...formData, consultationRooms: e.target.value })}
                       className="w-full px-4 py-2.5 bg-[var(--bg-void)] border border-[var(--border-subtle)] focus:border-[var(--lime)] rounded-xl text-sm text-white outline-none transition-colors"

@@ -27,7 +27,7 @@ export async function GET() {
       ownerName: e.name,
       phone: e.phone,
       city: e.business?.city || "Pune",
-      industry: e.business?.industry || "Salons & Spas",
+      industry: e.business?.industry || "Dental & Medical Clinics",
       stage: e.status === "BOOKED" ? "PAID_MERCHANT" : e.status === "CONTACTED" ? "CONTACTED" : "NEW_LEAD",
       expectedMonthly: 2499,
       notes: e.message || undefined,
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     if (lead) {
       // Find or associate with a business
-      let business = await prisma.business.findFirst({
+      const business = await prisma.business.findFirst({
         select: { id: true },
       });
 

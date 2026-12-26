@@ -2,7 +2,7 @@
  * DOCODO COMMERCIAL PLANS & ENTITLEMENTS SPECIFICATION (SINGLE SOURCE OF TRUTH)
  * 
  * Strict mapping of Commercial Plans:
- * 1. PILOT / COMMUNITY: ₹0 / forever (50 bookings/month server-enforced limit)
+ * 1. PILOT / COMMUNITY: ₹0 / 14-day free trial (50 bookings server-enforced limit)
  * 2. STARTER: ₹999 / month (Unlimited bookings, branded storefront, CRM LTV, online payments)
  * 3. GROWTH: ₹2,499 / month (Multi-staff, rooms, 24h reminders, review sequences, AI marketing, analytics)
  * 4. DONE-FOR-YOU SETUP (CONCIERGE): ₹4,999 one-time (Specialist onboarding + 30-day Growth entitlement)
@@ -79,7 +79,7 @@ export interface CommercialPlan {
   badge: string;
   price: number; // in INR
   displayPrice: string;
-  billingInterval: "FOREVER" | "MONTHLY" | "ONE_TIME";
+  billingInterval: "TRIAL" | "FOREVER" | "MONTHLY" | "ONE_TIME";
   displayPeriod: string;
   description: string;
   bookingLimit: number | "UNLIMITED";
@@ -91,6 +91,12 @@ export interface CommercialPlan {
 }
 
 export const PILOT_BOOKING_LIMIT = 50;
+export const PILOT_TRIAL_DAYS = 14;
+export const WHATSAPP_MONTHLY_LIMIT = {
+  PILOT: 50,
+  STARTER: 300,
+  GROWTH: 1500,
+} as const;
 
 export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
   [PLAN_IDS.PILOT]: {
@@ -99,12 +105,12 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
     badge: "Free for Pilots",
     price: 0,
     displayPrice: "₹0",
-    billingInterval: "FOREVER",
-    displayPeriod: "forever",
-    description: "For testing Docodo and getting your business online with zero upfront cost.",
+    billingInterval: "TRIAL",
+    displayPeriod: "14-day free trial",
+    description: "For testing Docodo and getting your clinic online with zero upfront cost.",
     bookingLimit: PILOT_BOOKING_LIMIT,
     features: [
-      "Custom booking page (docodo.in/book/your-business)",
+      "Custom clinic booking page (docodo.in/book/your-clinic)",
       "Maximum 50 bookings / month",
       "Full Service & Price catalog",
       "Working hours & availability management",
@@ -152,12 +158,12 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
   [PLAN_IDS.STARTER]: {
     id: PLAN_IDS.STARTER,
     name: "Starter",
-    badge: "Most Popular for Solo Pros",
+    badge: "Most Popular for Solo Doctors",
     price: 999,
     displayPrice: "₹999",
     billingInterval: "MONTHLY",
     displayPeriod: "per month",
-    description: "Everything a growing local business needs to automate bookings and CRM.",
+    description: "Everything a growing clinic needs to automate patient bookings and CRM.",
     bookingLimit: "UNLIMITED",
     features: [
       "Unlimited bookings & services",
@@ -211,7 +217,7 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
   [PLAN_IDS.GROWTH]: {
     id: PLAN_IDS.GROWTH,
     name: "Growth",
-    badge: "For Established Clinics & Salons",
+    badge: "For Established Clinics & Polyclinics",
     price: 2499,
     displayPrice: "₹2,499",
     billingInterval: "MONTHLY",
@@ -274,7 +280,7 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
     displayPrice: "₹4,999",
     billingInterval: "ONE_TIME",
     displayPeriod: "one-time",
-    description: "We set up your entire business, upload your services, configure hours, and train your staff.",
+    description: "We set up your entire clinic, upload your procedures, configure OPD hours, and train your reception staff.",
     bookingLimit: "UNLIMITED",
     features: [
       "1-on-1 Onboarding Specialist assigned (Ameya Kshirsagar)",
@@ -371,7 +377,7 @@ export const PILOT_USAGE_MILESTONES = [
     count: 40,
     threshold: 0.8,
     title: "Approaching Pilot Limit",
-    message: "Your business is getting traction. Starter removes the 50-booking limit.",
+    message: "Your clinic is getting traction. Starter removes the 50-booking limit.",
     action: "Upgrade to Starter",
     actionHref: "/checkout?plan=starter",
   },
@@ -400,7 +406,7 @@ export const CONCIERGE_ONBOARDING_STEPS = [
   { id: "PAYMENT_RECEIVED", label: "Payment Received", order: 1 },
   { id: "ONBOARDING_PENDING", label: "Onboarding Pending", order: 2 },
   { id: "SPECIALIST_ASSIGNED", label: "Specialist Assigned", order: 3 },
-  { id: "BUSINESS_DETAILS_COLLECTED", label: "Business Details Collected", order: 4 },
+  { id: "BUSINESS_DETAILS_COLLECTED", label: "Clinic Details Collected", order: 4 },
   { id: "SERVICES_UPLOADED", label: "Services Uploaded", order: 5 },
   { id: "HOURS_CONFIGURED", label: "Hours Configured", order: 6 },
   { id: "BOOKING_PAGE_READY", label: "Booking Page Ready", order: 7 },

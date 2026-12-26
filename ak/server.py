@@ -1,6 +1,8 @@
 import asyncio
 from contextlib import asynccontextmanager
+import hmac
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any
@@ -159,8 +161,40 @@ async def list_models():
     }
 
 
+def _extract_host_without_port(raw_host: str) -> str:
+    host = (raw_host or "").strip().lower()
+    if host.startswith("["):
+        end_idx = host.find("]")
+        if end_idx != -1:
+            return host[1:end_idx]
+    return host.split(":")[0].strip()
+
+
+def _authorize_ak_request(request: Request) -> None:
+    configured_key = os.getenv("AK_API_KEY", "").strip()
+    client_host = (request.client.host if request.client else "") or ""
+    host_header = _extract_host_without_port(request.headers.get("host") or "")
+    has_proxy_headers = any(
+        request.headers.get(h)
+        for h in ("x-forwarded-for", "x-real-ip", "x-forwarded-host", "forwarded")
+    )
+    is_local = (
+        not has_proxy_headers
+        and client_host in ("127.0.0.1", "::1", "localhost")
+        and host_header in ("", "127.0.0.1", "localhost", "::1")
+    )
+
+    if configured_key:
+        auth_header = request.headers.get("authorization", "")
+        if not auth_header.startswith("Bearer ") or not hmac.compare_digest(auth_header[7:].strip(), configured_key):
+            raise HTTPException(status_code=401, detail="Unauthorized: Valid Bearer AK_API_KEY required")
+    elif not is_local:
+        raise HTTPException(status_code=401, detail="Unauthorized: AK_API_KEY must be configured for non-localhost access")
+
+
 @app.post("/api/chat")
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, req: Request):
+    _authorize_ak_request(req)
     # 1. Extract direct user query first
     raw_query = request.prompt
     if not raw_query and request.messages:
@@ -216,7 +250,8 @@ async def chat(request: ChatRequest):
 
 
 @app.post("/v1/completions")
-async def completions(request: CompletionRequest):
+async def completions(request: CompletionRequest, req: Request):
+    _authorize_ak_request(req)
     prompt_value = request.prompt
     if isinstance(prompt_value, list):
         prompt_value = "\n".join(prompt_value)
@@ -286,7 +321,8 @@ async def completions(request: CompletionRequest):
 
 
 @app.post("/v1/chat/completions")
-async def chat_completions(request: ChatCompletionRequest):
+async def chat_completions(request: ChatCompletionRequest, req: Request):
+    _authorize_ak_request(req)
     # Extract last user message for fast command check
     raw_query = None
     for msg in reversed(request.messages):
@@ -364,7 +400,8 @@ async def chat_completions(request: ChatCompletionRequest):
 
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
-    return JSONResponse(status_code=500, content={"detail": str(exc)})
+    logging.getLogger(__name__).exception("Unhandled exception during request %s %s", request.method, request.url.path, exc_info=exc)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
 def create_app() -> FastAPI:

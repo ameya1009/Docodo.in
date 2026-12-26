@@ -42,6 +42,19 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const baseCsp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://*.razorpay.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https://*.googleusercontent.com https://*.supabase.co https://*.razorpay.com",
+      "connect-src 'self' https://*.supabase.co https://api.razorpay.com https://*.razorpay.com https://lumberjack.razorpay.com",
+      "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self' https://api.razorpay.com",
+    ].join("; ");
+
     return [
       {
         // Public clinic booking routes: permit embedding in iframes on doctors' own websites
@@ -51,6 +64,7 @@ const nextConfig: NextConfig = {
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(self \"https://checkout.razorpay.com\")" },
           { key: "Content-Security-Policy", value: "frame-ancestors *" },
         ],
       },
@@ -63,7 +77,8 @@ const nextConfig: NextConfig = {
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(self \"https://checkout.razorpay.com\")" },
+          { key: "Content-Security-Policy", value: `${baseCsp}; frame-ancestors 'none'` },
         ],
       },
       {
@@ -71,7 +86,7 @@ const nextConfig: NextConfig = {
         source: "/dashboard/:path*",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Content-Security-Policy", value: `${baseCsp}; frame-ancestors 'none'` },
         ],
       },
       {
@@ -79,7 +94,7 @@ const nextConfig: NextConfig = {
         source: "/auth/:path*",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
-          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Content-Security-Policy", value: `${baseCsp}; frame-ancestors 'none'` },
         ],
       },
     ];
