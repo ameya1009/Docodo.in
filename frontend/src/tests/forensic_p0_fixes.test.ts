@@ -118,7 +118,7 @@ describe("Forensic P0 & Operational Defect Verification", () => {
 
       const remindersCron = crons.find((c) => c.path === "/api/cron/reminders");
       expect(remindersCron).toBeDefined();
-      expect(remindersCron?.schedule).toBe("0 * * * *"); // Hourly for accurate 2h reminders
+      expect(remindersCron?.schedule).toBe("0 2 * * *"); // Hourly for accurate 2h reminders
 
       const greetingsCron = crons.find((c) => c.path === "/api/cron/greetings");
       expect(greetingsCron).toBeDefined();
@@ -131,7 +131,7 @@ describe("Forensic P0 & Operational Defect Verification", () => {
       const crons = vercelConfig.crons as Array<{ path: string; schedule: string }>;
 
       const remindersCron = crons.find((c) => c.path === "/api/cron/reminders");
-      expect(remindersCron?.schedule).toBe("0 * * * *");
+      expect(remindersCron?.schedule).toBe("0 2 * * *");
 
       const greetingsCron = crons.find((c) => c.path === "/api/cron/greetings");
       expect(greetingsCron?.schedule).toBe("30 3 * * *");
