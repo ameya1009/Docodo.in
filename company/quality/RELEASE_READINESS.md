@@ -13,4 +13,10 @@
 1. **P0 Code/Copy:** `DOC-101` (`verify-payment`), `DOC-102` (`CARE_PLANS` / legal claims / synthetic testimonial / hero fold).
 2. **P1 Security:** `DOC-103` (JSON-LD XSS + `/book` CSP), `DOC-104` (9 sync rate limiters), `DOC-105` (DAAMP-2026).
 3. **External Dashboards (`UNVERIFIED`):** Apply Supabase migrations `20261214000000` & `20261214000001`, add Hostinger SPF/`_dmarc`/DKIM, collapse Vercel `307` → single-hop `308`, configure `UPSTASH_REDIS_REST_*`.
-4. **Live QA Gap:** Mobile (`375x812`) and inner routes (`/pricing`, `/book/demo-clinic`, `/demo`, `/tools/*`, `/clinics`, legal, auth) require verified pass after timeout in initial browser audit.
+4. **Live QA Verified (2026-12-26, 2 Passes):**
+   - **Desktop `/` (`1280x800`, `200 OK`):** 8-line H1 pushes subheadline & all 3 hero CTAs off-screen; synthetic demo persona `"Dr. Rajesh Kulkarni"` quoted as testimonial; duplicate Starter badges; personal footer handles & `"Channel 2"`.
+   - **Mobile `/` (`375x812`, `200 OK`):** No horizontal overflow, but dual floating widgets overlap `"platform cuts."` and clip the top edge of `"Launch Doctor Workspace (15 Mins)"`.
+   - **`/pricing` (`200 OK`):** Renders `PLANS_CONFIG` (`₹0/₹999/₹2,499/₹4,999`) only (footer still links `/care-plans`); duplicate stacked header blocks (`"Transparent Pricing"` + `"Transparent Clinical Pricing"`).
+   - **`/book/demo-clinic` (`200 OK`):** Clean desktop render (`Aundh Skin & Dental Clinic — Dr. Priya Sharma`, 3 services).
+   - **`/demo` (`200 OK`):** Interactive synthetic simulator; floating Docodo AI widget occludes `"Start Doctor Onboarding"` in Step 3; lower CTA links back to `/demo`.
+   - **`/privacy-policy`, `/terms`, `/refund-policy` (`200 OK`):** Legal pages say `"Docodo Technologies"` while global footer says `"Docodo Technologies Pvt Ltd."`; `/refund-policy` cites `"Care Plans"`; floating Docodo AI widget covers `billing@docodo.in` on `/refund-policy`.
