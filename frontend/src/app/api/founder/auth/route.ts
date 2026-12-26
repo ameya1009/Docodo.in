@@ -6,7 +6,7 @@ import {
   createFounderToken,
   isFounderAuthenticated,
 } from "@/lib/founder-auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
         request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
         request.headers.get("x-real-ip") ||
         "unknown";
-      const rl = checkRateLimit(`founder_login_${ip}`, {
+      const rl = await checkRateLimitAsync(`founder_login_${ip}`, {
         maxTokens: 5,
         intervalMs: 15 * 60 * 1000,
       });
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",
-        maxAge: 30 * 24 * 60 * 60, // 30 days
+        maxAge: 24 * 60 * 60, // 24 hours
       });
 
       return NextResponse.json({

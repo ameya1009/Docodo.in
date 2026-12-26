@@ -4,7 +4,7 @@ import { razorpay } from "@/lib/razorpay";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { resolvePlan } from "@/lib/plans-config";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip") ||
       "unknown";
-    const rateCheck = checkRateLimit(`create_sub:${session.user.id}:${ip}`, {
+    const rateCheck = await checkRateLimitAsync(`create_sub:${session.user.id}:${ip}`, {
       maxTokens: 15,
       intervalMs: 15 * 60 * 1000,
     });
