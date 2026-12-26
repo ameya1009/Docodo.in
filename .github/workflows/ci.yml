@@ -41,7 +41,12 @@ jobs:
         run: npm run lint
 
       - name: Run Test Suite (vitest)
-        run: npm test
+        run: npx vitest run --maxWorkers=2
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
+          AUTH_SECRET: "ci-pipeline-test-secret-32-chars-minimum"
+          NEXTAUTH_SECRET: "ci-pipeline-test-secret-32-chars-minimum"
+          NEXTAUTH_URL: "https://docodo.in"
 
       - name: Next.js Production Build
         run: npm run build
