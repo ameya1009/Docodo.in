@@ -145,6 +145,7 @@ vi.mock("@/lib/engines/ai-engine", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(() => ({ allowed: true })),
+  checkRateLimitAsync: vi.fn(async () => ({ allowed: true })),
 }));
 
 vi.mock("@/lib/concurrency", () => ({

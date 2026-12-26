@@ -85,20 +85,34 @@ export async function getBusinessSubscription(businessId: string, client: any = 
   }
 
 
-  // Monthly rollover for Pilot
-  if (sub.planId === PLAN_IDS.PILOT && new Date(sub.currentPeriodEnd) < now) {
-    const { periodStart, periodEnd } = calculateBillingPeriod(now, PLAN_IDS.PILOT);
+  // Pilot trial expiry (no infinite 14-day rollover)
+  if (sub.planId === PLAN_IDS.PILOT) {
+    let businessCreatedAt: Date | null = null;
     try {
-      sub = await client.subscription.update({
-        where: { id: sub.id },
-        data: {
-          currentPeriodStart: periodStart,
-          currentPeriodEnd: periodEnd,
-        },
+      const biz = await client.business?.findUnique?.({
+        where: { id: businessId },
+        select: { createdAt: true },
       });
+      if (biz?.createdAt) {
+        businessCreatedAt = new Date(biz.createdAt);
+      }
     } catch {
-      sub.currentPeriodStart = periodStart;
-      sub.currentPeriodEnd = periodEnd;
+      businessCreatedAt = null;
+    }
+
+    const trialEnd = businessCreatedAt
+      ? new Date(businessCreatedAt.getTime() + PILOT_TRIAL_DAYS * 24 * 60 * 60 * 1000)
+      : new Date(sub.currentPeriodEnd);
+
+    if (trialEnd < now) {
+      try {
+        sub = await client.subscription.update({
+          where: { id: sub.id },
+          data: { status: SUBSCRIPTION_STATES.EXPIRED },
+        });
+      } catch {
+        sub.status = SUBSCRIPTION_STATES.EXPIRED;
+      }
     }
   }
 

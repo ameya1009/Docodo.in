@@ -141,6 +141,7 @@ export async function POST(req: NextRequest) {
       customerName: notes.customerName || body.customerName || session?.user?.name || "",
       businessName: notes.businessName || body.businessName || "",
       userId: userId || "",
+      ...(contractId ? { contractId: String(contractId).trim() } : {}),
     };
 
     const orderOptions = {

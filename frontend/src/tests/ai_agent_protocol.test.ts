@@ -56,7 +56,7 @@ describe("Mandatory AI Agent Protocol (DAAMP-2026) Suite", () => {
       const res = verifyAgentAccessToken(token);
       expect(res.valid).toBe(true);
       expect(res.payload?.scopes).toContain("read:storefront");
-      expect(res.payload?.scopes).toContain("book:appointments");
+      expect(res.payload?.scopes).not.toContain("book:appointments");
     });
   });
 

@@ -129,7 +129,7 @@ export const PricingSection = () => {
               >
                 {plan.popular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1.5 whitespace-nowrap">
-                    <Sparkles size={11} className="text-black" /> Most Popular for Clinics
+                    <Sparkles size={11} className="text-black" /> Recommended
                   </div>
                 )}
                 {isConcierge && !plan.popular && (
@@ -205,8 +205,8 @@ export const PricingSection = () => {
               <Shield size={20} />
             </div>
             <div>
-              <p className="font-bold text-base text-white font-display mb-1">DPDP Act 2023 Compliant</p>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Indian server residency, row-level tenant isolation &amp; complete clinical data privacy.</p>
+              <p className="font-bold text-base text-white font-display mb-1">DPDP Act 2023 Aligned</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Certified high-security cloud regions, row-level tenant isolation &amp; complete clinical data privacy.</p>
             </div>
           </div>
 
@@ -225,8 +225,8 @@ export const PricingSection = () => {
               <Lock size={20} />
             </div>
             <div>
-              <p className="font-bold text-base text-white font-display mb-1">100% Direct UPI Settlement</p>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Instant clinic workspace activation, direct Razorpay UPI bank settlement &amp; zero escrow.</p>
+              <p className="font-bold text-base text-white font-display mb-1">Direct Clinic UPI Settlement</p>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">Patients pay your clinic directly via UPI or Pay at Venue. Razorpay is used only for Docodo B2B SaaS billing.</p>
             </div>
           </div>
         </div>

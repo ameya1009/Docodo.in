@@ -10,7 +10,7 @@ export const metadata = {
 export default function TermsOfServicePage() {
   return (
     <div className="min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-28">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--lime)] transition-colors mb-8"

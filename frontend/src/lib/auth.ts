@@ -45,18 +45,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const parsed = credentialsSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
         const normalizedEmail = email.trim().toLowerCase();
 
-        const rl = await checkRateLimitAsync(`nextauth_login:${normalizedEmail}`, {
+        const ip =
+          request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+          request?.headers?.get("x-real-ip") ||
+          "unknown";
+
+        const rlEmail = await checkRateLimitAsync(`nextauth_login:${normalizedEmail}`, {
           maxTokens: 10,
           intervalMs: 15 * 60 * 1000,
         });
-        if (!rl.allowed) return null;
+        if (!rlEmail.allowed) return null;
+
+        if (ip !== "unknown") {
+          const rlIp = await checkRateLimitAsync(`nextauth_login_ip:${ip}`, {
+            maxTokens: 30,
+            intervalMs: 15 * 60 * 1000,
+          });
+          if (!rlIp.allowed) return null;
+        }
 
         let user: any = null;
         try {

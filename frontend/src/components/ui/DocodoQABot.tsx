@@ -165,7 +165,7 @@ export const DocodoQABot: React.FC = () => {
         <button
           onClick={() => setIsOpen(true)}
           aria-label="Open Docodo AI Assistant"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-black text-white border border-white/20 shadow-[0_0_25px_rgba(255,255,255,0.25)] hover:shadow-[0_0_35px_rgba(255,255,255,0.45)] hover:border-white/50 transition-all duration-300 group cursor-pointer"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full bg-black text-white border border-white/20 shadow-[0_0_25px_rgba(255,255,255,0.25)] hover:shadow-[0_0_35px_rgba(255,255,255,0.45)] hover:border-white/50 transition-all duration-300 group cursor-pointer"
         >
           <div className="relative flex items-center justify-center w-6 h-6">
             <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-40 animate-ping" />

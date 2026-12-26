@@ -18,16 +18,24 @@ export interface AgentVerificationResult {
 }
 
 export const TOKEN_PREFIX = "docodo_agy_";
-export const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
+export const AGENT_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
+/** @deprecated Use AGENT_TOKEN_TTL_SECONDS */
+export const ONE_YEAR_SECONDS = AGENT_TOKEN_TTL_SECONDS;
+
+export const DEFAULT_AGENT_SCOPES = [
+  "read:storefront",
+  "read:services",
+  "read:availability",
+] as const;
 
 let devEphemeralAgentSecret: string | null = null;
 
 function getSigningSecret(): string {
-  const sec = process.env.AUTH_SECRET || process.env.FOUNDER_SECRET || process.env.NEXTAUTH_SECRET;
+  const sec = process.env.AI_AGENT_SECRET?.trim();
   if (!sec) {
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        "[ai-agents] Critical: AUTH_SECRET, FOUNDER_SECRET, or NEXTAUTH_SECRET must be set in production."
+        "[ai-agents] Critical: AI_AGENT_SECRET must be set in production (must not reuse AUTH_SECRET/FOUNDER_SECRET/NEXTAUTH_SECRET)."
       );
     }
     if (!devEphemeralAgentSecret) {
@@ -52,9 +60,9 @@ export function createAgentToken(
     modelProvider: params.modelProvider,
     operatorEmail: params.operatorEmail,
     purpose: params.purpose,
-    scopes: params.scopes && params.scopes.length > 0 ? params.scopes : ["read:storefront", "book:appointments"],
+    scopes: params.scopes && params.scopes.length > 0 ? params.scopes : [...DEFAULT_AGENT_SCOPES],
     iat: params.iat ?? now,
-    exp: params.exp ?? now + ONE_YEAR_SECONDS,
+    exp: params.exp ?? now + AGENT_TOKEN_TTL_SECONDS,
   };
 
   const payloadEncoded = Buffer.from(JSON.stringify(payload)).toString("base64url");

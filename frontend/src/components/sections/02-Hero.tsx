@@ -10,7 +10,7 @@ import { MockupVideoShowcase } from "./MockupVideoShowcase";
 
 export const Hero = () => {
   return (
-    <section className="relative min-h-[95vh] flex flex-col justify-center pt-32 pb-20 lg:pt-36 lg:pb-28 overflow-hidden bg-[var(--bg-void)]">
+    <section className="relative min-h-[90vh] flex flex-col justify-center pt-24 pb-28 sm:pt-28 lg:pt-28 lg:pb-24 overflow-hidden bg-[var(--bg-void)]">
       {/* Dynamic Ambient Clinical Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-emerald-500/[0.05] blur-[160px] rounded-full pointer-events-none" />
       <div className="absolute top-1/3 left-1/4 w-[400px] h-[400px] bg-white/[0.03] blur-[130px] rounded-full pointer-events-none" />
@@ -29,7 +29,7 @@ export const Hero = () => {
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex flex-col sm:flex-row items-center gap-2.5 mb-8"
+            className="flex flex-col sm:flex-row items-center gap-2.5 mb-5"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 backdrop-blur-xl border border-emerald-400/40 text-[11px] font-mono font-bold text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.12)]">
               <ShieldCheck size={13} className="text-emerald-400 shrink-0" />
@@ -46,7 +46,7 @@ export const Hero = () => {
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-display font-black text-4xl sm:text-6xl md:text-7xl tracking-tight text-white leading-[1.08] mb-6"
+            className="font-display font-black text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.06] mb-4"
           >
             {HERO_CONTENT.headline.line1}{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-100 to-emerald-200 drop-shadow-[0_0_30px_rgba(255,255,255,0.35)]">
@@ -59,7 +59,7 @@ export const Hero = () => {
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-base sm:text-xl text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-10 font-normal"
+            className="text-sm sm:text-lg text-[var(--text-secondary)] max-w-2xl leading-relaxed mb-6 font-normal"
           >
             {HERO_CONTENT.subheadline}
           </motion.p>
@@ -69,13 +69,13 @@ export const Hero = () => {
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-5"
+            className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto mb-4 px-2 sm:px-0"
           >
             <Link href="/auth/signup" className="w-full sm:w-auto">
               <Button 
                 variant="primary" 
                 size="lg" 
-                className="w-full sm:w-auto px-8 py-4 shadow-[0_0_30px_rgba(255,255,255,0.25)] text-base font-bold bg-white text-black hover:bg-zinc-100 hover:shadow-[0_0_40px_rgba(255,255,255,0.4)] transition-all rounded-2xl"
+                className="w-full sm:w-auto px-5 sm:px-8 py-3.5 shadow-[0_0_30px_rgba(255,255,255,0.25)] text-sm sm:text-base font-bold bg-white text-black hover:bg-zinc-100 hover:shadow-[0_0_40px_rgba(255,255,255,0.4)] transition-all rounded-2xl whitespace-normal sm:whitespace-nowrap"
               >
                 {HERO_CONTENT.primaryCTA} <ArrowRight size={18} className="ml-2" />
               </Button>
@@ -96,7 +96,7 @@ export const Hero = () => {
             initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.35 }}
-            className="mb-10"
+            className="mb-6"
           >
             <Link
               href="/book/demo-clinic"

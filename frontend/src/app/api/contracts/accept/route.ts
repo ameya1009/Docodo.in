@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sendTelegramAlert } from "@/lib/telegram";
 import { generateContractHtml } from "@/lib/contracts/contract-generator";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ function getClientIp(req: NextRequest): string {
 
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req);
-  const rl = checkRateLimit(`contracts_accept_get_${ip}`, {
+  const rl = await checkRateLimitAsync(`contracts_accept_get_${ip}`, {
     maxTokens: 20,
     intervalMs: 60_000,
   });
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const clientIp = getClientIp(req);
-    const rl = checkRateLimit(`contracts_accept_post_${clientIp}`, {
+    const rl = await checkRateLimitAsync(`contracts_accept_post_${clientIp}`, {
       maxTokens: 20,
       intervalMs: 60_000,
     });

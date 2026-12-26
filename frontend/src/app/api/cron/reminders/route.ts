@@ -8,12 +8,13 @@ import { FEATURE_KEYS } from "@/lib/plans-config";
 export const dynamic = "force-dynamic";
 
 /**
- * Pre-Appointment Automated Reminder Cron Worker (24-Hour & 2-Hour)
- * Triggered periodically via Vercel Cron or QStash.
+ * Daily Morning Pre-Appointment Reminder Digest Cron Worker
+ * Triggered once daily via Vercel Hobby Cron (`0 2 * * *` UTC / 07:30 IST).
  * Scans for:
- * 1. 24-hour pre-appointment reminders for tomorrow's confirmed clinic visits.
- * 2. 2-hour pre-appointment reminders for today's upcoming confirmed slots.
+ * 1. Tomorrow's confirmed clinic visits (24-hour advance digest).
+ * 2. Today's morning confirmed slots within the cron window (07:15–10:00 IST).
  * Enforces DPDP Act 2023 compliance by skipping any patient who has opted out.
+ * Note: Continuous hourly 2-hour reminders require an hourly scheduler (not enabled on Hobby cron).
  */
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
@@ -139,7 +140,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // ─── 2. PROCESS 2-HOUR REMINDERS (FOR TODAY) ───────────────────────────────
+    // ─── 2. PROCESS MORNING SAME-DAY REMINDER DIGEST (FOR TODAY'S CRON WINDOW) ──
     const todayConfirmedBookings = await prisma.booking.findMany({
       where: {
         date: todayStr,
@@ -157,7 +158,7 @@ export async function GET(request: NextRequest) {
     const isTestMode = request.nextUrl.searchParams.get("test") === "true" || process.env.NODE_ENV === "test";
     const isForce2h = request.nextUrl.searchParams.get("force2h") === "true";
 
-    // Filter appointments occurring within the upcoming 2 to 2.5 hours
+    // Filter same-day appointments in the daily morning cron window (07:15–10:00 IST)
     const eligible2hBookings = todayConfirmedBookings.filter((b) => {
       if (isForce2h || isTestMode) return true;
       if (!b.startTime) return false;
@@ -198,7 +199,7 @@ export async function GET(request: NextRequest) {
       const timeStr = booking.startTime;
       const phone = booking.customerPhone;
 
-      const waContent = `⏰ 2-Hour Reminder: Dr. appointment for *${serviceName}* with *${bizName}* is today at *${timeStr}*. Address: ${booking.business.address || booking.business.city || "Clinic premises"}. Please arrive 5 minutes early.`;
+      const waContent = `⏰ Morning Reminder: Your appointment for *${serviceName}* with *${bizName}* is today at *${timeStr}*. Address: ${booking.business.address || booking.business.city || "Clinic premises"}. Please arrive 5 minutes early.`;
 
       try {
         await DocodoBackendAPI.dispatchWhatsAppMessage({
@@ -231,6 +232,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      schedule: "daily-morning-digest (0 2 * * * UTC / 07:30 IST)",
       todayDate: todayStr,
       targetDate24h: tomorrowStr,
       reminders24hSent: dispatched24h,

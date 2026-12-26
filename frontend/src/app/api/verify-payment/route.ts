@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 import {
   provisionStarter,
   provisionGrowth,
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip") ||
       "unknown";
-    const rl = checkRateLimit(`verify_payment_${ip}`, {
+    const rl = await checkRateLimitAsync(`verify_payment_${ip}`, {
       maxTokens: 20,
       intervalMs: 60_000,
     });
@@ -237,8 +237,10 @@ export async function POST(req: NextRequest) {
           });
         }
 
-        // Server-side Razorpay Order amount & plan verification (prevents tier-escalation / amount-mismatch attacks)
-        const expectedAmountInPaise = (isDoneForYou ? 4999 : isGrowth ? 2499 : 999) * 100;
+        // Server-side authoritative price lookup: honor custom clinic contract setupFeeInr when applicable
+        let expectedSetupFeeInr = 4999;
+        let rzpOrder: { amount?: number; notes?: Record<string, unknown> } | null = null;
+        const rawBodyContractId = body.contractId || body.notes?.contractId;
         const hasLiveRazorpayKey = Boolean(
           process.env.RAZORPAY_KEY_ID &&
           !process.env.RAZORPAY_KEY_ID.includes("placeholder") &&
@@ -247,7 +249,6 @@ export async function POST(req: NextRequest) {
         const { razorpay } = await import("@/lib/razorpay");
         const fetchOrder = (razorpay as { orders?: { fetch?: (id: string) => Promise<{ amount?: number; notes?: Record<string, unknown> }> } })?.orders?.fetch;
         if (typeof fetchOrder === "function" && (hasLiveRazorpayKey || process.env.NODE_ENV === "production")) {
-          let rzpOrder: { amount?: number; notes?: Record<string, unknown> } | null = null;
           try {
             rzpOrder = await fetchOrder(finalOrderId);
           } catch {
@@ -256,6 +257,29 @@ export async function POST(req: NextRequest) {
               { status: 400 }
             );
           }
+        }
+
+        // Authoritative contractId binding: when Razorpay order is fetched, never allow client body.contractId to lower the expected fee
+        const orderContractId =
+          typeof rzpOrder?.notes?.contractId === "string" && rzpOrder.notes.contractId.trim()
+            ? rzpOrder.notes.contractId.trim()
+            : undefined;
+        const contractId = rzpOrder ? orderContractId : rawBodyContractId ? String(rawBodyContractId).trim() : undefined;
+        if (isDoneForYou && contractId) {
+          const contract = await prisma.clinicContract
+            ?.findUnique?.({
+              where: { id: String(contractId) },
+              select: { id: true, setupFeeInr: true },
+            })
+            .catch(() => null);
+          if (contract && contract.setupFeeInr > 0) {
+            expectedSetupFeeInr = contract.setupFeeInr;
+          }
+        }
+
+        // Server-side Razorpay Order amount & plan verification (prevents tier-escalation / amount-mismatch attacks)
+        const expectedAmountInPaise = (isDoneForYou ? expectedSetupFeeInr : isGrowth ? 2499 : 999) * 100;
+        if (typeof fetchOrder === "function" && (hasLiveRazorpayKey || process.env.NODE_ENV === "production")) {
           if (!rzpOrder || Number(rzpOrder.amount) < expectedAmountInPaise) {
             return NextResponse.json(
               { success: false, error: "Order amount mismatch: paid amount is less than selected plan price." },
@@ -276,8 +300,28 @@ export async function POST(req: NextRequest) {
           }
         }
 
+        // Guest checkout email binding: prevent hijacking another user's activation token or attaching a plan to an arbitrary email
+        const orderCustomerEmail =
+          typeof rzpOrder?.notes?.customerEmail === "string"
+            ? rzpOrder.notes.customerEmail.trim().toLowerCase()
+            : "";
+        const providedEmailRaw = body.email || body.customerEmail || body.notes?.customerEmail || "";
+        const providedEmail = typeof providedEmailRaw === "string" ? providedEmailRaw.trim().toLowerCase() : "";
+
+        if (!session?.user?.id && orderCustomerEmail) {
+          if (!providedEmail || providedEmail !== orderCustomerEmail) {
+            return NextResponse.json(
+              {
+                success: false,
+                error: "Forbidden: checkout email does not match the email bound to this Razorpay order.",
+              },
+              { status: 403 }
+            );
+          }
+        }
+
         // Auto-resolve user by email if session is absent (Guest SaaS Checkout)
-        const emailToMatch = body.email || body.customerEmail || body.notes?.customerEmail || session?.user?.email;
+        const emailToMatch = providedEmail || orderCustomerEmail || session?.user?.email;
 
         let existingUserHasPassword = false;
         if (!userId && emailToMatch) {
@@ -339,19 +383,7 @@ export async function POST(req: NextRequest) {
             const rawUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://docodo.in";
             const appUrl = (!rawUrl || rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1")) ? "https://docodo.in" : rawUrl;
             activationUrl = `${appUrl}/auth/reset-password?token=${resetToken}&email=${encodeURIComponent(emailToMatch)}&welcome=true`;
-
-            // Dispatch instant account activation email with set-password link via Resend
-            try {
-              const { sendAccountActivationEmail } = await import("@/lib/notifications");
-              await sendAccountActivationEmail({
-                toEmail: emailToMatch,
-                name: body.notes?.customerName || body.name || session?.user?.name,
-                activationUrl: activationUrl!,
-                planName: normalizedPlan,
-              });
-            } catch (actErr) {
-              console.warn("[Payment Verify] Activation email dispatch handled:", actErr);
-            }
+            // Note: activationUrl is delivered inside sendWelcomeWithInvoiceEmail below (no duplicate activation email).
           } catch (tokErr) {
             console.warn("[Payment Verify] Activation token generation handled:", tokErr);
           }
@@ -409,7 +441,7 @@ export async function POST(req: NextRequest) {
             userId,
             orderId: finalOrderId,
             paymentId: razorpay_payment_id,
-            amount: 4999,
+            amount: expectedSetupFeeInr,
             source: "RAZORPAY",
           });
           updatedPlanResult = "CONCIERGE";
@@ -445,7 +477,7 @@ export async function POST(req: NextRequest) {
 
         // Dispatch Welcome Email with Tax Invoice to Client
         if (emailToMatch) {
-          const finalAmount = isDoneForYou ? 4999 : isGrowth ? 2499 : 999;
+          const finalAmount = isDoneForYou ? expectedSetupFeeInr : isGrowth ? 2499 : 999;
           const displayPlan = isDoneForYou 
             ? "Concierge Practice Setup" 
             : isGrowth 
@@ -471,7 +503,7 @@ export async function POST(req: NextRequest) {
         import("@/lib/notifications").then(({ sendAdminNotification }) => {
           sendAdminNotification("PAYMENT", {
             type: isDoneForYou ? "DONE_FOR_YOU_SETUP_PURCHASE" : "SAAS_PLAN_PURCHASE",
-            plan: isDoneForYou ? "DONE_FOR_YOU_ONBOARDING (₹4,999)" : normalizedPlan,
+            plan: isDoneForYou ? `DONE_FOR_YOU_ONBOARDING (₹${expectedSetupFeeInr})` : normalizedPlan,
             userId: userId || "guest",
             paymentId: razorpay_payment_id,
             orderId: finalOrderId,
@@ -482,7 +514,32 @@ export async function POST(req: NextRequest) {
         revalidatePath("/dashboard/usage");
         revalidatePath("/pricing");
       } catch (planErr) {
-        console.warn("[Payment Verify] SaaS plan upgrade failed:", planErr);
+        console.error("[Payment Verify] SaaS plan provisioning failed:", planErr);
+        try {
+          const { sendTelegramAlert } = await import("@/lib/telegram");
+          await sendTelegramAlert({
+            eventType: "SYSTEM_ALERT",
+            clinicName: body.businessName || body.notes?.businessName || "Unknown Clinic",
+            email: body.email || body.customerEmail || body.notes?.customerEmail || null,
+            detectedProblem: `Provisioning failed after verified Razorpay payment (${razorpay_payment_id} / ${finalOrderId}): ${planErr instanceof Error ? planErr.message : String(planErr)}`,
+            metadata: {
+              plan: String(planIdentifier),
+              paymentId: razorpay_payment_id,
+              orderId: finalOrderId,
+            },
+          });
+        } catch {
+          // Alert dispatch failure must not mask the 500 provisioning error
+        }
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Payment verified, but plan provisioning failed. Our team has been alerted and will complete activation shortly.",
+            payment_id: razorpay_payment_id,
+            order_id: finalOrderId,
+          },
+          { status: 500 }
+        );
       }
     }
 

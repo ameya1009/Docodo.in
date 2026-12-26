@@ -598,16 +598,16 @@ export const MockupVideoShowcase: React.FC<MockupVideoShowcaseProps> = ({
                 </AnimatePresence>
               </div>
 
-              {/* Bottom Testimonial Pill */}
+              {/* Illustrative Workflow Note */}
               <div className="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-white shadow-[0_0_6px_#ffffff]" />
-                  <span className="text-zinc-300 italic">
-                    "Docodo replaced our messy paper queue in 15 mins. Patients love instant WhatsApp slips!"
+                  <span className="text-zinc-400">
+                    Illustrative walkthrough simulation using synthetic clinic data (not a customer testimonial).
                   </span>
                 </div>
                 <span className="text-zinc-500 font-mono shrink-0">
-                  — Dr. Rajesh Kulkarni, MD (Pune)
+                  Demo Environment
                 </span>
               </div>
             </div>

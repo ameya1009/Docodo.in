@@ -57,7 +57,7 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
       expect(HERO_CONTENT.headline.line2).toContain("Doctors & Clinics");
       expect(HERO_CONTENT.subheadline).toContain("patient CRM");
       expect(HERO_CONTENT.trustTicker).toContain("0% Aggregator Take-Rate");
-      expect(HERO_CONTENT.trustTicker).toContain("DPDP Act 2023 Compliant");
+      expect(HERO_CONTENT.trustTicker).toContain("DPDP Act 2023 Aligned");
     });
 
     it("articulates the empty consultation chair problem accurately", () => {

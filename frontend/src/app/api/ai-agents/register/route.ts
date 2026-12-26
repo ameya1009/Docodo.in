@@ -1,18 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { createAgentToken } from "@/lib/ai-agents/registry";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { createAgentToken, AGENT_TOKEN_TTL_SECONDS, DEFAULT_AGENT_SCOPES } from "@/lib/ai-agents/registry";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_SCOPES = [
-  "read:storefront",
-  "read:services",
-  "read:availability",
-  "book:appointments",
-] as const;
-
-const ALLOWED_AGENT_SCOPES = new Set<string>(DEFAULT_SCOPES);
+const ALLOWED_AGENT_SCOPES = new Set<string>(DEFAULT_AGENT_SCOPES);
 
 export async function GET() {
   return NextResponse.json({
@@ -23,8 +16,8 @@ export async function GET() {
     registrationEndpoint: "/api/ai-agents/register",
     authEndpoint: "/api/ai-agents/auth",
     tokenSpecification: "Stateless HMAC-SHA256 Token (docodo_agy_<base64url>.<signature>)",
-    tokenValidity: "365 days (1 year)",
-    defaultRateLimit: "120 requests / minute",
+    tokenValidity: "7 days",
+    defaultRateLimit: "30 requests / minute",
     compliance: {
       framework: "DPDP Act 2023 (Digital Personal Data Protection Act, India)",
       patientDataPrivacy: "Zero PHI exposure without verified merchant & agent cryptographic keys",
@@ -46,7 +39,7 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       req.headers.get("x-real-ip") ||
       "unknown";
-    const rl = checkRateLimit(`ai_agent_reg_${ip}`, { maxTokens: 20, intervalMs: 60_000 });
+    const rl = await checkRateLimitAsync(`ai_agent_reg_${ip}`, { maxTokens: 20, intervalMs: 60_000 });
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Agent registration rate limit exceeded. Max 20 requests per minute." },
@@ -96,7 +89,7 @@ export async function POST(req: NextRequest) {
     const filteredScopes = Array.isArray(requestedScopes)
       ? requestedScopes.filter((s: unknown): s is string => typeof s === "string" && ALLOWED_AGENT_SCOPES.has(s))
       : [];
-    const scopes = filteredScopes.length > 0 ? filteredScopes : [...DEFAULT_SCOPES];
+    const scopes = filteredScopes.length > 0 ? filteredScopes : [...DEFAULT_AGENT_SCOPES];
 
     const token = createAgentToken({
       agentId,
@@ -116,9 +109,9 @@ export async function POST(req: NextRequest) {
         operatorEmail: operatorEmail.trim().toLowerCase(),
         agentAccessToken: token,
         tokenType: "Bearer",
-        expiresIn: 31536000,
+        expiresIn: AGENT_TOKEN_TTL_SECONDS,
         scopes,
-        rateLimit: "120 requests / minute",
+        rateLimit: "30 requests / minute",
         compliance: {
           dpdpCompliant: true,
           regulation: "Digital Personal Data Protection Act 2023 (India)",

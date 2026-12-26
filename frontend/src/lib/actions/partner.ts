@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 export interface RegisterPartnerInput {
   name: string;
@@ -22,7 +22,7 @@ export async function registerPartner(input: RegisterPartnerInput) {
   const cleanPhone = phone.trim().replace(/[^0-9]/g, "");
   const cleanEmail = email.trim().toLowerCase();
 
-  const rateLimit = checkRateLimit(`partner_reg:${cleanPhone}`, {
+  const rateLimit = await checkRateLimitAsync(`partner_reg:${cleanPhone}`, {
     maxTokens: 3,
     intervalMs: 60_000,
   });

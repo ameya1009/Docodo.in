@@ -173,7 +173,7 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
       "Enquiry pipeline (New, Contacted, Booked)",
       "Automated WhatsApp confirmations",
       "Automated email confirmations",
-      "Razorpay UPI/online payments integration",
+      "Direct Clinic UPI / Pay at Venue (0% commission)",
       "Priority WhatsApp support",
     ],
     entitlements: {

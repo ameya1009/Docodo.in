@@ -90,6 +90,7 @@ vi.mock("@/lib/services/entitlement-service", () => ({
 
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(() => ({ allowed: true })),
+  checkRateLimitAsync: vi.fn(async () => ({ allowed: true })),
 }));
 
 vi.mock("@/lib/concurrency", () => ({

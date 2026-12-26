@@ -105,7 +105,7 @@ describe("SEO, Security Headers & Nonce CSP Verification", () => {
       const headerRules = await nextConfig.headers?.();
       expect(Array.isArray(headerRules)).toBe(true);
 
-      const nonBookRule = headerRules?.find((r) => r.source === "/((?!book).*)");
+      const nonBookRule = headerRules?.find((r) => r.source === "/((?!book(?:/|$)).*)");
       const bookRule = headerRules?.find((r) => r.source === "/book/:path*");
 
       const nonBookPerm = nonBookRule?.headers.find((h) => h.key === "Permissions-Policy");

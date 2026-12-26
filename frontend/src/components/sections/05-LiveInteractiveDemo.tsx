@@ -93,7 +93,7 @@ export const LiveInteractiveDemo = () => {
   };
 
   return (
-    <section id="demo" className="py-24 bg-black border-y border-white/10 relative overflow-hidden">
+    <section id="demo" className="pt-24 pb-36 bg-black border-y border-white/10 relative overflow-hidden">
       {/* Background Luminous Aura */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[400px] bg-white/[0.04] blur-[150px] rounded-full pointer-events-none" />
 

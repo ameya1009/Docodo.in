@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { safeJsonLdStringify } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { ArrowRight, MapPin, ShieldCheck, CheckCircle2, Calendar } from "lucide-react";
@@ -90,7 +91,7 @@ export default async function CityClinicsLandingPage({ params }: Props) {
     <main className="min-h-screen bg-[var(--bg-void)] text-white pt-28 pb-20 px-4">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
       />
       <div className="max-w-5xl mx-auto space-y-12">
         {/* Hero Header */}
