@@ -112,3 +112,81 @@ export function checkRateLimit(
     resetInMs: Math.max(0, intervalMs - elapsed),
   };
 }
+
+/**
+ * Distributed rate limiter using Upstash Redis REST API when
+ * UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are configured.
+ * Automatically falls back to the synchronous in-memory `checkRateLimit`
+ * when env vars are unset or if the Redis REST request fails.
+ */
+export async function checkRateLimitAsync(
+  key: string,
+  options: RateLimitOptions = {}
+): Promise<{ allowed: boolean; remaining: number; resetInMs: number }> {
+  const intervalMs = options.intervalMs ?? 60_000;
+  const maxTokens = options.maxTokens ?? 15;
+
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+
+  if (!redisUrl || !redisToken) {
+    return checkRateLimit(key, options);
+  }
+
+  const baseUrl = redisUrl.replace(/\/+$/, "");
+  const redisKey = `docodo:rl:${key}`;
+
+  try {
+    const res = await fetch(`${baseUrl}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${redisToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", redisKey],
+        ["PTTL", redisKey],
+      ]),
+    });
+
+    if (!res.ok) {
+      return checkRateLimit(key, options);
+    }
+
+    const data = (await res.json()) as Array<{ result?: number | string; error?: string }>;
+    if (
+      !Array.isArray(data) ||
+      data[0]?.error ||
+      data[0]?.result === undefined ||
+      data[0]?.result === null
+    ) {
+      return checkRateLimit(key, options);
+    }
+
+    const count = Number(data[0].result);
+    if (!Number.isFinite(count)) {
+      return checkRateLimit(key, options);
+    }
+
+    const rawTtl = Number(data[1]?.result ?? -1);
+    let ttl = Number.isFinite(rawTtl) ? rawTtl : -1;
+
+    if (count === 1 || ttl < 0) {
+      await fetch(`${baseUrl}/pexpire/${encodeURIComponent(redisKey)}/${intervalMs}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${redisToken}`,
+        },
+      }).catch(() => {});
+      ttl = intervalMs;
+    }
+
+    return {
+      allowed: count <= maxTokens,
+      remaining: Math.max(0, maxTokens - count),
+      resetInMs: Math.max(0, ttl),
+    };
+  } catch {
+    return checkRateLimit(key, options);
+  }
+}

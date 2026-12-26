@@ -343,7 +343,7 @@ describe("Phase 3 Autonomous State-Wide Upgrades & Security Hardening", () => {
         path.resolve(__dirname, "../components/ui/DocodoQABot.tsx"),
         "utf-8"
       );
-      expect(qaBotSrc).toContain("₹0 / forever (up to 50 bookings/month)");
+      expect(qaBotSrc).toContain("₹0 / 14-day free trial (up to 50 bookings)");
       expect(qaBotSrc).toContain('pathname?.startsWith("/book/") || pathname?.startsWith("/dashboard")');
     });
   });

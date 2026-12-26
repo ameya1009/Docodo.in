@@ -2,7 +2,7 @@ name: Docodo SaaS CI Pipeline
 
 on:
   push:
-    branches: [ main, feature/* ]
+    branches: [ main, feature/*, chore/* ]
   pull_request:
     branches: [ main ]
 
@@ -47,6 +47,7 @@ jobs:
         run: npm run build
         env:
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
+          AUTH_SECRET: "ci-pipeline-build-secret-32-chars-minimum"
           NEXTAUTH_SECRET: "ci-pipeline-build-secret-32-chars-minimum"
           NEXTAUTH_URL: "https://docodo.in"
           NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_test_placeholder"

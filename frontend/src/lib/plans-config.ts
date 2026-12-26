@@ -2,7 +2,7 @@
  * DOCODO COMMERCIAL PLANS & ENTITLEMENTS SPECIFICATION (SINGLE SOURCE OF TRUTH)
  * 
  * Strict mapping of Commercial Plans:
- * 1. PILOT / COMMUNITY: ₹0 / forever (50 bookings/month server-enforced limit)
+ * 1. PILOT / COMMUNITY: ₹0 / 14-day free trial (50 bookings server-enforced limit)
  * 2. STARTER: ₹999 / month (Unlimited bookings, branded storefront, CRM LTV, online payments)
  * 3. GROWTH: ₹2,499 / month (Multi-staff, rooms, 24h reminders, review sequences, AI marketing, analytics)
  * 4. DONE-FOR-YOU SETUP (CONCIERGE): ₹4,999 one-time (Specialist onboarding + 30-day Growth entitlement)
@@ -79,7 +79,7 @@ export interface CommercialPlan {
   badge: string;
   price: number; // in INR
   displayPrice: string;
-  billingInterval: "FOREVER" | "MONTHLY" | "ONE_TIME";
+  billingInterval: "TRIAL" | "FOREVER" | "MONTHLY" | "ONE_TIME";
   displayPeriod: string;
   description: string;
   bookingLimit: number | "UNLIMITED";
@@ -91,6 +91,12 @@ export interface CommercialPlan {
 }
 
 export const PILOT_BOOKING_LIMIT = 50;
+export const PILOT_TRIAL_DAYS = 14;
+export const WHATSAPP_MONTHLY_LIMIT = {
+  PILOT: 50,
+  STARTER: 300,
+  GROWTH: 1500,
+} as const;
 
 export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
   [PLAN_IDS.PILOT]: {
@@ -99,8 +105,8 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
     badge: "Free for Pilots",
     price: 0,
     displayPrice: "₹0",
-    billingInterval: "FOREVER",
-    displayPeriod: "forever",
+    billingInterval: "TRIAL",
+    displayPeriod: "14-day free trial",
     description: "For testing Docodo and getting your clinic online with zero upfront cost.",
     bookingLimit: PILOT_BOOKING_LIMIT,
     features: [

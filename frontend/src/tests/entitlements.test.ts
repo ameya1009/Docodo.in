@@ -102,16 +102,14 @@ describe("Commercial Plans, Entitlements & Subscription System Tests", () => {
     });
   });
 
-  describe("4. Monthly Billing Period Mathematics (Section 10)", () => {
-    it("calculates exact calendar month period boundaries for Pilot", () => {
+  describe("4. Billing Period Mathematics (Section 10)", () => {
+    it("calculates 14-day trial period boundaries for Pilot", () => {
       const testDate = new Date(Date.UTC(2026, 8, 15, 12, 0, 0));
       const { periodStart, periodEnd } = calculateBillingPeriod(testDate, PLAN_IDS.PILOT);
 
-      expect(periodStart.toISOString()).toBe("2026-09-01T00:00:00.000Z");
-      expect(periodEnd.getUTCMonth()).toBe(8);
-      expect(periodEnd.getUTCDate()).toBe(30);
-      expect(periodEnd.getUTCHours()).toBe(23);
-      expect(periodEnd.getUTCMinutes()).toBe(59);
+      expect(periodStart.toISOString()).toBe("2026-09-15T12:00:00.000Z");
+      const diffDays = Math.round((periodEnd.getTime() - periodStart.getTime()) / (1000 * 60 * 60 * 24));
+      expect(diffDays).toBe(14);
     });
 
     it("calculates 30-day cycle for paid subscriptions", () => {

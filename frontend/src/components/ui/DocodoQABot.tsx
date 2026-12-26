@@ -65,7 +65,7 @@ export const DocodoQABot: React.FC = () => {
 
     // Specific Intent Matching
     if (q.includes("price") || q.includes("pricing") || q.includes("cost") || q.includes("plan") || q.includes("rate") || q.includes("fee")) {
-      return "Docodo offers 3 simple transparent tiers with 0% commission on your patient appointments:\n\n• Pilot Plan: ₹0 / forever (up to 50 bookings/month)\n• Starter Plan: ₹999/month (unlimited appointments, live booking link, automated WhatsApp confirmations)\n• Growth Plan: ₹2,499/month (custom domain, AI WhatsApp receptionist, 24-hr reminder sequences, revenue analytics).\n\nYou can switch or cancel anytime with no lock-in.";
+      return "Docodo offers 3 simple transparent tiers with 0% commission on your patient appointments:\n\n• Pilot Plan: ₹0 / 14-day free trial (up to 50 bookings)\n• Starter Plan: ₹999/month (unlimited appointments, live booking link, automated WhatsApp confirmations)\n• Growth Plan: ₹2,499/month (custom domain, AI WhatsApp receptionist, 24-hr reminder sequences, revenue analytics).\n\nYou can switch or cancel anytime with no lock-in.";
     }
 
     if (q.includes("setup") || q.includes("15 min") || q.includes("how to start") || q.includes("onboarding") || q.includes("register")) {
