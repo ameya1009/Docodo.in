@@ -8,6 +8,12 @@
  * Constructs complete 5-channel sales funnels (Email, WhatsApp, SMS, Instagram DM, Reddit Answer).
  */
 
+import { PLANS_CONFIG, PLAN_IDS } from "@/lib/plans-config";
+
+const STARTER_PRICE = PLANS_CONFIG[PLAN_IDS.STARTER].displayPrice;
+const GROWTH_PRICE = PLANS_CONFIG[PLAN_IDS.GROWTH].displayPrice;
+const GROWTH_PRICE_ENCODED = encodeURIComponent(GROWTH_PRICE);
+
 export interface DiscoveredLeadTarget {
   id: string;
   source: "Reddit" | "Instagram" | "Twitter/X" | "Google Maps" | "Local Directory";
@@ -130,22 +136,22 @@ export const SEED_LEAD_TARGETS: DiscoveredLeadTarget[] = [
     platformUrl: "https://reddit.com/r/entrepreneur/comments/clinic_dashboard_india",
     funnel: {
       email: {
-        subject: "Multi-branch clinic dashboard & scheduling at ₹2,499/mo (Apex Physio)",
-        body: "Hello Apex Rehab Team,\n\nUS clinic management software costs ₹15,000–₹25,000/month and lacks UPI, Indian phone validation, and local GST invoicing.\n\nDocodo provides a centralized executive dashboard tracking appointments, therapist utilization, completed sessions, and revenue across your branches for a flat ₹2,499/month (Growth Tier).\n\nLet's set up your team dashboard: https://www.docodo.in\n\nCheers,\nAmeya (+91 9284310604)",
+        subject: `Multi-branch clinic dashboard & scheduling at ${GROWTH_PRICE}/mo (Apex Physio)`,
+        body: `Hello Apex Rehab Team,\n\nUS clinic management software costs ₹15,000–₹25,000/month and lacks UPI, Indian phone validation, and local invoicing.\n\nDocodo provides a centralized executive dashboard tracking appointments, therapist utilization, completed sessions, and revenue across your branches for a flat ${GROWTH_PRICE}/month (Growth Plan).\n\nLet's set up your team dashboard: https://www.docodo.in\n\nCheers,\nAmeya (+91 9284310604)`,
       },
       whatsapp: {
-        message: "Hi Apex Physio! Saw your Reddit discussion on multi-branch clinic tracking. Docodo gives you live therapist calendars, attendance, and revenue analytics for flat ₹2,499/mo instead of expensive US SaaS. View demo: https://www.docodo.in/demo",
-        directSendUrl: "https://wa.me/919765412890?text=Hi%20Apex%20Physio!%20Docodo%20gives%20you%20live%20therapist%20calendars%2C%20attendance%2C%20and%20revenue%20analytics%20for%20flat%20%E2%82%B92499/mo.%20Demo:%20https://www.docodo.in/demo",
+        message: `Hi Apex Physio! Saw your Reddit discussion on multi-branch clinic tracking. Docodo gives you live therapist calendars, attendance, and revenue analytics for flat ${GROWTH_PRICE}/mo instead of expensive US SaaS. View demo: https://www.docodo.in/demo`,
+        directSendUrl: `https://wa.me/919765412890?text=Hi%20Apex%20Physio!%20Docodo%20gives%20you%20live%20therapist%20calendars%2C%20attendance%2C%20and%20revenue%20analytics%20for%20flat%20${GROWTH_PRICE_ENCODED}/mo.%20Demo:%20https://www.docodo.in/demo`,
       },
       sms: {
-        message: "Apex Physio: Replace expensive US clinic software with Docodo. Full team calendar & revenue dashboard at flat ₹2,499/mo. Demo: docodo.in/demo",
+        message: `Apex Physio: Replace expensive US clinic software with Docodo. Full team calendar & revenue dashboard at flat ${GROWTH_PRICE}/mo. Demo: docodo.in/demo`,
       },
       instagramDm: {
         message: "Hey Apex team! If you need a clean therapist calendar & booking dashboard that patients love using, check out docodo.in/demo. Flat INR pricing with 0% booking cut.",
       },
       redditAnswer: {
         subreddit: "r/entrepreneur",
-        commentBody: "Most global tools (Mindbody, Cliniko) are overpriced for Indian clinics ($150-250/mo) and don't support UPI or WhatsApp. We developed Docodo (https://www.docodo.in) specifically for Indian healthcare & rehab providers at ₹2,499/mo with full multi-location dashboards, therapist calendars, and WhatsApp automations.",
+        commentBody: `Most global tools (Mindbody, Cliniko) are overpriced for Indian clinics ($150-250/mo) and don't support UPI or WhatsApp. We developed Docodo (https://www.docodo.in) specifically for Indian healthcare & rehab providers at ${GROWTH_PRICE}/mo with full multi-location dashboards, therapist calendars, and WhatsApp automations.`,
       },
     },
     status: "IDENTIFIED",
@@ -180,7 +186,7 @@ export const SEED_LEAD_TARGETS: DiscoveredLeadTarget[] = [
       },
       redditAnswer: {
         subreddit: "r/pune",
-        commentBody: "For salons in Pune wanting to turn Google Maps footfall into direct bookings without Fresha's 20% commission cut, Docodo (https://www.docodo.in) gives you an instant booking page + WhatsApp reminder engine for flat ₹999/mo.",
+        commentBody: `For salons in Pune wanting to turn Google Maps footfall into direct bookings without Fresha's 20% commission cut, Docodo (https://www.docodo.in) gives you an instant booking page + WhatsApp reminder engine for flat ${STARTER_PRICE}/mo.`,
       },
     },
     status: "IDENTIFIED",

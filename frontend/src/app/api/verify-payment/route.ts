@@ -490,8 +490,9 @@ export async function POST(req: NextRequest) {
               ? "Growth Practice OS" 
               : "Starter Practice OS";
 
-          import("@/lib/services/invoice-email-service").then(({ sendWelcomeWithInvoiceEmail }) => {
-            sendWelcomeWithInvoiceEmail({
+          try {
+            const { sendWelcomeWithInvoiceEmail } = await import("@/lib/services/invoice-email-service");
+            await sendWelcomeWithInvoiceEmail({
               clientName: body.name || session?.user?.name || "Doctor / Practice Owner",
               clientEmail: emailToMatch,
               clientPhone: body.phone || body.notes?.customerPhone,
@@ -502,8 +503,10 @@ export async function POST(req: NextRequest) {
               paymentId: razorpay_payment_id,
               orderId: finalOrderId,
               activationUrl,
-            }).catch((err) => console.warn("[Welcome Invoice Email] Dispatch failed:", err));
-          });
+            });
+          } catch (err) {
+            console.warn("[Welcome Invoice Email] Dispatch failed:", err);
+          }
         }
 
         import("@/lib/notifications").then(({ sendAdminNotification }) => {

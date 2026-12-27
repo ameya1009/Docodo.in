@@ -19,7 +19,7 @@ export default function PricingPage() {
     <main className="relative bg-[var(--bg-void)] min-h-screen">
       <Nav />
       <div className="pt-20">
-        <PricingSection />
+        <PricingSection headingTag="h1" />
       </div>
       <CustomerProof />
       <FAQSection />

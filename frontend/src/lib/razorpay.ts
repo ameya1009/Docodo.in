@@ -1,16 +1,49 @@
 import Razorpay from "razorpay";
 
+function isPlaceholderOrEmpty(value: string): boolean {
+  const trimmed = value.trim();
+  return !trimmed || trimmed.toLowerCase().includes("placeholder");
+}
+
+/**
+ * Returns true when real (non-placeholder, non-empty) Razorpay credentials are configured.
+ */
+export function hasValidRazorpayConfig(): boolean {
+  const key_id = (
+    process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || ""
+  ).trim();
+  const key_secret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+
+  if (isPlaceholderOrEmpty(key_id) || isPlaceholderOrEmpty(key_secret)) return false;
+  return true;
+}
+
 /**
  * Returns a configured Razorpay client instance.
  * Uses placeholder credentials during build/static analysis if env vars are not set,
  * preventing 'key_id or oauthToken is mandatory' build crashes on CI/CD (Vercel).
+ * Throws cleanly at runtime in production when credentials are missing or placeholders.
  */
 export function getRazorpayClient(): Razorpay {
-  const key_id =
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+  const isProductionRuntime =
+    process.env.NODE_ENV === "production" && !isBuildPhase && !process.env.VITEST;
+
+  const key_id = (
     process.env.RAZORPAY_KEY_ID ||
     process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
-    "rzp_test_placeholder";
-  const key_secret = process.env.RAZORPAY_KEY_SECRET || "placeholder_secret";
+    "rzp_test_placeholder"
+  ).trim();
+  const key_secret = (process.env.RAZORPAY_KEY_SECRET || "placeholder_secret").trim();
+
+  if (
+    isProductionRuntime &&
+    (isPlaceholderOrEmpty(key_id) || isPlaceholderOrEmpty(key_secret))
+  ) {
+    throw new Error(
+      "Razorpay is not configured with valid production credentials (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET)."
+    );
+  }
 
   return new Razorpay({
     key_id,

@@ -1,7 +1,7 @@
 # Master Company Backlog (`MASTER_BACKLOG.md`)
 
-**Last Updated:** 2026-12-27 (Cycle 2 — Post-PR #18 `acd6317` live on `https://www.docodo.in/`)  
-**Sprint Status:** Sprints 1 & 2 merged & live (`acd6317`). Sprint 3 (`DOC-301`–`DOC-307`) queued — see `company/reports/ALL_HANDS_REPORT_CYCLE2.md`.
+**Last Updated:** 2026-12-27 (Cycle 3 — Sprint 3 `DOC-301`–`DOC-307` completed locally on `chore/sprint-3-billing-polish`)  
+**Sprint Status:** Sprints 1 & 2 merged & live (`acd6317`). Sprint 3 (`DOC-301`–`DOC-307`) complete locally — see `company/reports/ALL_HANDS_REPORT_CYCLE3.md`.
 
 ## Sprint 1 — Revenue Integrity, Legal Truth, Trust & P1 Security Closure (Proposed)
 

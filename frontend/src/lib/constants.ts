@@ -602,7 +602,7 @@ export const CASE_STUDIES = [
     quote: "Before Docodo, we were losing patient leads at night constantly. Now our WhatsApp replies 24/7 and every lead is logged in our OPD queue.",
     before: "~15 missed patient leads/week",
     after: "~2 missed patient leads/week",
-    plan: "Growth Care Plan",
+    plan: "Growth Plan",
   },
   {
     id: "patangankar-clinic",
@@ -612,7 +612,7 @@ export const CASE_STUDIES = [
     quote: "The automated appointment reminders reduced no-shows significantly. Patients appreciate the clear WhatsApp token and directions.",
     before: "6–8 no-shows/week",
     after: "3–4 no-shows/week",
-    plan: "Starter Care Plan",
+    plan: "Starter Plan",
   },
 ];
 

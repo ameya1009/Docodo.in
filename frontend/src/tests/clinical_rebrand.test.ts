@@ -79,7 +79,7 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
   });
 
   describe("4. Enterprise Tax Invoice & Password Reset Email Service", () => {
-    it("generates GST-compliant invoice data with 18% tax breakdown and SAC 998313", async () => {
+    it("generates Non-GST Bill of Supply by default and Tax Invoice with SAC 998314 when DOCODO_GSTIN is set", async () => {
       const { generateInvoiceData, generateTaxInvoiceHtml } = await import("../lib/services/invoice-email-service");
       const invoice = generateInvoiceData({
         clientName: "Dr. Aditi Sharma",
@@ -87,25 +87,42 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
         businessName: "Sharma Multi-Specialty Clinic",
         planId: "PRO",
         planName: "Growth Clinical Enterprise",
-        amountPaid: 2499,
+        amountPaid: 3499,
         paymentId: "pay_test_123456",
         orderId: "order_test_123456",
       });
 
       expect(invoice.invoiceNumber).toMatch(/^DOC-INV-\d{6}-\d{4}$/);
-      expect(invoice.amountPaid).toBe(2499);
+      expect(invoice.amountPaid).toBe(3499);
       expect(invoice.currency).toBe("INR");
 
-      const html = generateTaxInvoiceHtml(invoice);
-      expect(html).toContain("DOC-INV-");
-      expect(html).toContain("998313"); // SAC Code for SaaS IT services
-      expect(html).toContain("CGST (9.0%)");
-      expect(html).toContain("SGST (9.0%)");
-      expect(html).toContain("Sharma Multi-Specialty Clinic");
-      expect(html).toContain("Docodo Technologies");
-      expect(html).not.toContain("Private Limited");
-      expect(html).toContain("https://docodo.in/dashboard");
-      expect(html).not.toContain("localhost");
+      const prevGstin = process.env.DOCODO_GSTIN;
+      try {
+        delete process.env.DOCODO_GSTIN;
+        const nonGstHtml = generateTaxInvoiceHtml(invoice);
+        expect(nonGstHtml).toContain("DOC-INV-");
+        expect(nonGstHtml).toContain("998314"); // SAC Code for SaaS IT services
+        expect(nonGstHtml).toContain("Bill of Supply (Non-GST)");
+        expect(nonGstHtml).toContain("Non-GST Registered — Sole Proprietorship");
+        expect(nonGstHtml).not.toContain("27AABCD1234E1Z5");
+        expect(nonGstHtml).not.toContain("CGST (9.0%)");
+        expect(nonGstHtml).toContain("Sharma Multi-Specialty Clinic");
+        expect(nonGstHtml).toContain("Docodo Technologies");
+        expect(nonGstHtml).not.toContain("Private Limited");
+        expect(nonGstHtml).toContain("https://www.docodo.in/dashboard");
+        expect(nonGstHtml).not.toContain("localhost");
+
+        process.env.DOCODO_GSTIN = "27TESTG1234F1Z5";
+        const gstHtml = generateTaxInvoiceHtml(invoice);
+        expect(gstHtml).toContain("Tax Invoice");
+        expect(gstHtml).toContain("998314");
+        expect(gstHtml).toContain("CGST (9.0%)");
+        expect(gstHtml).toContain("SGST (9.0%)");
+        expect(gstHtml).toContain("27TESTG1234F1Z5");
+      } finally {
+        if (prevGstin === undefined) delete process.env.DOCODO_GSTIN;
+        else process.env.DOCODO_GSTIN = prevGstin;
+      }
 
       // Verify activationUrl localhost sanitization
       const localInvoice = generateInvoiceData({
@@ -114,12 +131,12 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
         businessName: "Sharma Clinic",
         planId: "PRO",
         planName: "Growth",
-        amountPaid: 2499,
+        amountPaid: 3499,
         paymentId: "pay_1",
         orderId: "order_1",
         activationUrl: "http://localhost:3000/auth/reset-password?token=abc",
       });
-      expect(localInvoice.activationUrl).toBe("https://docodo.in/auth/reset-password?token=abc");
+      expect(localInvoice.activationUrl).toBe("https://www.docodo.in/auth/reset-password?token=abc");
     });
 
     it("generates secure forgot password reset HTML email with 60-min expiry", async () => {

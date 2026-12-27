@@ -3,6 +3,12 @@
  * Central catalogue of all Docodo solutions, capabilities, pricing, objection handling, and cross-sell rules.
  */
 
+import { PLANS_CONFIG, PLAN_IDS } from "@/lib/plans-config";
+
+const STARTER_MONTHLY = PLANS_CONFIG[PLAN_IDS.STARTER].price;
+const GROWTH_MONTHLY = PLANS_CONFIG[PLAN_IDS.GROWTH].price;
+const CONCIERGE_SETUP = PLANS_CONFIG[PLAN_IDS.CONCIERGE].price;
+
 export interface DocodoProduct {
   id: string;
   name: string;
@@ -71,7 +77,7 @@ export class ProductCatalogAgent {
           "Double-booking and scheduling confusion",
         ],
         features: ["Smart slot suggestions", "Automatic reminder triggers", "1-click human takeover", "Custom service menu integration"],
-        pricing: { monthlyINR: 2499, annualINR: 23990, setupFeeINR: 1999, maxDiscountPercent: 15 },
+        pricing: { monthlyINR: GROWTH_MONTHLY, annualINR: GROWTH_MONTHLY * 10, setupFeeINR: CONCIERGE_SETUP, maxDiscountPercent: 15 },
         implementationTimeDays: 1,
         eligibility: ["Active WhatsApp Business number", "Defined service menu with prices"],
         upsellRelationships: ["prod_review_seo", "prod_growth_bundle"],
@@ -105,7 +111,7 @@ export class ProductCatalogAgent {
           "Back-and-forth messaging to find open slots",
         ],
         features: ["Custom branding", "Service add-on selector", "Automated cancellation policy enforcement", "Customer self-reschedule portal"],
-        pricing: { monthlyINR: 1999, annualINR: 19990, setupFeeINR: 999, maxDiscountPercent: 10 },
+        pricing: { monthlyINR: STARTER_MONTHLY, annualINR: STARTER_MONTHLY * 10, setupFeeINR: CONCIERGE_SETUP, maxDiscountPercent: 10 },
         implementationTimeDays: 1,
         eligibility: ["List of services, durations, and pricing"],
         upsellRelationships: ["prod_whatsapp_ai"],
@@ -137,7 +143,7 @@ export class ProductCatalogAgent {
           "Unhappy customers posting public negative reviews",
         ],
         features: ["Direct 1-tap Google Review link", "Smart timing (2h post-service)", "Negative sentiment alerting"],
-        pricing: { monthlyINR: 1499, annualINR: 14990, setupFeeINR: 499, maxDiscountPercent: 10 },
+        pricing: { monthlyINR: STARTER_MONTHLY, annualINR: STARTER_MONTHLY * 10, setupFeeINR: CONCIERGE_SETUP, maxDiscountPercent: 10 },
         implementationTimeDays: 1,
         eligibility: ["Active Google Business Profile"],
         upsellRelationships: ["prod_growth_bundle"],
@@ -169,7 +175,7 @@ export class ProductCatalogAgent {
           "Inability to track return on marketing spend",
         ],
         features: ["All Docodo modules included", "Dedicated account manager", "Done-for-you catalog setup", "Custom WhatsApp branding"],
-        pricing: { monthlyINR: 4999, annualINR: 47990, setupFeeINR: 2999, maxDiscountPercent: 20 },
+        pricing: { monthlyINR: GROWTH_MONTHLY, annualINR: GROWTH_MONTHLY * 10, setupFeeINR: CONCIERGE_SETUP, maxDiscountPercent: 20 },
         implementationTimeDays: 2,
         eligibility: ["Active business with staff and customer base"],
         upsellRelationships: ["prod_custom_automation"],

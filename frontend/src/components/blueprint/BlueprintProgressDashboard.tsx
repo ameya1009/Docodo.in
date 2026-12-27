@@ -210,7 +210,7 @@ export const BLUEPRINT_CATEGORIES: BlueprintCategory[] = [
     description: "Transparent ₹2,000-₹3,000/mo subscription billing with 30-day pay-or-pause rule and GST tax compliance.",
     items: [
       { id: "razorpay-subscription", name: "Razorpay Checkout & Webhooks", description: "UPI, Cards, and Netbanking with idempotent serverless signature handling.", status: "DONE", phase: 3, sectionRef: "§5.6" },
-      { id: "gst-invoices", name: "GST-Compliant Invoicing", description: "Automated PDF invoices with 18% tax breakdown and SAC 998313 code.", status: "DONE", phase: 3, sectionRef: "§5.6" },
+      { id: "gst-invoices", name: "Bill of Supply / GST-Ready Invoicing", description: "Automated receipts with SAC 998314 code (Non-GST Bill of Supply by default; 18% GST when DOCODO_GSTIN is set).", status: "DONE", phase: 3, sectionRef: "§5.6" },
       { id: "plan-entitlements", name: "Server-Side Plan Gating", description: "Pilot (Free 14 days) -> Starter (₹1,499) -> Growth (₹3,499) -> Concierge (₹7,999).", status: "DONE", phase: 3, sectionRef: "§11" },
       { id: "reconciliation-ledger", name: "Double-Entry Financial Ledger", description: "Reconciles gateway payments, disputes, and plan upgrade states.", status: "DONE", phase: 3, sectionRef: "§5.6" }
     ]

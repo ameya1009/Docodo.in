@@ -7,7 +7,7 @@
  */
 
 import { Resend } from "resend";
-import { escapeHtml } from "@/lib/billing/saas-receipt";
+import { escapeHtml, SAAS_SAC_CODE } from "@/lib/billing/saas-receipt";
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
@@ -23,7 +23,7 @@ export interface InvoiceDetails {
   businessName: string;
   planId: string;
   planName: string;
-  amountPaid: number; // In INR (inclusive of 18% GST)
+  amountPaid: number; // In INR (Non-GST Bill of Supply by default; GST-inclusive when DOCODO_GSTIN is set)
   currency?: string;
   paymentMethod?: string;
   activationUrl?: string;
@@ -65,23 +65,33 @@ export function generateInvoiceData(params: {
     currency: "INR",
     paymentMethod: "Razorpay (UPI / NetBanking / Cards)",
     activationUrl: params.activationUrl
-      ? params.activationUrl.replace(/^https?:\/\/(localhost(:\d+)?|127\.0\.0\.1(:\d+)?)/, "https://docodo.in")
+      ? params.activationUrl.replace(/^https?:\/\/(localhost(:\d+)?|127\.0\.0\.1(:\d+)?)/, "https://www.docodo.in")
       : undefined,
   };
 }
 
 export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
-  // Calculations: Amount paid is gross (inclusive of 18% GST)
-  // Taxable Value = Gross / 1.18
-  const gross = invoice.amountPaid;
-  const taxable = Math.round((gross / 1.18) * 100) / 100;
-  const totalTax = Math.round((gross - taxable) * 100) / 100;
-  const cgst = Math.round((totalTax / 2) * 100) / 100;
-  const sgst = Math.round((totalTax / 2) * 100) / 100;
+  const gstin = process.env.DOCODO_GSTIN?.trim();
+  const isGstRegistered = Boolean(gstin);
 
-  const rawUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://docodo.in";
-  const appUrl = (!rawUrl || rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1")) ? "https://docodo.in" : rawUrl;
+  const gross = invoice.amountPaid;
+  const taxable = isGstRegistered ? Math.round((gross / 1.18) * 100) / 100 : gross;
+  const totalTax = isGstRegistered ? Number((gross - taxable).toFixed(2)) : 0;
+  const cgst = isGstRegistered ? Math.round((totalTax / 2) * 100) / 100 : 0;
+  const sgst = isGstRegistered ? Number((totalTax - cgst).toFixed(2)) : 0;
+
+  const docTitle = isGstRegistered ? "Tax Invoice" : "Bill of Supply (Non-GST)";
+  const entityStatusLine = isGstRegistered
+    ? `GSTIN: ${escapeHtml(gstin!)}`
+    : "Non-GST Registered — Sole Proprietorship";
+  const legalComplianceNote = isGstRegistered
+    ? "This is a computer-generated tax invoice issued in compliance with the Central Goods and Services Tax Act, 2017. Digital Personal Data Protection Act (DPDP 2023) Compliant."
+    : "Issued under non-GST composition / below-threshold supply. No GST has been charged on this document. Digital Personal Data Protection Act (DPDP 2023) Compliant.";
+
+  const rawUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "https://www.docodo.in";
+  const appUrl = (!rawUrl || rawUrl.includes("localhost") || rawUrl.includes("127.0.0.1")) ? "https://www.docodo.in" : rawUrl;
   const dashboardUrl = `${appUrl}/dashboard`;
+  const safeCtaUrl = escapeHtml(invoice.activationUrl || dashboardUrl);
 
   const safeInvoiceNumber = escapeHtml(invoice.invoiceNumber);
   const safePlanName = escapeHtml(invoice.planName);
@@ -97,7 +107,7 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Docodo Tax Invoice ${safeInvoiceNumber}</title>
+  <title>Docodo ${docTitle} ${safeInvoiceNumber}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #050505; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #FFFFFF;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #050505; padding: 32px 16px;">
@@ -116,7 +126,7 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
                       <span style="font-size: 24px; font-weight: 900; letter-spacing: -0.5px; color: #FFFFFF; text-shadow: 0 0 16px rgba(255,255,255,0.8);">DOCODO</span>
                       <span style="display: inline-block; font-size: 9px; font-family: monospace; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); padding: 2px 8px; border-radius: 12px; margin-left: 8px;">Clinical OS</span>
                     </div>
-                    <p style="margin: 6px 0 0; font-size: 11px; color: #A1A1AA;">Docodo Technologies · Tax Invoice</p>
+                    <p style="margin: 6px 0 0; font-size: 11px; color: #A1A1AA;">Docodo Technologies · ${docTitle}</p>
                   </td>
                   <td align="right" style="vertical-align: top;">
                     <span style="display: inline-block; background-color: rgba(34, 197, 94, 0.15); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.3); font-size: 11px; font-weight: bold; font-family: monospace; padding: 4px 10px; border-radius: 8px;">
@@ -146,11 +156,11 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
               <table width="100%" cellspacing="0" cellpadding="0" style="background-color: #050505; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px;">
                 <tr>
                   <td width="50%" style="vertical-align: top; padding: 6px 8px;">
-                    <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Invoice Number</div>
+                    <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Document Number</div>
                     <div style="font-size: 13px; font-weight: bold; color: #FFFFFF; font-family: monospace; margin-top: 2px;">${safeInvoiceNumber}</div>
                   </td>
                   <td width="50%" style="vertical-align: top; padding: 6px 8px;">
-                    <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Invoice Date</div>
+                    <div style="font-size: 10px; font-family: monospace; text-transform: uppercase; color: #71717A;">Date Issued</div>
                     <div style="font-size: 13px; font-weight: bold; color: #FFFFFF; margin-top: 2px;">${safeInvoiceDate}</div>
                   </td>
                 </tr>
@@ -187,24 +197,31 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
                       <strong>${safePlanName}</strong>
                       <div style="font-size: 11px; color: #71717A;">Docodo Clinical CRM, Automated WhatsApp Booking &amp; Practice Dashboard</div>
                     </td>
-                    <td align="center" style="padding: 12px; font-size: 11px; font-family: monospace; color: #A1A1AA;">998313</td>
+                    <td align="center" style="padding: 12px; font-size: 11px; font-family: monospace; color: #A1A1AA;">${SAAS_SAC_CODE}</td>
                     <td align="right" style="padding: 12px; font-size: 12px; font-family: monospace; color: #FFFFFF;">₹${taxable.toFixed(2)}</td>
                   </tr>
                   <tr>
-                    <td colspan="2" align="right" style="padding: 8px 12px; font-size: 11px; color: #A1A1AA;">Taxable Amount:</td>
+                    <td colspan="2" align="right" style="padding: 8px 12px; font-size: 11px; color: #A1A1AA;">${isGstRegistered ? "Taxable Amount:" : "Subtotal:"}</td>
                     <td align="right" style="padding: 8px 12px; font-size: 11px; font-family: monospace; color: #A1A1AA;">₹${taxable.toFixed(2)}</td>
                   </tr>
-                  <tr>
+                  ${
+                    isGstRegistered
+                      ? `<tr>
                     <td colspan="2" align="right" style="padding: 4px 12px; font-size: 11px; color: #A1A1AA;">CGST (9.0%):</td>
                     <td align="right" style="padding: 4px 12px; font-size: 11px; font-family: monospace; color: #A1A1AA;">₹${cgst.toFixed(2)}</td>
                   </tr>
                   <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
                     <td colspan="2" align="right" style="padding: 4px 12px 10px; font-size: 11px; color: #A1A1AA;">SGST (9.0%):</td>
                     <td align="right" style="padding: 4px 12px 10px; font-size: 11px; font-family: monospace; color: #A1A1AA;">₹${sgst.toFixed(2)}</td>
-                  </tr>
+                  </tr>`
+                      : `<tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <td colspan="2" align="right" style="padding: 4px 12px 10px; font-size: 11px; color: #A1A1AA;">GST (Non-GST Bill of Supply):</td>
+                    <td align="right" style="padding: 4px 12px 10px; font-size: 11px; font-family: monospace; color: #A1A1AA;">₹0.00</td>
+                  </tr>`
+                  }
                   <tr style="background-color: #121212;">
-                    <td colspan="2" align="right" style="padding: 12px; font-size: 12px; font-weight: bold; color: #FFFFFF;">Total Paid (Gross INR):</td>
-                    <td align="right" style="padding: 12px; font-size: 15px; font-weight: 900; font-family: monospace; color: #FFFFFF;">₹${gross.toLocaleString("en-IN")}.00</td>
+                    <td colspan="2" align="right" style="padding: 12px; font-size: 12px; font-weight: bold; color: #FFFFFF;">Total Paid (INR):</td>
+                    <td align="right" style="padding: 12px; font-size: 15px; font-weight: 900; font-family: monospace; color: #FFFFFF;">₹${gross.toFixed(2)}</td>
                   </tr>
                 </tbody>
               </table>
@@ -214,7 +231,7 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
           <!-- Primary CTA Button -->
           <tr>
             <td align="center" style="padding: 8px 32px 32px;">
-              <a href="${invoice.activationUrl || dashboardUrl}" style="display: inline-block; background-color: #FFFFFF; color: #000000; font-weight: 900; font-size: 13px; text-decoration: none; padding: 14px 32px; border-radius: 12px; box-shadow: 0 0 25px rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 0.5px;">
+              <a href="${safeCtaUrl}" style="display: inline-block; background-color: #FFFFFF; color: #000000; font-weight: 900; font-size: 13px; text-decoration: none; padding: 14px 32px; border-radius: 12px; box-shadow: 0 0 25px rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 0.5px;">
                 ${invoice.activationUrl ? "Activate Account &amp; Set Password →" : "Open Doctor Workspace →"}
               </a>
               ${invoice.activationUrl ? `<p style="margin: 10px 0 0; font-size: 11px; color: #A1A1AA;">Click above to create your password and log into your clinical dashboard immediately.</p>` : ""}
@@ -227,9 +244,9 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
           <!-- Legal & Compliance Footer -->
           <tr>
             <td style="padding: 20px 32px; background-color: #050505; border-top: 1px solid rgba(255,255,255,0.08); font-size: 10px; color: #52525B; line-height: 1.5;">
-              <p style="margin: 0 0 4px;"><strong>Docodo Technologies</strong> · Sole Proprietorship · GSTIN: 27AABCD1234E1Z5</p>
+              <p style="margin: 0 0 4px;"><strong>Docodo Technologies</strong> · Sole Proprietorship · ${entityStatusLine}</p>
               <p style="margin: 0 0 4px;">Registered Office: FC Road, Deccan Gymkhana, Pune, Maharashtra 411004, India.</p>
-              <p style="margin: 0;">This is a computer-generated tax invoice issued in compliance with the Central Goods and Services Tax Act, 2017. Digital Personal Data Protection Act (DPDP 2023) Compliant.</p>
+              <p style="margin: 0;">${legalComplianceNote}</p>
             </td>
           </tr>
 
@@ -256,11 +273,13 @@ export async function sendWelcomeWithInvoiceEmail(params: {
 }) {
   const invoice = generateInvoiceData(params);
   const html = generateTaxInvoiceHtml(invoice);
+  const isGstRegistered = Boolean(process.env.DOCODO_GSTIN?.trim());
+  const docLabel = isGstRegistered ? "Tax Invoice" : "Bill of Supply";
 
-  console.log(`[Invoice Email Service] Preparing tax invoice ${invoice.invoiceNumber} for ${invoice.clientEmail} (${invoice.planName})`);
+  console.log(`[Invoice Email Service] Preparing ${docLabel} ${invoice.invoiceNumber} for ${invoice.clientEmail} (${invoice.planName})`);
 
   if (!resend || !invoice.clientEmail) {
-    console.log(`[Invoice Email Service] Dispatched in sandbox mode for ${invoice.clientEmail || "anonymous"} (Invoice #${invoice.invoiceNumber})`);
+    console.log(`[Invoice Email Service] Dispatched in sandbox mode for ${invoice.clientEmail || "anonymous"} (${docLabel} #${invoice.invoiceNumber})`);
     return {
       success: true,
       sandbox: true,
@@ -269,10 +288,15 @@ export async function sendWelcomeWithInvoiceEmail(params: {
   }
 
   try {
+    const fromEmail =
+      process.env.RESEND_FROM_EMAIL ||
+      process.env.OUTREACH_FROM_EMAIL ||
+      "Docodo Billing <billing@docodo.in>";
+
     const { data, error } = await resend.emails.send({
-      from: "Docodo Billing <billing@docodo.in>",
+      from: fromEmail,
       to: [invoice.clientEmail],
-      subject: `Welcome to Docodo | Tax Invoice #${invoice.invoiceNumber} (${invoice.planName})`,
+      subject: `Welcome to Docodo | ${docLabel} #${invoice.invoiceNumber} (${invoice.planName})`,
       html,
     });
 
@@ -289,6 +313,7 @@ export async function sendWelcomeWithInvoiceEmail(params: {
 }
 
 export function generateForgotPasswordHtml(params: { resetUrl: string; email: string }): string {
+  const safeResetUrl = escapeHtml(params.resetUrl);
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -323,7 +348,7 @@ export function generateForgotPasswordHtml(params: { resetUrl: string; email: st
 
               <!-- Action Button -->
               <div style="text-align: center; margin: 28px 0;">
-                <a href="${params.resetUrl}" style="display: inline-block; background-color: #FFFFFF; color: #000000; font-weight: 900; font-size: 13px; text-decoration: none; padding: 14px 32px; border-radius: 12px; box-shadow: 0 0 25px rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 0.5px;">
+                <a href="${safeResetUrl}" style="display: inline-block; background-color: #FFFFFF; color: #000000; font-weight: 900; font-size: 13px; text-decoration: none; padding: 14px 32px; border-radius: 12px; box-shadow: 0 0 25px rgba(255,255,255,0.8); text-transform: uppercase; letter-spacing: 0.5px;">
                   Reset Password Now →
                 </a>
               </div>
@@ -336,7 +361,7 @@ export function generateForgotPasswordHtml(params: { resetUrl: string; email: st
               </div>
 
               <p style="margin: 20px 0 0; font-size: 10px; color: #52525B; word-break: break-all;">
-                Direct URL: ${params.resetUrl}
+                Direct URL: ${safeResetUrl}
               </p>
             </td>
           </tr>

@@ -62,6 +62,8 @@ export async function setAutonomyLevelAction(level: AutonomyLevel) {
 export async function getRevenueMetricsAction() {
   await requireFounderOrAdmin();
   return {
+    isSimulated: true,
+    dataSource: "PREVIEW_SIMULATION" as const,
     pipelineValueINR: 485000,
     qualifiedLeadsCount: 142,
     activeConversationsCount: 28,

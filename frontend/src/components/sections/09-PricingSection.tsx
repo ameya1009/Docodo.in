@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { PRICING_PLANS } from "@/lib/constants";
 import { loadRazorpayScript } from "@/lib/razorpay";
 
-export const PricingSection = () => {
+export const PricingSection = ({ headingTag = "h2" }: { headingTag?: "h1" | "h2" } = {}) => {
+  const HeadingTag = headingTag;
   const router = useRouter();
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [paidPlan, setPaidPlan] = useState<string | null>(null);
@@ -96,9 +97,9 @@ export const PricingSection = () => {
           <div className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-4 py-1.5 rounded-full border border-emerald-500/25 mb-4 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
             <Stethoscope size={14} className="text-emerald-400" /> Transparent Clinical Pricing
           </div>
-          <h2 className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight mb-5 leading-tight">
+          <HeadingTag className="text-3xl sm:text-5xl font-display font-black text-white tracking-tight mb-5 leading-tight">
             Predictable Practice Pricing. 0% Aggregator Cuts.
-          </h2>
+          </HeadingTag>
           <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
             Start free on our Pilot tier. Upgrade when you need automated 24h WhatsApp reminders, a printable reception QR standee, multi-doctor OPD scheduling, and 100% direct UPI settlements with 0% aggregator commission.
           </p>
