@@ -82,8 +82,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: false, error: "Invalid action" }, { status: 400 });
   } catch (err: any) {
+    console.error("[Founder Auth Error]", err);
     return NextResponse.json(
-      { success: false, error: err?.message || "Authentication error" },
+      { success: false, error: "Authentication error" },
       { status: 500 }
     );
   }

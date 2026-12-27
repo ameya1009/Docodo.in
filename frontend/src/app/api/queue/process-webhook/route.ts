@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("[QStash Worker] Failed processing webhook job:", error);
     return NextResponse.json(
-      { error: error?.message || "Webhook worker execution failed" },
+      { error: "Webhook worker execution failed" },
       { status: 500 }
     );
   }

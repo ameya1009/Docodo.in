@@ -100,7 +100,7 @@ describe("Portfolio Route & Fallback Coverage", () => {
         body: JSON.stringify({
           planId: "starter",
           planName: "Starter Plan",
-          amount: 99900.4,
+          amount: 149900.4,
           currency: "inr",
           receipt: longReceipt,
           customerEmail: "dr@clinic.in",
@@ -116,7 +116,7 @@ describe("Portfolio Route & Fallback Coverage", () => {
       expect(mockOrderCreate).toHaveBeenCalledTimes(1);
       expect(mockOrderCreate).toHaveBeenCalledWith(
         expect.objectContaining({
-          amount: 99900,
+          amount: 149900,
           currency: "INR",
           receipt: longReceipt.slice(0, 40),
         })

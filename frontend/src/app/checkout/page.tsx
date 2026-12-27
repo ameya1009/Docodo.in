@@ -53,7 +53,7 @@ function CheckoutContent() {
   const resolvedCommercialPlan = resolvePlan(selectedPlanId);
   const plan = PRICING_PLANS.find((p) => p.id === resolvedCommercialPlan.id) || PRICING_PLANS[1];
   const isFreePilot = plan.id === "pilot" || plan.price === "₹0";
-  const priceNum = parseInt(plan.price.replace(/[^0-9]/g, ""), 10) || 999;
+  const priceNum = parseInt(plan.price.replace(/[^0-9]/g, ""), 10) || 1499;
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();

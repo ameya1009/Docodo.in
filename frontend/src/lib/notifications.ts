@@ -123,7 +123,7 @@ export async function sendAccountActivationEmail(params: AccountActivationEmailP
           <p style="color: #64748b; font-size: 13px; line-height: 1.5;">Or copy and paste this link into your browser:<br/><a href="${params.activationUrl}" style="color: #2563eb; word-break: break-all;">${params.activationUrl}</a></p>
           <p style="color: #64748b; font-size: 12px;">This activation link is valid for 7 days.</p>
           <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;" />
-          <p style="color: #94a3b8; font-size: 11px;">Docodo Technologies Private Limited · Zero-Commission Local Commerce OS</p>
+          <p style="color: #94a3b8; font-size: 11px;">Docodo Technologies · Zero-Commission Local Commerce OS</p>
         </div>
       `,
     });

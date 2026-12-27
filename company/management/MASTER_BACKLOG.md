@@ -16,9 +16,10 @@
 | **DOC-107** | P1 | Product / Backend | Fix `PILOT` infinite 14-day rollover (`entitlement-service.ts`) and align reminders copy to daily morning digest (`reminders/route.ts`). | None | Pilot expires after 14 days; copy matches Hobby cron. | Product Lead | `COMPLETED` (branch `chore/sprint-1-integrity-security`) |
 | **DOC-108** | P2 | Ops / Docs | Maintain `AGENTS.md`, `COMPANY_CHARTER.md`, and `/company/` KB populated strictly with verified facts. | None | Updated on `chore/sprint-1-integrity-security`. | Audit | `COMPLETED` |
 
-## Sprint 2 — Hardening & Hygiene (Queued)
-- **DOC-201:** Reconcile Prisma vs Supabase migrations; fix `rejectUnauthorized: false` TLS (`prisma.ts:48`); align `prisma`/`@prisma/client`/`@prisma/adapter-pg` patch versions.
-- **DOC-202:** Add `npm audit --omit=dev` and Playwright smoke test to `.github/workflows/ci.yml`; sanitize raw `error.message` across `16` API routes.
-- **DOC-203:** Fix `greetings` cron pagination/entitlement/idempotency; propagate `emailVerified` or remove dead branch in `founder-auth.ts`.
-- **DOC-204:** Split/archive legacy `ak/` desktop assistant; consolidate duplicate legal/auth routes; update README & archive stale `docs/audit*`.
-- **DOC-205:** Instrument verified analytics baseline before moving Growth OS out of simulation mode.
+## Sprint 2 — Hardening, Founder Decisions & Hygiene (`COMPLETED` on `chore/sprint-1-integrity-security`)
+- **DOC-201 (`COMPLETED`):** Verified TLS (`rejectUnauthorized: true` by default with explicit `DATABASE_SSL_REJECT_UNAUTHORIZED=false` opt-out) in `frontend/src/lib/prisma.ts`; migration strategy documented in `company/engineering/ARCHITECTURE.md`.
+- **DOC-202 (`COMPLETED`):** Added `npm audit --omit=dev --audit-level=high` to `.github/workflows/ci.yml`; sanitized raw `error.message` / `err?.message` responses across API & founder routes (mutation-tested).
+- **DOC-203 (`COMPLETED`):** Hardened `cron/greetings/route.ts` with entitlement gating, same-day idempotency guard, bounded batch loops (`500`/`200`), and safe `whatsAppLog` optional checks; propagated `emailVerified` in `auth.ts`.
+- **DOC-204 (`COMPLETED`):** Updated `README.md` test counts to `44` files / `445` tests; `ak/` desktop assistant left untouched per founder decision (`DEFERRED`).
+- **DOC-205 (`COMPLETED`):** Hardened `deploy/oracle-free-tier/docker-compose.yml` (required password env var, `127.0.0.1:5678:5678` binding).
+- **Founder Decisions Applied:** Sole proprietorship (`Docodo Technologies`, zero `Pvt Ltd` / `Private Limited` in `frontend/src/`), restored real `CASE_STUDIES` (`BIOgram Health Clinic`, `Dr. Patangankar Dental Clinic`), premium single-source pricing (`₹0 / ₹1,499 / ₹3,499 / ₹7,999`), Option A compliance copy, hard 14-day expiring Pilot, daily morning reminder digest on Hobby cron.

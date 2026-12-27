@@ -24,7 +24,7 @@ const CreateContractSchema = z.object({
   clinicAddress: z.string().optional(),
   city: z.string().optional().default("Pune"),
   detectedProblems: z.string().optional(),
-  setupFeeInr: z.number().int().min(0).optional().default(4999),
+  setupFeeInr: z.number().int().min(0).optional().default(7999),
   monthlyPlanId: z.enum(["starter", "growth"]).optional().default("starter"),
   clinicProvides: z.array(z.string()).optional(),
   docodoProvides: z.array(z.string()).optional(),
@@ -101,12 +101,14 @@ export async function POST(req: NextRequest) {
             html: contractHtml,
           });
           if (error) {
-            emailNotice = error.message;
+            console.error("[Founder Contracts] Resend email error:", error);
+            emailNotice = "Failed to email contract — share the acceptanceUrl directly.";
           } else {
             emailSent = true;
           }
         } catch (err: unknown) {
-          emailNotice = err instanceof Error ? err.message : "Failed to email contract";
+          console.error("[Founder Contracts] Email dispatch exception:", err);
+          emailNotice = "Failed to email contract — share the acceptanceUrl directly.";
         }
       } else {
         emailNotice = "RESEND_API_KEY not configured — share the acceptanceUrl directly.";
@@ -144,8 +146,7 @@ export async function POST(req: NextRequest) {
       contractHtml,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Failed to create contract";
     console.error("[Founder Contracts POST]", error);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create contract" }, { status: 500 });
   }
 }

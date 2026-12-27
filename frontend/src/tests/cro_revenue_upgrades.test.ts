@@ -121,7 +121,7 @@ describe("CRO & Revenue Upgrades Verification", () => {
         email: "dr.priya@aundhclinic.in",
         metadata: {
           planId: "starter",
-          amountInr: 999,
+          amountInr: 1499,
           orderId: "order_test_001",
         },
       });
@@ -182,7 +182,7 @@ describe("CRO & Revenue Upgrades Verification", () => {
           email: "dr.priya@aundhclinic.in",
           metadata: expect.objectContaining({
             planId: "starter",
-            amountInr: 999,
+            amountInr: 1499,
             orderId: "order_test_cro_001",
           }),
         })

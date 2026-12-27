@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
         { status: error.statusCode || 403 }
       );
     }
-    return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
+    console.error("[Reviews Automation Error]", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

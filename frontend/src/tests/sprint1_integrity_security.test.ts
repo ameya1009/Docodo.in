@@ -138,7 +138,7 @@ describe("Sprint 1 Integrity & Security Regression Suite", () => {
     mockProvisionGrowth.mockResolvedValue({ success: true });
     mockProvisionStarter.mockResolvedValue({ success: true });
     mockFetchOrder.mockResolvedValue({
-      amount: 499900,
+      amount: 799900,
       notes: { planId: "setup-service", customerEmail: "doc@clinic.in" },
     });
   });
@@ -233,7 +233,7 @@ describe("Sprint 1 Integrity & Security Regression Suite", () => {
 
     it("rejects guest checkout with 403 when body.email mismatches rzpOrder.notes.customerEmail", async () => {
       mockFetchOrder.mockResolvedValueOnce({
-        amount: 499900,
+        amount: 799900,
         notes: {
           planId: "setup-service",
           customerEmail: "real-doctor@clinic.in",
@@ -401,20 +401,20 @@ describe("Sprint 1 Integrity & Security Regression Suite", () => {
   });
 
   describe("DOC-102: Single pricing truth & entity accuracy", () => {
-    it("aligns metadata publisher, JSON-LD offers (0-4999, 4 plans), and removes aggregateRating", () => {
+    it("aligns metadata publisher, JSON-LD offers (0-7999, 4 plans), and removes aggregateRating", () => {
       expect(defaultMetadata.publisher).toBe("Docodo Technologies");
       const appNode = jsonLd["@graph"].find((n) => n["@type"] === "SoftwareApplication") as {
         offers?: { lowPrice?: string; highPrice?: string; offerCount?: string };
         aggregateRating?: unknown;
       };
       expect(appNode?.offers?.lowPrice).toBe("0");
-      expect(appNode?.offers?.highPrice).toBe("4999");
+      expect(appNode?.offers?.highPrice).toBe("7999");
       expect(appNode?.offers?.offerCount).toBe("4");
       expect(appNode?.aggregateRating).toBeUndefined();
     });
 
-    it("aligns CARE_PLANS prices with official PLANS_CONFIG (0 / 999 / 2499)", () => {
-      expect(CARE_PLANS.map((p) => p.monthlyPrice)).toEqual([0, 999, 2499]);
+    it("aligns CARE_PLANS prices with official PLANS_CONFIG (0 / 1499 / 3499)", () => {
+      expect(CARE_PLANS.map((p) => p.monthlyPrice)).toEqual([0, 1499, 3499]);
     });
   });
 });

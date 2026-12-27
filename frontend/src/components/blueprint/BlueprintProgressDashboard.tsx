@@ -211,7 +211,7 @@ export const BLUEPRINT_CATEGORIES: BlueprintCategory[] = [
     items: [
       { id: "razorpay-subscription", name: "Razorpay Checkout & Webhooks", description: "UPI, Cards, and Netbanking with idempotent serverless signature handling.", status: "DONE", phase: 3, sectionRef: "§5.6" },
       { id: "gst-invoices", name: "GST-Compliant Invoicing", description: "Automated PDF invoices with 18% tax breakdown and SAC 998313 code.", status: "DONE", phase: 3, sectionRef: "§5.6" },
-      { id: "plan-entitlements", name: "Server-Side Plan Gating", description: "Pilot (Free 30 days) -> Starter (₹999) -> Growth (₹2,499) -> Concierge.", status: "DONE", phase: 3, sectionRef: "§11" },
+      { id: "plan-entitlements", name: "Server-Side Plan Gating", description: "Pilot (Free 14 days) -> Starter (₹1,499) -> Growth (₹3,499) -> Concierge (₹7,999).", status: "DONE", phase: 3, sectionRef: "§11" },
       { id: "reconciliation-ledger", name: "Double-Entry Financial Ledger", description: "Reconciles gateway payments, disputes, and plan upgrade states.", status: "DONE", phase: 3, sectionRef: "§5.6" }
     ]
   },

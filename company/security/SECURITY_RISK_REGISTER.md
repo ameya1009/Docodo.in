@@ -1,6 +1,6 @@
 # Security & Critical Risk Register (`SECURITY_RISK_REGISTER.md`)
 
-**Last Updated:** 2026-12-26 (Phase 1 Read-Only Discovery)  
+**Last Updated:** 2026-12-27 (Sprint 1 + Sprint 2 completed locally on `chore/sprint-1-integrity-security`; awaiting push/PR/deploy + live dashboard verification)  
 **Production Dashboard Controls (Vercel WAF, live Supabase RLS/PITR/region, Hostinger DNS, Upstash env, employee endpoints):** `UNVERIFIED`
 
 ## Verified Strengths
@@ -9,6 +9,8 @@
 - Repo SQL RLS hardened in `supabase/migrations/20261214000000_harden_rls_policies.sql` (removes `IS NULL` and `USING (true)` bypasses); `ClinicContract` enables deny-by-default RLS (`20261214000001_clinic_contract_ddl.sql`).
 - Nonce-based `Content-Security-Policy-Report-Only` in `middleware.ts`.
 - `npm audit --omit=dev` = **`0` vulnerabilities** on `chore/sec-01-prisma-overrides` (`c9963ca`).
+
+> **Update (2026-12-27):** `R-01` through `R-11`, `R-14`, `R-16` (raw `error.message` sanitization & `greetings` cron), and `R-17` (Oracle compose password/localhost bind) are **FIXED on branch `chore/sprint-1-integrity-security`** (`44/44` Vitest files, `445/445` tests). Remaining open items require external founder/dashboard access: `R-12` (Hostinger SPF/`_dmarc`/DKIM), live Supabase migrations (`20261214000000` & `20261214000001`), Vercel single-hop `308` redirect, `UPSTASH_REDIS_REST_*`, real sole-proprietorship GSTIN, and matching live Razorpay plan IDs (`₹1,499/mo`, `₹3,499/mo`).
 
 ## Open Risk Register (P0–P4)
 

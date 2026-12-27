@@ -23,7 +23,7 @@ const CreateSubscriptionSchema = z.object({
 
 /**
  * Creates a Razorpay Recurring Subscription for monthly clinic maintenance
- * (Starter ₹999/mo or Growth ₹2,499/mo), separate from the one-time ₹4,999 Setup Fee.
+ * (Starter ₹1,499/mo or Growth ₹3,499/mo), separate from the one-time ₹7,999 Setup Fee.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -85,8 +85,8 @@ export async function POST(req: NextRequest) {
 
     const expectedRazorpayPlanId =
       data.planId === "growth"
-        ? process.env.RAZORPAY_GROWTH_PLAN_ID || "plan_docodo_growth_2499"
-        : process.env.RAZORPAY_STARTER_PLAN_ID || "plan_docodo_starter_999";
+        ? process.env.RAZORPAY_GROWTH_PLAN_ID || "plan_docodo_growth_3499"
+        : process.env.RAZORPAY_STARTER_PLAN_ID || "plan_docodo_starter_1499";
 
     if (data.razorpayPlanId && data.razorpayPlanId !== expectedRazorpayPlanId) {
       return NextResponse.json(
@@ -133,10 +133,9 @@ export async function POST(req: NextRequest) {
     const err = error as { statusCode?: number; message?: string; description?: string };
     return NextResponse.json(
       {
-        error: err.message || "Failed to create Razorpay maintenance subscription",
-        description: err.description,
+        error: "Failed to create Razorpay maintenance subscription",
       },
-      { status: err.statusCode || 500 }
+      { status: err.statusCode && err.statusCode >= 400 && err.statusCode < 500 ? err.statusCode : 500 }
     );
   }
 }

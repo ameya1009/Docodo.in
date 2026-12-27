@@ -77,8 +77,9 @@ export async function GET(req: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
+    console.error("[API v1 Bookings GET Error]", err);
     return NextResponse.json(
-      { error: err.message || "Internal server error fetching bookings" },
+      { error: "Internal server error fetching bookings" },
       { status: 500 }
     );
   }
@@ -179,8 +180,9 @@ export async function POST(req: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
+    console.error("[API v1 Bookings POST Error]", err);
     return NextResponse.json(
-      { error: err.message || "Failed to create booking via API v1" },
+      { error: "Failed to create booking via API v1" },
       { status: 400 }
     );
   }

@@ -186,7 +186,7 @@ export const jsonLd = {
         "@type": "AggregateOffer",
         "priceCurrency": "INR",
         "lowPrice": "0",
-        "highPrice": "4999",
+        "highPrice": "7999",
         "offerCount": "4"
       }
     },

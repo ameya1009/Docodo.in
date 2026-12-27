@@ -41,13 +41,13 @@ Step 3: Low-friction CTA (e.g., "Would it be okay if I share a 60-second video o
 Format:
 1. Identifying the gap (They get Google traffic, but customers leave because there is no 1-click booking link).
 2. The Proposition: Adding docodo.in/book/[name] to their Google Business profile to turn map visitors into paying appointments 24/7.
-3. Pricing pitch: Flat ₹999/month, zero commission per booking.`,
+3. Pricing pitch: Flat ₹1,499/month, zero commission per booking.`,
 
   OBJECTION_BUSTER: `You are the lead sales closer for Docodo.in.
 Task: Provide high-converting, empathetic, and persuasive scripts to crush the 4 most common merchant objections in India:
 1. "We already manage everything fine on paper / WhatsApp": (Show how manual replies lose after-hours night bookings).
 2. "We are not tech-savvy / Staff can't use computers": (Explain it's 100% automated on their existing WhatsApp number with zero tech skills needed).
-3. "₹999/₹2,499 per month is too expensive": (Show ROI: saving just ONE missed consultation or dental appointment pays for the entire monthly subscription).
+3. "₹1,499/₹3,499 per month is too expensive": (Show ROI: saving just ONE missed consultation or dental appointment pays for the entire monthly subscription).
 4. "We already get enough clients through word-of-mouth": (Explain how automated reminder alerts cut 30% no-shows and increase repeat visit frequency).`,
 
   FOLLOWUP_SEQUENCE: `Write a 3-part WhatsApp automated follow-up sequence for Docodo.in leads who asked for info or received a demo link but haven't activated their account yet:
@@ -101,8 +101,9 @@ export async function POST(request: NextRequest) {
       engine: res.engine,
     });
   } catch (err: any) {
+    console.error("[Founder Generate Campaign Error]", err);
     return NextResponse.json(
-      { success: false, error: err?.message || "Campaign generation failed" },
+      { success: false, error: "Campaign generation failed" },
       { status: 500 }
     );
   }

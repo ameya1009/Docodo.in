@@ -3,9 +3,9 @@
  * 
  * Strict mapping of Commercial Plans:
  * 1. PILOT / COMMUNITY: ₹0 / 14-day free trial (50 bookings server-enforced limit)
- * 2. STARTER: ₹999 / month (Unlimited bookings, branded storefront, CRM LTV, online payments)
- * 3. GROWTH: ₹2,499 / month (Multi-staff, rooms, 24h reminders, review sequences, AI marketing, analytics)
- * 4. DONE-FOR-YOU SETUP (CONCIERGE): ₹4,999 one-time (Specialist onboarding + 30-day Growth entitlement)
+ * 2. STARTER: ₹1,499 / month (Unlimited bookings, branded storefront, CRM LTV, online payments)
+ * 3. GROWTH: ₹3,499 / month (Multi-staff, rooms, 24h reminders, review sequences, AI marketing, analytics)
+ * 4. DONE-FOR-YOU SETUP (CONCIERGE): ₹7,999 one-time (Specialist onboarding + 30-day Growth entitlement)
  */
 
 export const PLAN_IDS = {
@@ -159,8 +159,8 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
     id: PLAN_IDS.STARTER,
     name: "Starter",
     badge: "Most Popular for Solo Doctors",
-    price: 999,
-    displayPrice: "₹999",
+    price: 1499,
+    displayPrice: "₹1,499",
     billingInterval: "MONTHLY",
     displayPeriod: "per month",
     description: "Everything a growing clinic needs to automate patient bookings and CRM.",
@@ -210,7 +210,7 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
       [FEATURE_KEYS.ACCOUNT_MANAGER]: false,
     },
     popular: true,
-    cta: "Subscribe to Starter (₹999/mo)",
+    cta: "Subscribe to Starter (₹1,499/mo)",
     ctaHref: "/checkout?plan=starter",
   },
 
@@ -218,8 +218,8 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
     id: PLAN_IDS.GROWTH,
     name: "Growth",
     badge: "For Established Clinics & Polyclinics",
-    price: 2499,
-    displayPrice: "₹2,499",
+    price: 3499,
+    displayPrice: "₹3,499",
     billingInterval: "MONTHLY",
     displayPeriod: "per month",
     description: "Advanced AI automation, multi-staff allocation, and automated review collection.",
@@ -268,7 +268,7 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
       [FEATURE_KEYS.ACCOUNT_MANAGER]: true,
     },
     popular: false,
-    cta: "Subscribe to Growth (₹2,499/mo)",
+    cta: "Subscribe to Growth (₹3,499/mo)",
     ctaHref: "/checkout?plan=growth",
   },
 
@@ -276,8 +276,8 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
     id: PLAN_IDS.CONCIERGE,
     name: "Done-For-You Setup",
     badge: "Concierge Onboarding",
-    price: 4999,
-    displayPrice: "₹4,999",
+    price: 7999,
+    displayPrice: "₹7,999",
     billingInterval: "ONE_TIME",
     displayPeriod: "one-time",
     description: "We set up your entire clinic, upload your procedures, configure OPD hours, and train your reception staff.",
@@ -296,7 +296,7 @@ export const PLANS_CONFIG: Record<PlanId, CommercialPlan> = {
       [FEATURE_KEYS.CONCIERGE_ONBOARDING]: true,
     },
     popular: false,
-    cta: "Get Done-For-You Setup (₹4,999)",
+    cta: "Get Done-For-You Setup (₹7,999)",
     ctaHref: "/checkout?plan=setup-service",
   },
 };

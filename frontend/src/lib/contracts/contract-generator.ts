@@ -1,10 +1,11 @@
+import { PLANS_CONFIG, PLAN_IDS } from "@/lib/plans-config";
 /**
  * Clinic Service Agreement & QR Standee Generator for Docodo.in
  *
  * Clearly separates:
  *  1. What the Clinic Provides (NMC registration, timings, service menu, direct UPI/cash settlement, DPDP consent)
  *  2. What Docodo Provides (Branded /book/[slug] page, WhatsApp AI receptionist & reminders, DPDP hosting, SLA)
- *  3. Separate Commercials: One-time Setup Fee (₹4,999) + Recurring Monthly Maintenance (₹999/mo or ₹2,499/mo)
+ *  3. Separate Commercials: One-time Setup Fee (₹7,999) + Recurring Monthly Maintenance (₹1,499/mo or ₹3,499/mo)
  */
 
 export interface ClinicContractInput {
@@ -41,10 +42,12 @@ export const DEFAULT_DOCODO_PROVIDES = [
 
 export function resolveMonthlyFee(planId?: string): { planId: "starter" | "growth"; monthlyFeeInr: number; planLabel: string } {
   const clean = (planId || "starter").toLowerCase();
-  if (clean.includes("growth") || clean.includes("2499")) {
-    return { planId: "growth", monthlyFeeInr: 2499, planLabel: "Growth Plan (₹2,499/month)" };
+  if (clean.includes("growth") || clean.includes("3499") || clean.includes("2499")) {
+    const fee = PLANS_CONFIG[PLAN_IDS.GROWTH].price;
+    return { planId: "growth", monthlyFeeInr: fee, planLabel: `Growth Plan (₹${fee.toLocaleString("en-IN")}/month)` };
   }
-  return { planId: "starter", monthlyFeeInr: 999, planLabel: "Starter Plan (₹999/month)" };
+  const fee = PLANS_CONFIG[PLAN_IDS.STARTER].price;
+  return { planId: "starter", monthlyFeeInr: fee, planLabel: `Starter Plan (₹${fee.toLocaleString("en-IN")}/month)` };
 }
 
 function escapeHtml(value: string): string {
@@ -75,7 +78,7 @@ export function resolvePublicBaseUrl(rawUrl = process.env.NEXTAUTH_URL): string 
 }
 
 export function generateContractHtml(input: ClinicContractInput): string {
-  const setupFee = input.setupFeeInr ?? 4999;
+  const setupFee = input.setupFeeInr ?? PLANS_CONFIG[PLAN_IDS.CONCIERGE].price;
   const resolved = resolveMonthlyFee(input.monthlyPlanId);
   const monthlyFee = input.monthlyFeeInr ?? resolved.monthlyFeeInr;
   const clinicItems = input.clinicProvides?.length ? input.clinicProvides : DEFAULT_CLINIC_PROVIDES;

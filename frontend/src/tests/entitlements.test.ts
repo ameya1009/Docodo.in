@@ -33,9 +33,9 @@ describe("Commercial Plans, Entitlements & Subscription System Tests", () => {
       expect(pilot.entitlements[FEATURE_KEYS.MULTI_STAFF]).toBe(false);
     });
 
-    it("STARTER plan is ₹999/mo with unlimited bookings and core operational tools", () => {
+    it("STARTER plan is ₹1,499/mo with unlimited bookings and core operational tools", () => {
       const starter = PLANS_CONFIG[PLAN_IDS.STARTER];
-      expect(starter.price).toBe(999);
+      expect(starter.price).toBe(1499);
       expect(starter.billingInterval).toBe("MONTHLY");
       expect(starter.bookingLimit).toBe("UNLIMITED");
       expect(starter.entitlements[FEATURE_KEYS.BOOKINGS_UNLIMITED]).toBe(true);
@@ -52,9 +52,9 @@ describe("Commercial Plans, Entitlements & Subscription System Tests", () => {
       expect(starter.entitlements[FEATURE_KEYS.REVIEW_AUTOMATION]).toBe(false);
     });
 
-    it("GROWTH plan is ₹2,499/mo with full AI marketing, multi-staff, and reviews", () => {
+    it("GROWTH plan is ₹3,499/mo with full AI marketing, multi-staff, and reviews", () => {
       const growth = PLANS_CONFIG[PLAN_IDS.GROWTH];
-      expect(growth.price).toBe(2499);
+      expect(growth.price).toBe(3499);
       expect(growth.billingInterval).toBe("MONTHLY");
       expect(growth.bookingLimit).toBe("UNLIMITED");
       expect(growth.entitlements[FEATURE_KEYS.MULTI_STAFF]).toBe(true);
@@ -67,9 +67,9 @@ describe("Commercial Plans, Entitlements & Subscription System Tests", () => {
       expect(growth.entitlements[FEATURE_KEYS.AI_ASSISTANT]).toBe(true);
     });
 
-    it("DONE-FOR-YOU SETUP (CONCIERGE) is ₹4,999 one-time with 30 days of Growth", () => {
+    it("DONE-FOR-YOU SETUP (CONCIERGE) is ₹7,999 one-time with 30 days of Growth", () => {
       const concierge = PLANS_CONFIG[PLAN_IDS.CONCIERGE];
-      expect(concierge.price).toBe(4999);
+      expect(concierge.price).toBe(7999);
       expect(concierge.billingInterval).toBe("ONE_TIME");
       expect(concierge.bookingLimit).toBe("UNLIMITED");
       expect(concierge.entitlements[FEATURE_KEYS.CONCIERGE_ONBOARDING]).toBe(true);
@@ -82,9 +82,9 @@ describe("Commercial Plans, Entitlements & Subscription System Tests", () => {
     it("exports PRICING_PLANS perfectly aligned with PLANS_CONFIG", () => {
       expect(PRICING_PLANS).toHaveLength(4);
       expect(PRICING_PLANS[0].price).toBe("₹0");
-      expect(PRICING_PLANS[1].price).toBe("₹999");
-      expect(PRICING_PLANS[2].price).toBe("₹2,499");
-      expect(PRICING_PLANS[3].price).toBe("₹4,999");
+      expect(PRICING_PLANS[1].price).toBe("₹1,499");
+      expect(PRICING_PLANS[2].price).toBe("₹3,499");
+      expect(PRICING_PLANS[3].price).toBe("₹7,999");
     });
   });
 

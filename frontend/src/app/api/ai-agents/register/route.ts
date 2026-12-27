@@ -126,8 +126,9 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err: any) {
+    console.error("[AI Agent Register Error]", err);
     return NextResponse.json(
-      { error: err?.message || "Internal error during agent registration" },
+      { error: "Internal error during agent registration" },
       { status: 500 }
     );
   }

@@ -9,8 +9,8 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = buildPageMetadata(
-  "Clinic Software Pricing: Pilot ₹0, Starter ₹999",
-  "Simple, transparent practice pricing with 0% commission. Join our Clinician Pilot Program for ₹0, or choose Starter at ₹999/mo or Growth at ₹2,499/mo.",
+  "Clinic Software Pricing: Pilot ₹0, Starter ₹1,499",
+  "Simple, transparent practice pricing with 0% commission. Join our Clinician Pilot Program for ₹0, or choose Starter at ₹1,499/mo or Growth at ₹3,499/mo.",
   "/pricing"
 );
 

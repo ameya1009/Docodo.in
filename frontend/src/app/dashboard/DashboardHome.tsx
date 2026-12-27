@@ -173,7 +173,7 @@ export default function DashboardHome({ data }: DashboardHomeProps) {
                     href="/checkout?plan=starter"
                     className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white text-black font-black text-xs hover:brightness-110 shadow-[0_0_20px_rgba(255,255,255,0.7)] transition-all flex items-center justify-center gap-2"
                   >
-                    Upgrade to Starter (₹999/mo) <ArrowRight size={15} />
+                    Upgrade to Starter (₹1,499/mo) <ArrowRight size={15} />
                   </Link>
                 )}
                 <Link

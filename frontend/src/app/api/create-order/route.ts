@@ -182,12 +182,10 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("[Razorpay API] Order creation failed:", error);
-    const status = error.statusCode || 500;
+    const status = error?.statusCode && error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500;
     return NextResponse.json(
       {
-        error: error.message || "Failed to create Razorpay subscription order",
-        description: error.description,
-        code: error.error?.code,
+        error: "Failed to create Razorpay subscription order",
       },
       { status }
     );

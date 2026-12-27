@@ -191,9 +191,9 @@ describe("Tier Fulfillment, Provisioning & Runtime Gating Verification", () => {
       expect(PLANS_CONFIG[PLAN_IDS.PILOT].entitlements[FEATURE_KEYS.PREVISIT_REMINDERS]).toBe(false);
       expect(PLANS_CONFIG[PLAN_IDS.PILOT].entitlements[FEATURE_KEYS.AI_ASSISTANT]).toBe(false);
 
-      // Starter: ₹999
-      expect(PLANS_CONFIG[PLAN_IDS.STARTER].price).toBe(999);
-      expect(PLANS_CONFIG[PLAN_IDS.STARTER].displayPrice).toBe("₹999");
+      // Starter: ₹1,499
+      expect(PLANS_CONFIG[PLAN_IDS.STARTER].price).toBe(1499);
+      expect(PLANS_CONFIG[PLAN_IDS.STARTER].displayPrice).toBe("₹1,499");
       expect(PLANS_CONFIG[PLAN_IDS.STARTER].bookingLimit).toBe("UNLIMITED");
       expect(PLANS_CONFIG[PLAN_IDS.STARTER].entitlements[FEATURE_KEYS.WHATSAPP_CONFIRMATIONS]).toBe(true);
       expect(PLANS_CONFIG[PLAN_IDS.STARTER].entitlements[FEATURE_KEYS.EMAIL_CONFIRMATIONS]).toBe(true);
@@ -201,18 +201,18 @@ describe("Tier Fulfillment, Provisioning & Runtime Gating Verification", () => {
       expect(PLANS_CONFIG[PLAN_IDS.STARTER].entitlements[FEATURE_KEYS.AI_ASSISTANT]).toBe(false);
       expect(PLANS_CONFIG[PLAN_IDS.STARTER].entitlements[FEATURE_KEYS.ROUND_ROBIN]).toBe(false);
 
-      // Growth: ₹2,499
-      expect(PLANS_CONFIG[PLAN_IDS.GROWTH].price).toBe(2499);
-      expect(PLANS_CONFIG[PLAN_IDS.GROWTH].displayPrice).toBe("₹2,499");
+      // Growth: ₹3,499
+      expect(PLANS_CONFIG[PLAN_IDS.GROWTH].price).toBe(3499);
+      expect(PLANS_CONFIG[PLAN_IDS.GROWTH].displayPrice).toBe("₹3,499");
       expect(PLANS_CONFIG[PLAN_IDS.GROWTH].bookingLimit).toBe("UNLIMITED");
       expect(PLANS_CONFIG[PLAN_IDS.GROWTH].entitlements[FEATURE_KEYS.PREVISIT_REMINDERS]).toBe(true);
       expect(PLANS_CONFIG[PLAN_IDS.GROWTH].entitlements[FEATURE_KEYS.AI_ASSISTANT]).toBe(true);
       expect(PLANS_CONFIG[PLAN_IDS.GROWTH].entitlements[FEATURE_KEYS.ROUND_ROBIN]).toBe(true);
       expect(PLANS_CONFIG[PLAN_IDS.GROWTH].entitlements[FEATURE_KEYS.MULTI_STAFF]).toBe(true);
 
-      // Concierge (Done-For-You Setup): ₹4,999
-      expect(PLANS_CONFIG[PLAN_IDS.CONCIERGE].price).toBe(4999);
-      expect(PLANS_CONFIG[PLAN_IDS.CONCIERGE].displayPrice).toBe("₹4,999");
+      // Concierge (Done-For-You Setup): ₹7,999
+      expect(PLANS_CONFIG[PLAN_IDS.CONCIERGE].price).toBe(7999);
+      expect(PLANS_CONFIG[PLAN_IDS.CONCIERGE].displayPrice).toBe("₹7,999");
       expect(PLANS_CONFIG[PLAN_IDS.CONCIERGE].bookingLimit).toBe("UNLIMITED");
       expect(PLANS_CONFIG[PLAN_IDS.CONCIERGE].entitlements[FEATURE_KEYS.CONCIERGE_ONBOARDING]).toBe(true);
       expect(PLANS_CONFIG[PLAN_IDS.CONCIERGE].entitlements[FEATURE_KEYS.PREVISIT_REMINDERS]).toBe(true);

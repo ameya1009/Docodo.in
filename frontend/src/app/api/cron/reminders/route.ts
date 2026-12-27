@@ -242,10 +242,9 @@ export async function GET(request: NextRequest) {
       failed: failedCount,
     });
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : "Failed to run reminder cron";
     console.error("[Cron Reminder Error]", error);
     return NextResponse.json(
-      { success: false, error: errMessage },
+      { success: false, error: "Failed to run reminder cron" },
       { status: 500 }
     );
   }

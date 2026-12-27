@@ -82,7 +82,7 @@ const INITIAL_LEADS: FounderLead[] = [
     city: "Pune (Kothrud)",
     industry: "Salons & Spas",
     stage: "TRIAL_ACTIVE",
-    expectedMonthly: 2499,
+    expectedMonthly: 3499,
     notes: "Tested 24/7 WhatsApp auto-booking. Impressed with zero no-show reminder alerts.",
     createdAt: new Date().toISOString(),
   },
@@ -94,7 +94,7 @@ const INITIAL_LEADS: FounderLead[] = [
     city: "Pune (Baner)",
     industry: "Dental & Clinics",
     stage: "DEMO_SENT",
-    expectedMonthly: 4999,
+    expectedMonthly: 7999,
     notes: "Wants patient reminder automation via WhatsApp to stop last-minute cancellations.",
     createdAt: new Date().toISOString(),
   },
@@ -106,7 +106,7 @@ const INITIAL_LEADS: FounderLead[] = [
     city: "Mumbai (Andheri West)",
     industry: "Gyms & Trainers",
     stage: "CONTACTED",
-    expectedMonthly: 2499,
+    expectedMonthly: 3499,
     notes: "Pitched automated trial session scheduling. Follow-up scheduled for Friday.",
     createdAt: new Date().toISOString(),
   },
@@ -134,7 +134,7 @@ const TARGET_PRESETS = [50000, 100000, 250000, 500000, 1000000];
 
 const SWARM_AGENTS = [
   { id: "REDDIT", name: "Reddit Viral Authority", icon: MessageCircle, color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/30", platform: "r/smallbusiness, r/indiasocial", desc: "Crafts case-study value breakdowns of local salon/clinic revenue leaks with zero spam flags." },
-  { id: "QUORA", name: "Quora Evergreen Intent", icon: HelpCircle, color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/30", platform: "High-Intent Booking FAQs", desc: "Ranks for top booking software queries comparing ₹999 flat vs 20% commission platforms." },
+  { id: "QUORA", name: "Quora Evergreen Intent", icon: HelpCircle, color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/30", platform: "High-Intent Booking FAQs", desc: "Ranks for top booking software queries comparing ₹1,499 flat vs 20% commission platforms." },
   { id: "MEDIUM", name: "Medium & Substack Publisher", icon: Layers, color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30", platform: "Medium.com & Newsletters", desc: "Publishes long-form thought-leadership articles capturing Google search rankings." },
   { id: "GOOGLE_MAPS_TARGETER", name: "Google Maps Intelligence Scout", icon: MapPin, color: "text-pink-400", bg: "bg-pink-500/10", border: "border-pink-500/30", platform: "Google Maps 4.5★ Stores", desc: "Extracts local targets and writes 1-click personalized WhatsApp trial offers." },
   { id: "TWITTER_X", name: "Twitter/X Build In Public", icon: Sparkles, color: "text-sky-400", bg: "bg-sky-500/10", border: "border-sky-500/30", platform: "X / Twitter", desc: "Generates high-engagement threads documenting Indian local business transformations." },
@@ -172,7 +172,7 @@ export default function FounderDashboardClient({ initialData }: FounderDashboard
     phone: "",
     city: "Pune",
     industry: "Salons & Spas",
-    expectedMonthly: 2499,
+    expectedMonthly: 3499,
     notes: "",
   });
 
@@ -256,7 +256,7 @@ export default function FounderDashboardClient({ initialData }: FounderDashboard
       city: newLeadForm.city,
       industry: newLeadForm.industry,
       stage: "NEW_LEAD",
-      expectedMonthly: Number(newLeadForm.expectedMonthly) || 2499,
+      expectedMonthly: Number(newLeadForm.expectedMonthly) || 3499,
       notes: newLeadForm.notes,
       createdAt: new Date().toISOString(),
     };
@@ -269,7 +269,7 @@ export default function FounderDashboardClient({ initialData }: FounderDashboard
       phone: "",
       city: "Pune",
       industry: "Salons & Spas",
-      expectedMonthly: 2499,
+      expectedMonthly: 3499,
       notes: "",
     });
   };
@@ -623,7 +623,7 @@ export default function FounderDashboardClient({ initialData }: FounderDashboard
                       </select>
                       <input
                         type="number"
-                        placeholder="Expected Plan (₹2,499)"
+                        placeholder="Expected Plan (₹3,499)"
                         value={newLeadForm.expectedMonthly}
                         onChange={(e) => setNewLeadForm({ ...newLeadForm, expectedMonthly: Number(e.target.value) })}
                         className="px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--lime)] font-mono"
@@ -1322,35 +1322,35 @@ export default function FounderDashboardClient({ initialData }: FounderDashboard
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="p-5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Starter SaaS (₹999/Mo)</span>
+                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Starter SaaS (₹1,499/Mo)</span>
                 </div>
                 <div className="text-3xl font-black text-[var(--text-primary)]">
-                  {Math.ceil(targetRevenue / 999)} <span className="text-xs font-medium text-[var(--text-muted)]">stores</span>
+                  {Math.ceil(targetRevenue / 1499)} <span className="text-xs font-medium text-[var(--text-muted)]">stores</span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Requires onboarding ~{Math.ceil(targetRevenue / 999 / 4)} local salons/clinics per week.
+                  Requires onboarding ~{Math.ceil(targetRevenue / 1499 / 4)} local clinics per week.
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--lime)]/40 relative space-y-3 shadow-md bg-[var(--lime-ghost)]/10">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Growth SaaS (₹2,499/Mo)</span>
+                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Growth SaaS (₹3,499/Mo)</span>
                   <span className="px-2 py-0.5 bg-[var(--lime)] text-black font-bold text-[10px] rounded-full uppercase">Optimal</span>
                 </div>
                 <div className="text-3xl font-black text-[var(--lime)]">
-                  {Math.ceil(targetRevenue / 2499)} <span className="text-xs font-medium text-[var(--text-muted)]">stores</span>
+                  {Math.ceil(targetRevenue / 3499)} <span className="text-xs font-medium text-[var(--text-muted)]">stores</span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Just {Math.ceil(targetRevenue / 2499)} active stores to hit steady <strong className="text-white">₹{targetRevenue.toLocaleString("en-IN")}/month</strong> income.
+                  Just {Math.ceil(targetRevenue / 3499)} active stores to hit steady <strong className="text-white">₹{targetRevenue.toLocaleString("en-IN")}/month</strong> income.
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Pro / Custom Setup (₹4,999/Mo)</span>
+                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase">Concierge Setup (₹7,999 One-Time)</span>
                 </div>
                 <div className="text-3xl font-black text-purple-400">
-                  {Math.ceil(targetRevenue / 4999)} <span className="text-xs font-medium text-[var(--text-muted)]">stores</span>
+                  {Math.ceil(targetRevenue / 7999)} <span className="text-xs font-medium text-[var(--text-muted)]">clinics</span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Includes custom domain, dedicated WhatsApp number branding, and priority care.

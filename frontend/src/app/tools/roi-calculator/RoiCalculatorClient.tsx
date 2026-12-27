@@ -10,7 +10,7 @@ export default function RoiCalculatorClient() {
   const [avgFee, setAvgFee] = useState<number>(600);
   const [missedCallsPerDay, setMissedCallsPerDay] = useState<number>(4);
   const [noShowRatePercent, setNoShowRatePercent] = useState<number>(15);
-  const [planCost, setPlanCost] = useState<number>(999);
+  const [planCost, setPlanCost] = useState<number>(1499);
 
   const result = useMemo(
     () =>
@@ -108,25 +108,25 @@ export default function RoiCalculatorClient() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setPlanCost(999)}
+                onClick={() => setPlanCost(1499)}
                 className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
-                  planCost === 999
+                  planCost === 1499
                     ? "bg-[var(--lime)] text-black border-[var(--lime)]"
                     : "bg-[var(--bg-elevated)] text-white border-[var(--border-subtle)]"
                 }`}
               >
-                Starter (₹999/mo)
+                Starter (₹1,499/mo)
               </button>
               <button
                 type="button"
-                onClick={() => setPlanCost(2499)}
+                onClick={() => setPlanCost(3499)}
                 className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all ${
-                  planCost === 2499
+                  planCost === 3499
                     ? "bg-[var(--lime)] text-black border-[var(--lime)]"
                     : "bg-[var(--bg-elevated)] text-white border-[var(--border-subtle)]"
                 }`}
               >
-                Growth (₹2,499/mo)
+                Growth (₹3,499/mo)
               </button>
             </div>
           </div>
@@ -186,7 +186,7 @@ export default function RoiCalculatorClient() {
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Link
-              href={`/checkout?plan=${planCost === 2499 ? "growth" : "starter"}`}
+              href={`/checkout?plan=${planCost === 3499 ? "growth" : "starter"}`}
               className="flex-1 py-3.5 px-5 rounded-xl bg-[var(--lime)] text-black font-bold text-xs flex items-center justify-center gap-2 hover:brightness-110 transition-all"
             >
               Start Recovering Revenue <ArrowRight size={15} />

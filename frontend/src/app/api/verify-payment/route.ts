@@ -1,3 +1,4 @@
+import { PLANS_CONFIG, PLAN_IDS } from "@/lib/plans-config";
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
@@ -238,7 +239,7 @@ export async function POST(req: NextRequest) {
         }
 
         // Server-side authoritative price lookup: honor custom clinic contract setupFeeInr when applicable
-        let expectedSetupFeeInr = 4999;
+        let expectedSetupFeeInr = PLANS_CONFIG[PLAN_IDS.CONCIERGE].price;
         let rzpOrder: { amount?: number; notes?: Record<string, unknown> } | null = null;
         const rawBodyContractId = body.contractId || body.notes?.contractId;
         const hasLiveRazorpayKey = Boolean(
@@ -278,7 +279,12 @@ export async function POST(req: NextRequest) {
         }
 
         // Server-side Razorpay Order amount & plan verification (prevents tier-escalation / amount-mismatch attacks)
-        const expectedAmountInPaise = (isDoneForYou ? expectedSetupFeeInr : isGrowth ? 2499 : 999) * 100;
+        const expectedPlanPriceInr = isDoneForYou
+          ? expectedSetupFeeInr
+          : isGrowth
+            ? PLANS_CONFIG[PLAN_IDS.GROWTH].price
+            : PLANS_CONFIG[PLAN_IDS.STARTER].price;
+        const expectedAmountInPaise = expectedPlanPriceInr * 100;
         if (typeof fetchOrder === "function" && (hasLiveRazorpayKey || process.env.NODE_ENV === "production")) {
           if (!rzpOrder || Number(rzpOrder.amount) < expectedAmountInPaise) {
             return NextResponse.json(
@@ -450,7 +456,7 @@ export async function POST(req: NextRequest) {
             userId,
             orderId: finalOrderId,
             paymentId: razorpay_payment_id,
-            amount: 2499,
+            amount: PLANS_CONFIG[PLAN_IDS.GROWTH].price,
             source: "RAZORPAY",
           });
           updatedPlanResult = "GROWTH";
@@ -459,7 +465,7 @@ export async function POST(req: NextRequest) {
             userId,
             orderId: finalOrderId,
             paymentId: razorpay_payment_id,
-            amount: 999,
+            amount: PLANS_CONFIG[PLAN_IDS.STARTER].price,
             source: "RAZORPAY",
           });
           updatedPlanResult = "STARTER";
@@ -477,7 +483,7 @@ export async function POST(req: NextRequest) {
 
         // Dispatch Welcome Email with Tax Invoice to Client
         if (emailToMatch) {
-          const finalAmount = isDoneForYou ? expectedSetupFeeInr : isGrowth ? 2499 : 999;
+          const finalAmount = expectedPlanPriceInr;
           const displayPlan = isDoneForYou 
             ? "Concierge Practice Setup" 
             : isGrowth 
@@ -555,7 +561,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("[Razorpay Verify] Error processing verification:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Internal server error during verification" },
+      { success: false, error: "Internal server error during verification" },
       { status: 500 }
     );
   }

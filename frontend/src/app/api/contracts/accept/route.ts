@@ -159,8 +159,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Failed to accept contract";
     console.error("[Contracts Accept POST]", error);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ error: "Failed to accept contract" }, { status: 500 });
   }
 }

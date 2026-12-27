@@ -102,7 +102,8 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
       expect(html).toContain("CGST (9.0%)");
       expect(html).toContain("SGST (9.0%)");
       expect(html).toContain("Sharma Multi-Specialty Clinic");
-      expect(html).toContain("Docodo Technologies Private Limited");
+      expect(html).toContain("Docodo Technologies");
+      expect(html).not.toContain("Private Limited");
       expect(html).toContain("https://docodo.in/dashboard");
       expect(html).not.toContain("localhost");
 

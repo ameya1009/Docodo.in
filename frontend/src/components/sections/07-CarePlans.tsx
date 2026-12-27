@@ -22,7 +22,7 @@ export const CarePlans = () => {
   const [roiLeads, setRoiLeads] = useState(2);
 
   const extraRevenue = roiSale * roiLeads;
-  const planCost = 999; // Starter plan base cost for comparison
+  const planCost = 1499; // Starter plan base cost for comparison
   const roiMultiplier = (extraRevenue / planCost).toFixed(1);
 
   return (
@@ -35,7 +35,7 @@ export const CarePlans = () => {
           as="h1"
           eyebrow="Docodo Practice OS Plans"
           headline="Simple, Transparent Practice Pricing."
-          sub="Aligned with our official plans: Pilot (₹0), Starter (₹999/mo), Growth (₹2,499/mo), and Done-For-You Setup (₹4,999 one-time)."
+          sub="Aligned with our official plans: Pilot (₹0), Starter (₹1,499/mo), Growth (₹3,499/mo), and Done-For-You Setup (₹7,999 one-time)."
           className="mb-12"
         />
 
