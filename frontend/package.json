@@ -54,7 +54,7 @@
     "react-hook-form": "^7.84.0",
     "resend": "^6.18.1",
     "tailwind-merge": "^3.5.0",
-    "three": "^0.184.0",
+    "three": "^0.188.0",
     "zod": "^4.4.3",
     "zustand": "^5.0.14"
   },
@@ -63,7 +63,7 @@
     "@types/pg": "^8.20.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.184.0",
+    "@types/three": "^0.188.0",
     "autoprefixer": "^10.5.4",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
