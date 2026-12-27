@@ -201,7 +201,7 @@ export default function DashboardHome({ data }: DashboardHomeProps) {
               </div>
               <div className="p-3 rounded-xl bg-black/60 border border-white/10">
                 <span className="text-[10px] font-mono text-zinc-500 uppercase block">Compliance Standard</span>
-                <span className="font-bold text-white mt-0.5 block">DPDP Act 2023 Encrypted</span>
+                <span className="font-bold text-white mt-0.5 block">TLS Encrypted · Row-Level Isolation</span>
               </div>
             </div>
           </div>

@@ -79,12 +79,10 @@ describe("Sprint 2: Founder Decisions & Hardening", () => {
     });
   });
 
-  describe("Decision 2: Restored real case studies & removed unverified aggregateRating", () => {
-    it("restores BIOgram Health Clinic and Dr. Patangankar Dental Clinic in CASE_STUDIES", () => {
-      const names = CASE_STUDIES.map((c) => c.company);
-      expect(names).toContain("BIOgram Health Clinic");
-      expect(names).toContain("Dr. Patangankar Dental Clinic");
+  describe("Decision 2: Case studies withheld until data + written permission, aggregateRating removed", () => {
+    it("keeps CASE_STUDIES free of unverified percentage claims until written clinic permission is documented", () => {
       for (const study of CASE_STUDIES) {
+        expect(study.metric).not.toMatch(/40% fewer|30% fewer/i);
         expect((study as { rating?: unknown }).rating).toBeUndefined();
       }
     });

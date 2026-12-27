@@ -112,7 +112,7 @@ export function PlanGate({
 
           {/* Guarantee */}
           <p className="text-[11px] text-zinc-500 font-mono">
-            ● DPDP Act 2023 Encrypted · Instant Plan Activation · 0% Aggregator Commission
+            ● TLS Encrypted in Transit · Instant Plan Activation · 0% Aggregator Commission
           </p>
         </div>
       </div>

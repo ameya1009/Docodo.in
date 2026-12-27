@@ -172,6 +172,11 @@ export function QrStandeeClient() {
                   Enter a valid 10-digit Indian mobile number to activate the WhatsApp QR link (showing Docodo page URL as fallback).
                 </p>
               )}
+              {qrTargetMode === "docodo" && (
+                <p className="mt-1.5 text-[11px] text-amber-400">
+                  Before printing, create and publish your clinic page at this URL — otherwise scanning the QR will show a 404. Use &ldquo;WhatsApp OPD&rdquo; mode to test immediately without an account.
+                </p>
+              )}
             </div>
           </div>
 

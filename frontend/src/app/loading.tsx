@@ -47,7 +47,7 @@ export default function RootLoading() {
             Syncing Doctor Slots &amp; OPD Queue
           </h2>
           <p className="text-xs text-zinc-400 font-mono">
-            DPDP Act 2023 Encrypted · Loading zero-conflict schedule
+            TLS Encrypted in Transit · Loading zero-conflict schedule
           </p>
         </div>
 

@@ -42,7 +42,7 @@ export default function ToolsPage() {
       badge: "Free Interactive Demo",
       description: "Replies to customer enquiries in 60 seconds 24/7. Handles pricing questions, slot bookings, and FAQs in English, Hindi, and Marathi.",
       icon: MessageSquare,
-      stat: "40% fewer missed enquiries",
+      stat: "24/7 automated enquiry replies",
       href: "/tools/whatsapp-nurturer",
       cta: "Launch WhatsApp Bot Demo",
     },

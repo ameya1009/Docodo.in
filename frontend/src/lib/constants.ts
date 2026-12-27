@@ -482,7 +482,7 @@ export const TOOLS = [
     name: "WhatsApp AI Patient Triage",
     badge: "Free to Start",
     description: "Replies to prospective patient enquiries in 60 seconds. 24/7. In English, Hindi, and Marathi.",
-    stat: "40% fewer missed patient leads",
+    stat: "24/7 automated enquiry replies",
     cta: "Try Free",
     href: "/tools/whatsapp-nurturer",
   },
@@ -593,28 +593,16 @@ export const CARE_PLANS = [
   },
 ];
 
-export const CASE_STUDIES = [
-  {
-    id: "biogram-health",
-    company: "BIOgram Health Clinic",
-    industry: "Healthcare OPD Clinic",
-    metric: "40% fewer missed patient leads",
-    quote: "Before Docodo, we were losing patient leads at night constantly. Now our WhatsApp replies 24/7 and every lead is logged in our OPD queue.",
-    before: "~15 missed patient leads/week",
-    after: "~2 missed patient leads/week",
-    plan: "Growth Plan",
-  },
-  {
-    id: "patangankar-clinic",
-    company: "Dr. Patangankar Dental Clinic",
-    industry: "Dental Clinic",
-    metric: "30% fewer appointment no-shows",
-    quote: "The automated appointment reminders reduced no-shows significantly. Patients appreciate the clear WhatsApp token and directions.",
-    before: "6–8 no-shows/week",
-    after: "3–4 no-shows/week",
-    plan: "Starter Plan",
-  },
-];
+export const CASE_STUDIES: Array<{
+  id: string;
+  company: string;
+  industry: string;
+  metric: string;
+  quote: string;
+  before: string;
+  after: string;
+  plan: string;
+}> = [];
 
 export const WHY_DOCODO = [
   {

@@ -117,7 +117,7 @@ describe("CRO & Revenue Upgrades Verification", () => {
       const checkoutMsg = formatTelegramAlertMessage({
         eventType: "CHECKOUT_STARTED",
         clinicName: "Aundh Skin & Dental Clinic",
-        phone: "+919823011223",
+        phone: "+919284310604",
         email: "dr.priya@aundhclinic.in",
         metadata: {
           planId: "starter",
@@ -127,7 +127,7 @@ describe("CRO & Revenue Upgrades Verification", () => {
       });
       expect(checkoutMsg).toContain("HIGH-INTENT CHECKOUT STARTED");
       expect(checkoutMsg).toContain("Aundh Skin & Dental Clinic");
-      expect(checkoutMsg).toContain("+919823011223");
+      expect(checkoutMsg).toContain("+919284310604");
       expect(checkoutMsg).toContain("dr.priya@aundhclinic.in");
       expect(checkoutMsg).toContain("*planId:* starter");
 
@@ -164,7 +164,7 @@ describe("CRO & Revenue Upgrades Verification", () => {
         body: JSON.stringify({
           planId: "starter",
           customerName: "Dr. Priya Sharma",
-          customerPhone: "+919823011223",
+          customerPhone: "+919284310604",
           customerEmail: "dr.priya@aundhclinic.in",
           businessName: "Aundh Skin & Dental Clinic",
         }),
@@ -178,7 +178,7 @@ describe("CRO & Revenue Upgrades Verification", () => {
         expect.objectContaining({
           eventType: "CHECKOUT_STARTED",
           clinicName: "Aundh Skin & Dental Clinic",
-          phone: "+919823011223",
+          phone: "+919284310604",
           email: "dr.priya@aundhclinic.in",
           metadata: expect.objectContaining({
             planId: "starter",
