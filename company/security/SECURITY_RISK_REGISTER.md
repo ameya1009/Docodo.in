@@ -10,7 +10,7 @@
 - Nonce-based `Content-Security-Policy-Report-Only` in `middleware.ts`.
 - `npm audit --omit=dev` = **`0` vulnerabilities** on `chore/sec-01-prisma-overrides` (`c9963ca`).
 
-> **Update (2026-12-27):** `R-01` through `R-11`, `R-14`, `R-16` (raw `error.message` sanitization & `greetings` cron), and `R-17` (Oracle compose password/localhost bind) are **FIXED on branch `chore/sprint-1-integrity-security`** (`44/44` Vitest files, `445/445` tests). Remaining open items require external founder/dashboard access: `R-12` (Hostinger SPF/`_dmarc`/DKIM), live Supabase migrations (`20261214000000` & `20261214000001`), Vercel single-hop `308` redirect, `UPSTASH_REDIS_REST_*`, real sole-proprietorship GSTIN, and matching live Razorpay plan IDs (`₹1,499/mo`, `₹3,499/mo`).
+> **Update (2026-12-27 Cycle 2 — Live `main` @ `acd6317`):** `R-01` through `R-11`, `R-14`, `R-16` (raw `error.message` sanitization & `greetings` cron), and `R-17` (Oracle compose password/localhost bind) are **FIXED & LIVE on `main` (`acd6317`, PR #18)** (`44/44` Vitest files, `445/445` tests, `0` prod `npm audit` vulns). **New Cycle 2 findings (`DOC-301`, `DOC-302`):** unescaped `activationUrl`/`resetUrl` in `invoice-email-service.ts:217,326,340`, un-awaited `sendWelcomeWithInvoiceEmail` in `verify-payment/route.ts:493-506`, placeholder `GSTIN: 27AABCD1234E1Z5` & `SAC 998313` vs `998314` split, and placeholder creds guard in `razorpay.ts`. Remaining external items: `R-12` (Hostinger SPF/`_dmarc`/DKIM), live Supabase migrations (`20261214000000` & `20261214000001`), Vercel single-hop `308` redirect, `UPSTASH_REDIS_REST_*`, and live Razorpay plan IDs (`₹1,499/mo`, `₹3,499/mo`).
 
 ## Open Risk Register (P0–P4)
 
