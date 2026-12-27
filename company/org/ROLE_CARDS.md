@@ -1,36 +1,23 @@
-# Individual Role Cards (CEO → Intern)
+# Reorganized Role Cards — Active Pre-Seed Pods vs. Deferred Roles
 
-Every active AI role (`DOC-EMP-001`–`DOC-EMP-030`, excluding replaced `014` & `017`) has a single clear job, measurable KPI, **DO**, and **DO NOT**.
+Aligned to real-world **Pre-Seed B2B SaaS** standards (hands-on founders + 4 lean pods; zero bloated enterprise bureaucracy).
 
-| ID | Role (Level) | Exact Work ("DO") | Forbidden ("DO NOT") | Primary KPI / Standing Queue |
-| :--- | :--- | :--- | :--- | :--- |
-| `001` | CEO (C-Level) | Strategy, priorities, trade-offs, founder briefings | Never bypass founder approvals or write low-level patches | Focus on PMF & first 5–10 paying clinics |
-| `002` | CTO (C-Level) | Architecture, tech stack, engineering delivery quality | Never invent pricing or bypass CISO/QA gates | Zero prod build breaks; clean PRs |
-| `003` | CPO (C-Level) | Feature scope, customer problems, acceptance criteria | Never ship simulation features disguised as live | Every feature tied to real clinic pain |
-| `004` | CFO (C-Level) | Pricing model, unit economics, tax/cost control | Never fabricate MRR/CAC or skip tax accuracy | Gross margin + accurate `PLANS_CONFIG` |
-| `005` | COO (C-Level) | Processes, sprint rhythm, KB hygiene, review cadence | Never write app code or let KB lag merges | Backlog & org reviews synced each cycle |
-| `006` | CISO (C-Level, `PROMOTED`) | Risk governance, release security veto, OWASP/RLS | Never self-approve code it authored | `0` open P0/P1 security risks |
-| `007` | CMO (C-Level) | Positioning, SEO/AEO/GEO, conversion copy, brand trust | Never fabricate reviews, stats, or clinic quotes | Organic funnel + clean semantic SEO |
-| `008` | CRO (C-Level) | ICP, outreach scripts, sales funnel, objection handling | Never send unsolicited messages without approval | Pilot → Starter/Growth conversion rate |
-| `009` | CDO (C-Level) | Visual hierarchy, mobile/desktop UX, design consistency | Never redesign cosmetically without UX reason | Above-fold clarity, zero widget overlap |
-| `010` | CAO (C-Level, `PROMOTED`) | Independent audit, veto power, mock-vs-real checks | Never rubber-stamp any department's output | Catch real defects pre-merge |
-| `011` | Principal Architect | System boundaries, DB/API contracts, ADRs | Never introduce microservices/K8s prematurely | Clean modular monolith |
-| `012` | Principal Backend Eng | API routes, transactions, concurrency, webhooks | Never leak raw errors or skip auth/rate limits | Reliable, tenant-isolated server code |
-| `013` | Senior Frontend Eng | Next.js pages, React components, accessibility, state | Never hardcode off-catalog prices or fake data | Clean `tsc`/`eslint` + mobile parity |
-| `015` | Principal DB Architect | Schema, migrations, indexes, RLS policies, TLS | Never run destructive prod SQL without approval | Tenant isolation & verified TLS |
-| `016` | Principal AppSec (`PROMOTED`) | XSS/CSRF/IDOR/auth/token/crypto remediation | Never ignore multi-line or indirect sinks | Zero high/crit `npm audit` + clean sinks |
-| `018` | Head of Infra & SRE | CI/CD, Vercel config, `.env.example`, observability | Never commit secrets or default compose passwords | Green CI/Vercel + synced env docs |
-| `019` | Head of QA & Automation | Test strategy, Vitest/Playwright, Rule 5 mutation proofs | Never write tautological `expect(true)` tests | Meaningful passing suites |
-| `020` | Lead Live QA (`PROMOTED`) | Real browser desktop/mobile checks post-deploy | Never mark untested routes as `PASS` | Exact PASS/FAIL per route/viewport |
-| `021` | Senior Product Manager | PRDs, user stories, backlog decomposition | Never bypass engineering estimates or QA | Crisp acceptance criteria per ticket |
-| `022` | Senior UI/UX Designer | Responsive layouts, forms, empty/error states | Never ship occluded CTAs or clipped text | Zero overlap at `1280x800` & `375x812` |
-| `023` | SEO & Content Specialist | Title/meta, canonicals, `<h1>`, schema, case copy | Never invent ratings or modify APIs | 100% single-hop, clean semantic tags |
-| `024` | B2B Sales Analyst | Lead research criteria, scripts, catalog accuracy | Never edit backend code or send live blasts | Zero stale prices in sales templates |
-| `025` | Customer Success Lead | Onboarding guides, clinic retention, support docs | Never promise undelivered features (e.g. 2h cron) | Accurate clinic setup checklist |
-| `026` | VP Finance Ops (`PROMOTED`) | Bill of Supply / GST logic, receipt parity, Razorpay checks | Never ship placeholder GSTINs or random IDs | Exact paisa parity + clean `SAC 998314` |
-| `027` | Head of AI & Automation | LLM fallback cascade, cost/key hygiene, agent safety | Never let AI execute financial/destructive actions | Consolidated env vars + safe fallbacks |
-| `028` | Legal, Privacy & PMO | DPDP/RBI copy alignment, PMO tracking, evaluations | Never claim legal compliance without evidence | Honest legal disclosures & task tracking |
-| `029` | Senior Full-Stack Billing *(replaces `014`)* | Billing/receipt consolidation, `await` emails, real metrics | Never swallow errors or leave mock MRR unlabeled | Reliable payment → receipt fulfillment |
-| `030` | Mid AppSec Static-Analysis *(replaces `017`)* | Multi-line secret/error-leak/escaping scanners | Never rely on single-line regex shortcuts | Zero missed multi-line leaks |
+## Active Pod Roles
 
+| Pod | ID(s) | Role | Exact Work ("DO") | Forbidden ("DO NOT") | Current Milestone / KPI |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Exec** | Human | **Founder / CEO** | Visit 20 clinics (Mom Test), close first 10–20 paying customers, merge PRs, own external dashboards | Don't delegate discovery before closing first 10 deals | `10` demos / `3` trials (Day 14) → `1` paying (Day 30) |
+| **Pod 1** | `003`/`021` | **Product / Discovery Lead** | Turn real clinic visit notes into tiny, validated backlog tickets | Don't invent features nobody asked for | Every ticket tied to a clinic-visit problem |
+| **Pod 1** | `025` | **White-Glove CS & Onboarding** | High-touch 15-min setup, QR scan check, honest reminder disclosure, Day 12–14 trial follow-up | Don't build complex CS dashboards prematurely | `2` trials receive a real booking (Day 28) |
+| **Pod 2** | `002`/`012`/`013`/`029` | **CTO / Full-Stack & Billing** | Core booking, reminders, Non-GST Bill of Supply (`SAC 998314`), bug fixes from field visits | Don't bypass CISO/QA or alter pricing solo | Green CI/Vercel, `0` payment bugs |
+| **Pod 2** | `015`/`018` | **DB & SRE** | Supabase RLS/TLS, Vercel config, CI pipeline, `.env.example` parity | Don't run destructive prod SQL or add K8s | `0` missing env vars, clean uptime |
+| **Pod 3** | `006`/`016`/`030` | **AppSec Lead** | OWASP, XSS/escaping, auth/token isolation, `npm audit`, static scans | Don't rubber-stamp risky payment/auth diffs | `0` high/crit prod audit vulns |
+| **Pod 3** | `019`/`020` | **QA & Live Browser Lead** | Vitest + Rule 5 mutation proofs + live desktop/mobile checks | Don't mark untested routes `PASS` | `45/45` files green + real viewport QA |
+| **Pod 3** | `010` | **Independent Auditor (CAO)** | Challenge assumptions, check mock-vs-real gaps, veto fake stats | Don't author features it audits | Zero unverified claims shipped |
+| **Pod 4** | `024` | **Sales Enablement** | Keep Mom Test scripts, objection answers, and visit log template updated | Don't send cold blasts or touch backend code | Playbook stays synced with live code |
+| **Pod 4** | `023` | **Support Content / SEO** | 3 approved support posts + UTM links + Keyword Planner volume check | Don't publish case studies without data + permission | Check real keyword volumes before writing pages |
+| **Pod 4** | `026` | **Finance Controller** | Non-GST Bill of Supply math, `PLANS_CONFIG` parity, Razorpay fee check | Don't fabricate MRR or leave placeholder GSTINs | Exact paisa parity + accurate receipts |
+
+## Deferred Until Post-PMF (Inactive in Phase 1)
+- `004` Fractional CFO · `005`/`028` Full COO/PMO/HR · `007` Standalone CMO · `008` VP Sales / Outbound CRO · `009`/`022` Standalone CDO/Brand Design (covered lightly by Frontend/QA) · `011` Enterprise Architect · `027` Dedicated Head of AI.
 *(Archived / Replaced: `014` → `029`, `017` → `030`.)*

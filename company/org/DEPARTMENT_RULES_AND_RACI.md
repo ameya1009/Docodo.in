@@ -1,27 +1,23 @@
-# Department Separation Rules & RACI Matrix
+# Lean SaaS RACI Matrix (Reorganized by Real-World Standards)
 
-**Legend:** `R` = Responsible (does the work) · `A` = Accountable (senior owner / approves) · `C` = Consulted · `I` = Informed · `—` = **Forbidden from executing**
+**Legend:** `R` = Responsible (does the work) · `A` = Accountable (approves) · `C` = Consulted · `I` = Informed · `—` = **Forbidden**
 
-## Cross-Department RACI Matrix
+| Core SaaS Lifecycle Activity | Founder / CEO | Pod 1: Discovery & CS | Pod 2: Eng / DB / SRE | Pod 3: Security / QA / Audit | Pod 4: Enablement (Sales/Mktg/Fin) |
+| :--- | :-: | :-: | :-: | :-: | :-: |
+| **Customer Discovery & First 20 Clinic Visits** | **A/R** | C (playbook/checklist) | I | I | C (notes only) |
+| **Pricing, Non-GST Bill of Supply & Budgets** | **A** | C | C (impl only) | C | **R** (`026`) |
+| **Product Scope & Prioritization (from visit feedback)** | **A** | **R** (`003`/`021`) | C | I | C |
+| **Feature & Bug Implementation** | I | C | **A/R** | C | — |
+| **Database Migrations, RLS & Billing Integrity** | **A** (prod) | — | **R** | **C/Veto** (`006`/`010`) | — |
+| **QA, Mutation Tests & Live Browser Checks** | I | C | C | **A/R** (`019`/`020`) | I |
+| **CI/CD, `.env.example` & Uptime** | **A** (dashboards) | — | **A/R** (`018`) | C | — |
+| **Support Posts, SEO & Keyword Research** | **A** (publish) | C | C (tags only) | C (no fake claims) | **R** (`023`) |
+| **Opt-In Outreach Scripts & Visit Logging** | **A** (send) | C | — | C (opt-in/DPDP) | **R** (`024`) |
+| **White-Glove Clinic Onboarding & Retention** | C | **A/R** (`025`) | C (bugs only) | I | I |
+| **Independent Truth & Release Audit** | I | I | I | **A/R** (`010`) | I |
 
-| Work Domain | Exec (CEO/COO) | Product & Design | Eng / DB / SRE / AI | Security (CISO) | QA | Finance | Marketing / SEO | Sales / CS | Audit (CAO) | Founder |
-| :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Company Strategy & Priorities | R | C | C | C | I | C | C | C | C | **A** |
-| Pricing, GST / Bill of Supply | C | C | C (impl only) | C | C | **R** | C | C | C | **A** |
-| Product Roadmap & Copy Truth | C | **R** | C | I | C | C | C | C | C | **A** |
-| Feature & Bug Implementation | I | C | **R** | C | C | — | — | — | I | I |
-| Database Migrations & RLS | I | — | **R** (DB) | **A** | C | — | — | — | C | **A** (prod) |
-| Security Audit & Release Gate | I | — | C | **R/A** | C | — | — | — | **C** | I |
-| Automated & Live Browser QA | I | C | C | C | **R/A** | — | I | I | **C** | I |
-| SEO, Content & Positioning | I | C | C (tags only) | — | C | — | **R/A** | C | C | **A** (publish) |
-| Lead Gen, Scripts & Sales Funnel | I | C | — | — | — | C | C | **R/A** | C | **A** (send) |
-| CI/CD, Env Vars & Hosting | I | — | **R** (SRE) | C | C | C | — | — | I | **A** (prod) |
-| Independent Audit & Veto | I | I | I | C | C | C | I | I | **R/A** | I |
-| Performance Reviews & Hiring | **R** (COO) | C (own team) | C (own team) | C (own team) | C (own team) | C | C | C | **A** (fairness) | **A** (final) |
-
-## Cross-Lane Escalation Protocol
-When Employee A notices a defect outside their department's lane:
-1. **DO NOT edit** the other department's code or docs directly.
-2. **Log** the finding with exact file/line evidence in the meeting/report handoff.
-3. **Route** the ticket to the owning department head in `MASTER_BACKLOG.md`.
-4. **Verify** closure only via the owning reviewer + QA (`DOC-EMP-019`/`020`) + Audit (`DOC-EMP-010`).
+## Real-World Stage Rule (No Premature Enterprise Roles)
+- **Engineering** builds only what fixes verified bugs or customer-reported clinic friction.
+- **Sales Enablement & Marketing** prepare scripts/posts/keyword checks — **never** edit backend code, send unsolicited messages, or publish fake stats.
+- **Security, QA & Audit** never approve their own code and keep **veto power** over unverified claims or risky payment/auth changes.
+- **Founder** retains 100% ownership of clinic visits, opt-in relationships, merges to `main`, and external dashboards.

@@ -1,51 +1,28 @@
-# Docodo Virtual Company — Employee Roster & Reporting Hierarchy
+# Docodo — Lean Pre-Seed SaaS Organization & Role Roster
 
-**Last Updated:** 2026-12-27 (Cycle 2 — Post-PR #18 `acd6317`)  
-**Founder / Final Authority:** Human Founder & CEO (Ameya Kshirsagar)
+**Last Updated:** 2026-12-27 (Reorganized to match real-world Pre-Seed B2B SaaS / YC standards)  
+**Founder / CEO (Human):** Ameya Kshirsagar — **owns Founder-Led Sales, Strategy, Final Approvals & First 10–20 Paying Clinics**
 
-> **Transparency Note:** These are virtual AI role assignments tracked inside the repository for structured accountability, handoffs, and review gates — not separate human employees. When a role misses defects in a review cycle, it is recorded honestly under `PIP` or `REPLACED` and handed to a stricter replacement profile.
+> **Why we reorganized from 28 roles → 4 Active Pods + Deferred Scale Roles:**  
+> Real-world Pre-Seed B2B SaaS research (early-stage C-suite guides & YC hiring sequence) shows that splitting 1 product across 18 enterprise departments creates fake bureaucracy before PMF. At 0–10 paying clinics, **Founders close the first 10–20 customers**, a **lean Full-Stack + Security/QA core** keeps the product reliable, and **dedicated CMO / VP Sales / Fractional CFO / standalone CISO** are activated only after repeatable revenue.
 
-## Complete Roster (28 Active Roles Across 18 Departments)
+## Active Pods Right Now (Phase 1: 0 → 10 Paying Clinics)
 
-| Emp ID | Role / Title | Level | Department | Reports To | Status (Cycle 2) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `DOC-EMP-001` | Chief Executive Officer (CEO) | C-Level | Executive | Founder | `ACTIVE` |
-| `DOC-EMP-002` | Chief Technology Officer (CTO) | C-Level | Executive | Founder / CEO | `ACTIVE` |
-| `DOC-EMP-003` | Chief Product Officer (CPO) | C-Level | Executive | Founder / CEO | `ACTIVE` |
-| `DOC-EMP-004` | Chief Financial Officer (CFO) | C-Level | Executive | Founder / CEO | `ACTIVE` |
-| `DOC-EMP-005` | Chief Operating Officer (COO) | C-Level | Executive | Founder / CEO | `ACTIVE` |
-| `DOC-EMP-006` | Chief Information Security Officer (CISO) | C-Level | Executive / Security | Founder / CEO | `PROMOTED` (Lead Review Gate) |
-| `DOC-EMP-007` | Chief Marketing Officer (CMO) | C-Level | Executive / Marketing | Founder / CEO | `ACTIVE` |
-| `DOC-EMP-008` | Chief Revenue Officer (CRO) | C-Level | Executive / Sales | Founder / CEO | `ACTIVE` |
-| `DOC-EMP-009` | Chief Design Officer (CDO) | C-Level | Executive / Design | Founder / CEO | `ACTIVE` |
-| `DOC-EMP-010` | Chief Audit Officer (CAO) | C-Level | Independent Audit | Founder (Independent) | `PROMOTED` (Veto Authority) |
-| `DOC-EMP-011` | Principal Software Architect | Principal | Architecture | CTO (`DOC-EMP-002`) | `ACTIVE` |
-| `DOC-EMP-012` | Principal Backend Engineer | Principal | Engineering (Backend) | CTO (`DOC-EMP-002`) | `ACTIVE` |
-| `DOC-EMP-013` | Senior Next.js / Frontend Engineer | Senior | Engineering (Frontend) | CTO (`DOC-EMP-002`) | `ACTIVE` |
-| `DOC-EMP-014` | Full-Stack Engineer (Billing & Flows) | Mid | Engineering (Full-Stack) | Principal Backend (`DOC-EMP-012`) | `REPLACED` → `DOC-EMP-029` |
-| `DOC-EMP-015` | Principal Database Architect | Principal | Database & Data | CTO (`DOC-EMP-002`) | `ACTIVE` |
-| `DOC-EMP-016` | Senior Application Security Engineer | Senior | Cybersecurity | CISO (`DOC-EMP-006`) | `PROMOTED` (Principal AppSec) |
-| `DOC-EMP-017` | Security Scanner Intern | Intern | Cybersecurity | Senior AppSec (`DOC-EMP-016`) | `REPLACED` → `DOC-EMP-030` |
-| `DOC-EMP-018` | Head of Infrastructure & SRE | Head | DevOps / Cloud / SRE | CTO (`DOC-EMP-002`) | `ACTIVE` |
-| `DOC-EMP-019` | Head of QA & Automation | Head | Quality Assurance | CTO / CAO | `ACTIVE` |
-| `DOC-EMP-020` | Senior Live-QA Browser Analyst | Senior | Quality Assurance | Head of QA (`DOC-EMP-019`) | `PROMOTED` (Lead QA) |
-| `DOC-EMP-021` | Senior Product Manager | Senior | Product Management | CPO (`DOC-EMP-003`) | `ACTIVE` |
-| `DOC-EMP-022` | Senior UI/UX & Conversion Designer | Senior | UI/UX & Design | CDO (`DOC-EMP-009`) | `ACTIVE` |
-| `DOC-EMP-023` | SEO & Content Specialist | Mid | Marketing & Growth | CMO (`DOC-EMP-007`) | `PIP` |
-| `DOC-EMP-024` | B2B Sales & Outreach Analyst | Mid | Sales & BizDev | CRO (`DOC-EMP-008`) | `PIP` |
-| `DOC-EMP-025` | Customer Success & Onboarding Lead | Senior | Customer Success | COO (`DOC-EMP-005`) | `ACTIVE` |
-| `DOC-EMP-026` | Financial Controller & Tax Analyst | Senior | Finance & Ops | CFO (`DOC-EMP-004`) | `PROMOTED` (VP Finance Ops) |
-| `DOC-EMP-027` | Head of AI & Automation | Head | AI & Automation | CTO (`DOC-EMP-002`) | `ACTIVE` |
-| `DOC-EMP-028` | Legal, Privacy & Program Manager | Senior | Compliance & PMO | COO (`DOC-EMP-005`) | `ACTIVE` |
-
-## Cycle 2 Replacement Hires
-| New ID | Replaces | Role | Mandate |
+| Pod | Active Roles (Consolidated IDs) | Exact Focus Today | Real-World Basis |
 | :--- | :--- | :--- | :--- |
-| `DOC-EMP-029` | `DOC-EMP-014` | Senior Full-Stack Billing Engineer | Consolidate `invoice-email-service.ts` + `saas-receipt.ts`, `await` serverless email dispatches, remove hardcoded mock revenue metrics in `revenue-os.ts`. |
-| `DOC-EMP-030` | `DOC-EMP-017` | Mid AppSec Static-Analysis Specialist | Multi-line AST/regex secret & error-leak scanning, HTML escaping verification (`activationUrl`/`resetUrl`), zero single-line regex blind spots. |
+| **1. Founder & Customer Discovery** | **Founder/CEO** (Human) · **PM/Discovery Advisor** (`DOC-EMP-003`/`021`) · **White-Glove CS/Onboarding** (`DOC-EMP-025`) | List 30 & visit 20 Pune dental/skin clinics (Mom Test), demo `/book/demo-clinic` only when pain is real, onboard first trials (`14 days, up to 50 bookings`) | Pre-Seed CEO/CPO own discovery & first 10–20 deals; CS prevents early churn via high-touch onboarding |
+| **2. Core Engineering & Ops** | **CTO / Lead Full-Stack** (`DOC-EMP-002`/`012`/`013`/`029`) · **DB & SRE** (`DOC-EMP-015`/`018`) | Fix real bugs found in clinic visits; maintain CI, Vercel, `0` prod audit vulns, Non-GST Bill of Supply (`SAC 998314`), and exact reminder code | Pre-Seed CTO & generalist engineers ship & maintain one modular monolith |
+| **3. Independent Security & QA Gate** | **AppSec Lead** (`DOC-EMP-006`/`016`/`030`) · **QA & Live Browser Lead** (`DOC-EMP-019`/`020`) · **CAO** (`DOC-EMP-010`) | Independent PR review, security veto, Vitest (`45/45` files), live desktop/mobile checks, truth audit (no fake stats/claims) | Security & QA verify releases independently; never self-approve |
+| **4. Minimal Enablement (On-Demand)** | **Sales Enablement** (`DOC-EMP-024`) · **Support Content / SEO** (`DOC-EMP-023`) · **Finance Controller** (`DOC-EMP-026`) | Keep the 1-page Mom Test playbook, 3 support posts + UTM links, Keyword Planner check, and Non-GST Bill of Supply accurate | YC playbook: sales reps & brand marketing come *after* founder proves repeatable conversion |
 
-## Promotion / Removal Policy
-- **PROMOTED (`>= 90/100`):** Caught P0/P1 defects independently with verified evidence; gains broader review/gate authority.
-- **ACTIVE / RETAINED (`75–89/100`):** Delivered assigned scope cleanly with minor follow-ups.
-- **PIP (`60–74/100`):** Missed concrete scope items; must close assigned remediation in Sprint 3 or be replaced.
-- **REMOVED & REPLACED (`< 60/100`):** Missed critical correctness/security/pricing defects that shipped into review; role reassigned to a higher-bar replacement profile.
+## Deferred Roles (Activate Only After Post-PMF Trigger)
+| Deferred Role(s) | Legacy IDs | Activation Trigger |
+| :--- | :--- | :--- |
+| Dedicated CMO / Brand Marketing / Paid Ads | `DOC-EMP-007` | **Post-Seed / Repeatable inbound:** after 10–20 paying clinics & validated messaging |
+| VP of Sales / Dedicated Outbound CRO Team | `DOC-EMP-008` | **₹20k–₹50k+ MRR** with a repeatable founder-proven sales playbook |
+| Fractional CFO | `DOC-EMP-004` | **Series A / Fundraising** or complex multi-entity GST accounting |
+| Standalone CISO / SOC 2 Compliance Team | Full-time CISO | **Mid-market / hospital enterprise deals** requiring SOC 2 / ISO 27001 |
+| Head of AI / Growth OS Adapters | `DOC-EMP-027` | Only when real clinic volume justifies automating beyond current fallbacks |
+| COO / Full PMO / HR Layer | `DOC-EMP-005`/`028` | **Team > 10 people** where cross-functional coordination slows founders |
+
+*(Archived / Replaced from Cycle 2: `DOC-EMP-014` → `029`, `DOC-EMP-017` → `030`.)*

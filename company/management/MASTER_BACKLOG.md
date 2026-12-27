@@ -1,7 +1,22 @@
 # Master Company Backlog (`MASTER_BACKLOG.md`)
 
-**Last Updated:** 2026-12-27 (Cycle 3 — Sprint 3 `DOC-301`–`DOC-307` completed locally on `chore/sprint-3-billing-polish`)  
-**Sprint Status:** Sprints 1 & 2 merged & live (`acd6317`). Sprint 3 (`DOC-301`–`DOC-307`) complete locally — see `company/reports/ALL_HANDS_REPORT_CYCLE3.md`.
+**Last Updated:** 2026-12-27 (Post-`3bffcd6` Field Readiness & Org Reorganization to 4 Lean Pre-Seed Pods)  
+**Sprint Status:** All engineering work for Sprints 1–3 + `3bffcd6` field fixes **complete & green on `chore/company-os-orientation`** (CI `52091701238` + Vercel Preview `success`). Next bottleneck is **Founder-led clinic discovery** (20 Pune dental/skin clinics).
+
+## Active Phase 1 Queue (0 → 10 Paying Clinics)
+- **DOC-401 (`READY` — Founder):** Merge PR `chore/company-os-orientation` (`3bffcd6`+) → `main`.
+- **DOC-402 (`READY` — Founder):** Test/print/scan `/tools/qr-standee`, add LinkedIn/WhatsApp UTM links, publish the 3 approved posts (`CAMPAIGN_KIT_CYCLE4.md`).
+- **DOC-403 (`READY` — Founder):** List 30 & visit 20 small dental/skin clinics (Mom Test opening line; log problem, demo, trial, booking, paid).
+- **DOC-404 (`BLOCKED` — Founder Dashboards):** Apply Supabase SQL migrations (`20261214000000` & `20261214000001`), add Hostinger SPF/`_dmarc`/DKIM, set Vercel `308` redirect, verify live Razorpay/Upstash env vars.
+- **DOC-405 (`READY` — Pod 4 / `023`):** Check Google Keyword Planner search volumes before proposing any new SEO pages.
+
+## Recently Closed (`3bffcd6` Field Readiness)
+- Demo phone `+919823011223` → `+919284310604` (`demo-clinic.ts`).
+- Removed `"40% fewer missed leads"` & `"30% fewer no-shows"` (`CASE_STUDIES = []`, `tools/page.tsx`).
+- Removed `"DPDP Act 2023 Encrypted"` from `loading.tsx`, `DashboardHome.tsx`, `PlanGate.tsx`.
+- Verified & documented exact reminder code (`api/cron/reminders/route.ts`: daily `07:30 IST`, sent to **patients** — next-day 24h WA+email + same-day 07:15–10:00 IST WA).
+- Added QR standee `"Docodo Booking Page"` warning (`QrStandeeClient.tsx`).
+- Reorganized 28-role enterprise chart → **4 lean Pre-Seed SaaS pods** grounded in web research.
 
 ## Sprint 1 — Revenue Integrity, Legal Truth, Trust & P1 Security Closure (Proposed)
 
