@@ -97,9 +97,23 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
       expect(invoice.currency).toBe("INR");
 
       const prevGstin = process.env.DOCODO_GSTIN;
+      const prevNextAuthUrl = process.env.NEXTAUTH_URL;
+      const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL;
       try {
         delete process.env.DOCODO_GSTIN;
-        const nonGstHtml = generateTaxInvoiceHtml(invoice);
+        delete process.env.NEXTAUTH_URL;
+        delete process.env.NEXT_PUBLIC_APP_URL;
+        const nonGstInvoice = generateInvoiceData({
+          clientName: "Dr. Aditi Sharma",
+          clientEmail: "aditi@sharmaclinic.in",
+          businessName: "Sharma Multi-Specialty Clinic",
+          planId: "PRO",
+          planName: "Growth Clinical Enterprise",
+          amountPaid: 3499,
+          paymentId: "pay_test_123456",
+          orderId: "order_test_123456",
+        });
+        const nonGstHtml = generateTaxInvoiceHtml(nonGstInvoice);
         expect(nonGstHtml).toContain("DOC-INV-");
         expect(nonGstHtml).toContain("998314"); // SAC Code for SaaS IT services
         expect(nonGstHtml).toContain("Bill of Supply (Non-GST)");
@@ -122,6 +136,10 @@ describe("Clinical Rebrand, SEO & Security Verification Tests", () => {
       } finally {
         if (prevGstin === undefined) delete process.env.DOCODO_GSTIN;
         else process.env.DOCODO_GSTIN = prevGstin;
+        if (prevNextAuthUrl === undefined) delete process.env.NEXTAUTH_URL;
+        else process.env.NEXTAUTH_URL = prevNextAuthUrl;
+        if (prevAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+        else process.env.NEXT_PUBLIC_APP_URL = prevAppUrl;
       }
 
       // Verify activationUrl localhost sanitization

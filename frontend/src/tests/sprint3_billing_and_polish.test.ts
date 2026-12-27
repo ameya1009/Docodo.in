@@ -34,6 +34,8 @@ describe("Sprint 3 — Non-GST Bill of Supply, Security, Pricing & Polish (DOC-3
   describe("DOC-301: Non-GST Bill of Supply default + optional DOCODO_GSTIN with zero 1-paisa drift", () => {
     it("renders Non-GST Bill of Supply with SAC 998314, zero GSTIN, and zero 18% tax when DOCODO_GSTIN is unset", () => {
       delete process.env.DOCODO_GSTIN;
+      delete process.env.NEXTAUTH_URL;
+      delete process.env.NEXT_PUBLIC_APP_URL;
       const invoice = generateInvoiceData({
         clientName: "Dr. Meera Kulkarni",
         clientEmail: "meera@clinic.in",
