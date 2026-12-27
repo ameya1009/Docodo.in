@@ -9,6 +9,7 @@ declare module "next-auth" {
       onboardingComplete?: boolean;
       plan?: string;
       role?: string;
+      emailVerified?: Date | null;
     } & DefaultSession["user"];
   }
 
@@ -16,6 +17,7 @@ declare module "next-auth" {
     id: string;
     plan?: string;
     role?: string;
+    emailVerified?: Date | string | null;
   }
 }
 
@@ -27,5 +29,6 @@ declare module "next-auth/jwt" {
     onboardingComplete?: boolean;
     plan?: string;
     role?: string;
+    emailVerified?: string | null;
   }
 }

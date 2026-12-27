@@ -6,6 +6,7 @@ import path from "path";
 
 const {
   mockAuth,
+  mockGetBusinessSubscription,
   mockRazorpayOrdersCreate,
   mockPrismaClinicContractFindUnique,
   mockPrismaBookingFindUnique,
@@ -31,6 +32,7 @@ const {
   mockProvisionGrowth,
 } = vi.hoisted(() => ({
   mockAuth: vi.fn(),
+  mockGetBusinessSubscription: vi.fn(() => Promise.resolve({ status: "ACTIVE", currentPeriodEnd: new Date(Date.now() + 86400000) })),
   mockRazorpayOrdersCreate: vi.fn(),
   mockPrismaClinicContractFindUnique: vi.fn(),
   mockPrismaBookingFindUnique: vi.fn(),
@@ -85,6 +87,10 @@ vi.mock("@/lib/notifications", () => ({
 
 vi.mock("@/lib/services/invoice-email-service", () => ({
   sendWelcomeWithInvoiceEmail: mockSendWelcomeWithInvoiceEmail,
+}));
+
+vi.mock("@/lib/services/entitlement-service", () => ({
+  getBusinessSubscription: mockGetBusinessSubscription,
 }));
 
 vi.mock("@/lib/services/provisioning-service", () => ({
@@ -207,7 +213,7 @@ describe("Phase 3 Autonomous State-Wide Upgrades & Security Hardening", () => {
     it("creates Razorpay order using server-authoritative PLANS_CONFIG amount", async () => {
       mockRazorpayOrdersCreate.mockResolvedValueOnce({
         id: "order_server_123",
-        amount: 249900,
+        amount: 349900,
         currency: "INR",
         receipt: "rcpt_plan_1",
         notes: { planId: "growth" },
@@ -225,9 +231,9 @@ describe("Phase 3 Autonomous State-Wide Upgrades & Security Hardening", () => {
       const res = await createOrderPost(req);
       const data = await res.json();
       expect(res.status).toBe(200);
-      expect(data.amount).toBe(249900);
+      expect(data.amount).toBe(349900);
       expect(mockRazorpayOrdersCreate).toHaveBeenCalledWith(
-        expect.objectContaining({ amount: 249900, currency: "INR" })
+        expect.objectContaining({ amount: 349900, currency: "INR" })
       );
     });
 
@@ -513,17 +519,17 @@ describe("Phase 3 Autonomous State-Wide Upgrades & Security Hardening", () => {
         },
       ]);
 
+      mockPrismaCustomerFindMany.mockResolvedValueOnce([]);
       const cronReq = new NextRequest("http://localhost:3000/api/cron/greetings", {
         headers: { authorization: "Bearer cron_secret_123" },
       });
       const cronRes = await cronGreetingsGet(cronReq);
       expect(cronRes.status).toBe(200);
-      expect(mockPrismaBusinessFindMany).toHaveBeenCalledWith(
+      expect(mockPrismaCustomerFindMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          select: expect.objectContaining({
-            customers: expect.objectContaining({
-              where: { optedOut: false },
-            }),
+          where: expect.objectContaining({
+            businessId: "biz_1",
+            optedOut: false,
           }),
         })
       );

@@ -52,7 +52,7 @@ export const defaultMetadata: Metadata = {
   ],
   authors: [{ name: "Docodo Technologies", url: "https://www.docodo.in" }],
   creator: "Docodo Technologies",
-  publisher: "Docodo Technologies Private Limited",
+  publisher: "Docodo Technologies",
   metadataBase: new URL(SITE_CONFIG.url),
   openGraph: {
     type: "website",
@@ -179,20 +179,15 @@ export const jsonLd = {
         "Automated WhatsApp Appointment & Token Workflows",
         "Doctor Digital Marketing & Retention Engine",
         "Real-Time Clinical Consultation & Revenue Dashboard",
-        "Direct UPI Bank Settlement via Razorpay Standard Checkout",
-        "Digital Personal Data Protection Act (DPDP Act 2023) Compliant Storage"
+        "Direct Clinic UPI / Pay at Venue (0% Commission)",
+        "Digital Personal Data Protection Act (DPDP Act 2023) Compliant Architecture"
       ],
       "offers": {
         "@type": "AggregateOffer",
         "priceCurrency": "INR",
         "lowPrice": "0",
-        "highPrice": "9999",
-        "offerCount": "3"
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.95",
-        "ratingCount": "210"
+        "highPrice": "7999",
+        "offerCount": "4"
       }
     },
     {
@@ -219,7 +214,7 @@ export const jsonLd = {
           "name": "Does Docodo charge a commission on patient consultation fees?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Docodo charges 0% commission on consultations. Patient advance tokens and consultation fees settle directly into the clinic's bank account via official Razorpay UPI integration."
+            "text": "No. Docodo charges 0% commission on consultations. Patient consultation fees are collected directly by the clinic via Direct Clinic UPI or Pay at Venue — Docodo does not process patient appointment payments."
           }
         },
         {
@@ -227,7 +222,7 @@ export const jsonLd = {
           "name": "Is Docodo compliant with the Digital Personal Data Protection Act 2023?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, Docodo complies strictly with India's DPDP Act 2023, featuring multi-tenant database isolation, AES-256 encryption at rest, and explicit patient consent gates."
+            "text": "Yes, Docodo is designed with India's DPDP Act 2023 principles in mind, featuring multi-tenant database isolation, encrypted transport, and explicit patient consent gates hosted in certified high-security cloud regions."
           }
         }
       ]

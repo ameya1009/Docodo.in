@@ -71,8 +71,9 @@ export async function POST(req: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
+    console.error("[API v1 Webhooks Error]", err);
     return NextResponse.json(
-      { error: err.message || "Failed to process incoming webhook" },
+      { error: "Failed to process incoming webhook" },
       { status: 500 }
     );
   }

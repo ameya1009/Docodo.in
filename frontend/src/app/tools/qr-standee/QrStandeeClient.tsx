@@ -291,14 +291,14 @@ export function QrStandeeClient() {
               href="/checkout?plan=setup-service"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[var(--lime)] text-black font-bold text-sm hover:brightness-110 transition-all"
             >
-              <span>Done-For-You Setup — ₹4,999</span>
+              <span>Done-For-You Setup — ₹7,999</span>
               <ArrowRight size={16} />
             </Link>
             <Link
               href="/checkout?plan=starter"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[var(--bg-void)] text-white font-bold text-sm border border-[var(--border-default)] hover:border-[var(--lime)] transition-all"
             >
-              <span>Start Self-Serve — ₹999/mo</span>
+              <span>Start Self-Serve — ₹1,499/mo</span>
               <ArrowRight size={16} />
             </Link>
           </div>

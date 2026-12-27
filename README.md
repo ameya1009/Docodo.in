@@ -35,7 +35,7 @@ Docodo.in/
 │       │   ├── growth-os/        # Omnichannel discovery & content studio (with Simulation Mode)
 │       │   ├── prisma.ts         # Resilient PostgreSQL pool with @prisma/adapter-pg
 │       │   └── razorpay.ts       # Razorpay platform integration
-│       └── tests/                # 29 Vitest test files (280 unit & integration tests)
+│       └── tests/                # 44 Vitest test files (445 unit & integration tests)
 ├── ak/                           # Python assistant core & UI utilities
 ├── tests/                        # Python test suite for assistant modules
 ├── supabase/                     # PostgreSQL / RLS SQL migrations
@@ -49,7 +49,7 @@ Docodo.in/
 
 Docodo strictly isolates platform SaaS subscriptions from merchant appointment revenues:
 
-1. **Docodo SaaS Subscriptions** (Starter ₹999/mo, Growth ₹2,499/mo, Concierge ₹4,999/₹9,999 setup):
+1. **Docodo SaaS Subscriptions** (Pilot ₹0 / 14-day trial, Starter ₹1,499/mo, Growth ₹3,499/mo, Concierge ₹7,999 one-time setup):
    - Billed via Docodo's central platform Razorpay gateway (`/checkout` $\to$ `/api/create-order` $\to$ `/api/verify-payment`).
    - Secured with timing-safe HMAC-SHA256 verification (`crypto.timingSafeEqual`).
    - Auto-provisions user business accounts and tier entitlements upon verified payment.
@@ -106,7 +106,7 @@ Open [https://docodo.in](https://docodo.in) in your browser.
 
 ## 🧪 Verification & Test Suite
 
-Run the full automated Vitest test suite (29 test files, 280 tests):
+Run the full automated Vitest test suite (44 test files, 445 tests):
 ```bash
 cd frontend
 npm test

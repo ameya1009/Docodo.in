@@ -157,16 +157,6 @@ export const Footer = () => {
               <span className="hidden md:inline">YouTube</span>
             </a>
             <a
-              href={CONTACT.youtubeSecondary}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-red-400 transition-colors flex items-center gap-1.5 text-xs"
-              title="Secondary YouTube Channel"
-            >
-              <Youtube size={16} />
-              <span className="hidden md:inline">Channel 2</span>
-            </a>
-            <a
               href={CONTACT.instagram}
               target="_blank"
               rel="noopener noreferrer"
@@ -199,7 +189,7 @@ export const Footer = () => {
           </div>
 
           <div className="font-mono text-[11px] text-[var(--text-muted)]">
-            © {new Date().getFullYear()} Docodo Technologies Pvt Ltd. All rights reserved.
+            © {new Date().getFullYear()} Docodo Technologies. All rights reserved.
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { createPublicBooking } from "@/lib/actions/booking";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 import { extractAgentToken, verifyAgentAccessToken, isAiAgent } from "@/lib/ai-agents/registry";
 
 export const dynamic = "force-dynamic";
@@ -77,8 +77,9 @@ export async function GET(req: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
+    console.error("[API v1 Bookings GET Error]", err);
     return NextResponse.json(
-      { error: err.message || "Internal server error fetching bookings" },
+      { error: "Internal server error fetching bookings" },
       { status: 500 }
     );
   }
@@ -129,18 +130,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verified AI Agents get elevated rate limits (120 req/min) vs anonymous web clients (10 req/min)
-    const rateLimitConfig = isVerifiedAgent
-      ? { maxTokens: 120, intervalMs: 60000 }
-      : { maxTokens: 10, intervalMs: 60000 };
+    // Verified AI Agents with elevated scope get 60 req/min; unverified/anonymous web clients get 10 req/min
+    const rateLimitConfig =
+      isVerifiedAgent && agentPayload?.scopes?.includes("book:appointments")
+        ? { maxTokens: 60, intervalMs: 60000 }
+        : isVerifiedAgent
+        ? { maxTokens: 30, intervalMs: 60000 }
+        : { maxTokens: 10, intervalMs: 60000 };
 
-    const rlIp = checkRateLimit(`api_v1_bookings_ip_${ip}`, rateLimitConfig);
+    const rlIp = await checkRateLimitAsync(`api_v1_bookings_ip_${ip}`, rateLimitConfig);
     if (!rlIp.allowed) {
       return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
     }
 
     if (isVerifiedAgent && agentPayload?.agentId) {
-      const rlAgent = checkRateLimit(`api_v1_bookings_agent_${agentPayload.agentId}`, rateLimitConfig);
+      const rlAgent = await checkRateLimitAsync(`api_v1_bookings_agent_${agentPayload.agentId}`, rateLimitConfig);
       if (!rlAgent.allowed) {
         return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
       }
@@ -155,7 +159,7 @@ export async function POST(req: NextRequest) {
       : "";
 
     if (bizIdentifier) {
-      const rlBiz = checkRateLimit(`api_v1_bookings_biz_${bizIdentifier}`, {
+      const rlBiz = await checkRateLimitAsync(`api_v1_bookings_biz_${bizIdentifier}`, {
         maxTokens: 60,
         intervalMs: 60000,
       });
@@ -176,8 +180,9 @@ export async function POST(req: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
+    console.error("[API v1 Bookings POST Error]", err);
     return NextResponse.json(
-      { error: err.message || "Failed to create booking via API v1" },
+      { error: "Failed to create booking via API v1" },
       { status: 400 }
     );
   }

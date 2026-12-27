@@ -109,7 +109,8 @@ describe("Remediation Suite - 13 Stakeholder Audit", () => {
       const bookRoute = headersList.find((h) => h.source === "/book/:path*");
       expect(bookRoute).toBeDefined();
       const bookCsp = bookRoute?.headers.find((h) => h.key === "Content-Security-Policy");
-      expect(bookCsp?.value).toBe("frame-ancestors *");
+      expect(bookCsp?.value).toContain("default-src 'self'");
+      expect(bookCsp?.value).toContain("frame-ancestors *");
       const bookXFrame = bookRoute?.headers.find((h) => h.key === "X-Frame-Options");
       expect(bookXFrame).toBeUndefined();
 

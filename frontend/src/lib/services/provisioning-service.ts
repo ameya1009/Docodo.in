@@ -80,7 +80,7 @@ export async function provisionPilot(businessId: string, client: any = prisma) {
 }
 
 /**
- * Provisions STARTER Plan (₹999/mo).
+ * Provisions STARTER Plan (₹1,499/mo).
  */
 export async function provisionStarter(businessId: string, metadata: ProvisioningMetadata = {}, client: any = prisma) {
   const { periodStart, periodEnd } = calculateBillingPeriod(new Date(), PLAN_IDS.STARTER);
@@ -150,7 +150,7 @@ export async function provisionStarter(businessId: string, metadata: Provisionin
 }
 
 /**
- * Provisions GROWTH Plan (₹2,499/mo).
+ * Provisions GROWTH Plan (₹3,499/mo).
  */
 export async function provisionGrowth(businessId: string, metadata: ProvisioningMetadata = {}, client: any = prisma) {
   const { periodStart, periodEnd } = calculateBillingPeriod(new Date(), PLAN_IDS.GROWTH);
@@ -221,7 +221,7 @@ export async function provisionGrowth(businessId: string, metadata: Provisioning
 }
 
 /**
- * Provisions DONE-FOR-YOU SETUP (CONCIERGE) (₹4,999 One-time).
+ * Provisions DONE-FOR-YOU SETUP (CONCIERGE) (₹7,999 One-time).
  */
 export async function provisionConcierge(businessId: string, metadata: ProvisioningMetadata = {}, client: any = prisma) {
   const now = new Date();
@@ -312,7 +312,7 @@ export async function provisionConcierge(businessId: string, metadata: Provision
 
   await recalculateEntitlements(businessId, client);
 
-  // Immediately notify specialist (Ameya Kshirsagar) of the ₹4,999 Done-For-You Setup order
+  // Immediately notify specialist (Ameya Kshirsagar) of the ₹7,999 Done-For-You Setup order
   try {
     const { sendTelegramAlert } = await import("@/lib/telegram");
     await sendTelegramAlert({
@@ -320,9 +320,9 @@ export async function provisionConcierge(businessId: string, metadata: Provision
       clinicName: biz?.name || `Business ${businessId}`,
       phone: biz?.phone || null,
       email: biz?.email || null,
-      detectedProblem: "Done-For-You Setup (₹4,999) — PAYMENT_CAPTURED",
+      detectedProblem: "Done-For-You Setup (₹7,999) — PAYMENT_CAPTURED",
       metadata: {
-        Plan: "Done-For-You Setup (₹4,999)",
+        Plan: "Done-For-You Setup (₹7,999)",
         Specialist: "Ameya Kshirsagar (+91 9284310604)",
         OrderId: conciergeOrder?.id || metadata.orderId || "N/A",
         PaymentId: metadata.paymentId || "N/A",

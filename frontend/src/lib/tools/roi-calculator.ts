@@ -38,7 +38,7 @@ export function calculateClinicRevenueLeak(
   const docodoMonthlyCostInr =
     input.docodoMonthlyCostInr !== undefined && Number.isFinite(input.docodoMonthlyCostInr) && input.docodoMonthlyCostInr >= 0
       ? input.docodoMonthlyCostInr
-      : 999;
+      : 1499;
 
   const monthlyMissedCallLossInr = Math.round(missedCalls * avgFee * workingDaysPerMonth);
   const monthlyNoShowLossInr = Math.round(

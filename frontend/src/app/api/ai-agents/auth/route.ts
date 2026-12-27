@@ -1,19 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAgentAccessToken, extractAgentToken } from "@/lib/ai-agents/registry";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-function checkAuthRateLimit(req: NextRequest) {
+async function checkAuthRateLimit(req: NextRequest) {
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip") ||
     "unknown";
-  return checkRateLimit(`ai_agent_auth_${ip}`, { maxTokens: 60, intervalMs: 60_000 });
+  return checkRateLimitAsync(`ai_agent_auth_${ip}`, { maxTokens: 60, intervalMs: 60_000 });
 }
 
 export async function GET(req: NextRequest) {
-  const rl = checkAuthRateLimit(req);
+  const rl = await checkAuthRateLimit(req);
   if (!rl.allowed) {
     return NextResponse.json(
       { authenticated: false, error: "Rate limit exceeded." },
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const rl = checkAuthRateLimit(req);
+  const rl = await checkAuthRateLimit(req);
   if (!rl.allowed) {
     return NextResponse.json(
       { authenticated: false, error: "Rate limit exceeded." },

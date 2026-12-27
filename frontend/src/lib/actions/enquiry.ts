@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 import { sendTelegramAlert } from "@/lib/telegram";
 
 const PublicEnquirySchema = z.object({
@@ -43,7 +43,7 @@ export async function createPublicEnquiry(rawInput: {
   }
   const { businessId, name, phone, serviceName, message } = parsed.data;
 
-  const rateLimit = checkRateLimit(`enquiry:${businessId}:${phone.trim()}`, {
+  const rateLimit = await checkRateLimitAsync(`enquiry:${businessId}:${phone.trim()}`, {
     maxTokens: 5,
     intervalMs: 60_000,
   });
@@ -162,7 +162,7 @@ export async function requestClinicDemoWalkthrough(formData: {
   const { doctorName, clinicName, specialty, phone, preferredTime, consultationRooms } = parsed.data;
 
   // Rate limit demo submissions per phone
-  const rateLimit = checkRateLimit(`demo_walkthrough:${phone}`, {
+  const rateLimit = await checkRateLimitAsync(`demo_walkthrough:${phone}`, {
     maxTokens: 3,
     intervalMs: 60_000,
   });

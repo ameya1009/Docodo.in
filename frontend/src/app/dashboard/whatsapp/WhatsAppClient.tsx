@@ -396,7 +396,7 @@ export default function WhatsAppClient({
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[var(--lime-ghost)] text-[var(--lime)] border border-[var(--lime)]/30">
                     Full Automation Suite
                   </span>
-                  <span className="text-xs font-bold text-[var(--lime)] font-mono">₹4,999 one-time / ₹999/mo</span>
+                  <span className="text-xs font-bold text-[var(--lime)] font-mono">₹7,999 one-time / ₹1,499/mo</span>
                 </div>
                 <h3 className="text-base font-bold text-[var(--text-primary)] font-display">
                   Managed WhatsApp Concierge Automation

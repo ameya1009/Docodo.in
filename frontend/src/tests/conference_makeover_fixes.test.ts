@@ -7,8 +7,10 @@ const {
   mockCreatePublicBooking,
   mockAuth,
   mockRequireFeature,
+  mockGetBusinessSubscription,
   mockBusinessFindFirst,
   mockBusinessFindMany,
+  mockCustomerFindMany,
 } = vi.hoisted(() => ({
   mockCreatePublicBooking: vi.fn().mockResolvedValue({
     id: "booking-123",
@@ -19,6 +21,10 @@ const {
     user: { id: "user-doc-1" },
   }),
   mockRequireFeature: vi.fn().mockResolvedValue(true),
+  mockGetBusinessSubscription: vi.fn().mockResolvedValue({
+    status: "ACTIVE",
+    currentPeriodEnd: new Date("2099-01-01T00:00:00.000Z"),
+  }),
   mockBusinessFindFirst: vi.fn().mockResolvedValue({
     id: "biz-clinic-1",
     name: "SmileCare Dental Clinic",
@@ -33,26 +39,26 @@ const {
       id: "biz-clinic-1",
       name: "SmileCare Dental Clinic",
       slug: "smilecare-dental",
-      customers: [
-        {
-          id: "cust-ist",
-          name: "Aarav Kulkarni",
-          phone: "9876543210",
-          email: null,
-          notes: "dob: 12-22",
-          tags: "vip",
-          optedOut: false,
-        },
-        {
-          id: "cust-utc",
-          name: "Meera Joshi",
-          phone: "9876543211",
-          email: null,
-          notes: "dob: 12-21",
-          tags: "vip",
-          optedOut: false,
-        },
-      ],
+    },
+  ]),
+  mockCustomerFindMany: vi.fn().mockResolvedValue([
+    {
+      id: "cust-ist",
+      name: "Aarav Kulkarni",
+      phone: "9876543210",
+      email: null,
+      notes: "dob: 12-22",
+      tags: "vip",
+      optedOut: false,
+    },
+    {
+      id: "cust-utc",
+      name: "Meera Joshi",
+      phone: "9876543211",
+      email: null,
+      notes: "dob: 12-21",
+      tags: "vip",
+      optedOut: false,
     },
   ]),
 }));
@@ -67,6 +73,7 @@ vi.mock("@/lib/auth", () => ({
 
 vi.mock("@/lib/services/entitlement-service", () => ({
   requireFeature: mockRequireFeature,
+  getBusinessSubscription: mockGetBusinessSubscription,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -74,6 +81,13 @@ vi.mock("@/lib/prisma", () => ({
     business: {
       findFirst: mockBusinessFindFirst,
       findMany: mockBusinessFindMany,
+    },
+    customer: {
+      findMany: mockCustomerFindMany,
+    },
+    whatsAppLog: {
+      findFirst: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockResolvedValue({ id: "wa-log-1" }),
     },
   },
 }));

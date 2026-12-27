@@ -133,7 +133,7 @@ export default function PartnersPage() {
                 </span>
                 <h3 className="text-xl font-bold text-white font-display">Starter Clinic OS</h3>
                 <div className="mt-3 mb-4">
-                  <span className="text-3xl font-black text-white font-display">₹200</span>
+                  <span className="text-3xl font-black text-white font-display">₹300</span>
                   <span className="text-xs text-[var(--text-muted)] font-mono"> /clinic/month</span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-4">
@@ -142,11 +142,11 @@ export default function PartnersPage() {
                 <div className="space-y-2 text-xs text-[var(--text-secondary)]">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-[var(--lime)] shrink-0" />
-                    <span>20% of ₹999/mo recurring</span>
+                    <span>20% of ₹1,499/mo recurring</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-[var(--lime)] shrink-0" />
-                    <span>10 clinics = ₹2,000/mo recurring</span>
+                    <span>10 clinics = ₹3,000/mo recurring</span>
                   </div>
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function PartnersPage() {
                 </span>
                 <h3 className="text-xl font-bold text-white font-display">Growth Enterprise</h3>
                 <div className="mt-3 mb-4">
-                  <span className="text-3xl font-black text-[var(--lime)] font-display">₹500</span>
+                  <span className="text-3xl font-black text-[var(--lime)] font-display">₹700</span>
                   <span className="text-xs text-[var(--text-muted)] font-mono"> /clinic/month</span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-4">
@@ -172,15 +172,15 @@ export default function PartnersPage() {
                 <div className="space-y-2 text-xs text-[var(--text-secondary)]">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-[var(--lime)] shrink-0" />
-                    <span>20% of ₹2,499/mo recurring</span>
+                    <span>20% of ₹3,499/mo recurring</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-[var(--lime)] shrink-0" />
-                    <span>10 clinics = ₹5,000/mo recurring</span>
+                    <span>10 clinics = ₹7,000/mo recurring</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-[var(--lime)] shrink-0" />
-                    <span>25 clinics = ₹12,500/mo recurring</span>
+                    <span>25 clinics = ₹17,500/mo recurring</span>
                   </div>
                 </div>
               </div>
@@ -194,7 +194,7 @@ export default function PartnersPage() {
                 </span>
                 <h3 className="text-xl font-bold text-white font-display">Concierge Setup</h3>
                 <div className="mt-3 mb-4">
-                  <span className="text-3xl font-black text-white font-display">₹1,000</span>
+                  <span className="text-3xl font-black text-white font-display">₹1,600</span>
                   <span className="text-xs text-[var(--text-muted)] font-mono"> /setup bounty</span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-4">
@@ -203,7 +203,7 @@ export default function PartnersPage() {
                 <div className="space-y-2 text-xs text-[var(--text-secondary)]">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-[var(--lime)] shrink-0" />
-                    <span>20% of ₹4,999 one-time setup fee</span>
+                    <span>20% of ₹7,999 one-time setup fee</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-[var(--lime)] shrink-0" />

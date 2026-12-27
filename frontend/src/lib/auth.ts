@@ -45,18 +45,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const parsed = credentialsSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
         const normalizedEmail = email.trim().toLowerCase();
 
-        const rl = await checkRateLimitAsync(`nextauth_login:${normalizedEmail}`, {
+        const ip =
+          request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+          request?.headers?.get("x-real-ip") ||
+          "unknown";
+
+        const rlEmail = await checkRateLimitAsync(`nextauth_login:${normalizedEmail}`, {
           maxTokens: 10,
           intervalMs: 15 * 60 * 1000,
         });
-        if (!rl.allowed) return null;
+        if (!rlEmail.allowed) return null;
+
+        if (ip !== "unknown") {
+          const rlIp = await checkRateLimitAsync(`nextauth_login_ip:${ip}`, {
+            maxTokens: 30,
+            intervalMs: 15 * 60 * 1000,
+          });
+          if (!rlIp.allowed) return null;
+        }
 
         let user: any = null;
         try {
@@ -87,6 +100,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           image: user.image,
           role: user.role || "OWNER",
           plan: user.plan || "PILOT",
+          emailVerified: user.emailVerified ? new Date(user.emailVerified).toISOString() : null,
         };
       },
     }),
@@ -97,6 +111,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         token.role = (user as any).role || "OWNER";
         token.plan = (user as any).plan || "PILOT";
+        token.emailVerified = (user as any).emailVerified
+          ? new Date((user as any).emailVerified).toISOString()
+          : null;
       }
 
       if (trigger === "update" && session?.businessId) {
@@ -106,14 +123,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (session.plan) token.plan = session.plan;
       }
 
-      // If businessId or plan is not yet on the token, dynamically resolve it from the database
+      // If businessId, plan, or emailVerified is not yet resolved on the token, dynamically resolve it from the database
       const userId = (token.id as string) || (user?.id as string);
-      if (userId && (!token.businessId || !token.plan)) {
+      if (userId && (!token.businessId || !token.plan || token.emailVerified === undefined)) {
         try {
           const { prisma } = await import("@/lib/prisma");
           const [business, userDb] = await Promise.all([
             prisma.business.findFirst({ where: { ownerId: userId } }),
-            prisma.user.findUnique({ where: { id: userId }, select: { plan: true, role: true } }),
+            prisma.user.findUnique({ where: { id: userId }, select: { plan: true, role: true, emailVerified: true } }),
           ]);
           if (business) {
             token.businessId = business.id;
@@ -125,6 +142,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }
           if (userDb?.role) {
             token.role = userDb.role;
+          }
+          if (userDb !== null && userDb !== undefined) {
+            token.emailVerified = userDb.emailVerified
+              ? new Date(userDb.emailVerified).toISOString()
+              : null;
           }
         } catch {
           try {
@@ -143,6 +165,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             if (userDb?.role) {
               token.role = userDb.role;
             }
+            if (userDb !== null && userDb !== undefined) {
+              token.emailVerified = userDb.emailVerified
+                ? new Date(userDb.emailVerified).toISOString()
+                : null;
+            }
           } catch (err) {
             console.warn("[Auth JWT Callback] Failed resolving business for user:", err);
           }
@@ -158,6 +185,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (typeof token.onboardingComplete === "boolean") session.user.onboardingComplete = token.onboardingComplete;
         if (typeof token.plan === "string") session.user.plan = token.plan;
         if (typeof token.role === "string") session.user.role = token.role;
+        if (typeof token.emailVerified === "string") {
+          session.user.emailVerified = new Date(token.emailVerified);
+        } else if (token.emailVerified === null) {
+          session.user.emailVerified = null;
+        }
       }
       return session;
     },

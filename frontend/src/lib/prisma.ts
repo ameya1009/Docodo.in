@@ -44,9 +44,11 @@ function createPrismaClient(): PrismaClient {
     dbUrl.includes("render.com") ||
     dbUrl.includes("sslmode=require");
 
+  const rejectUnauthorized = process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== "false";
+
   const pool = new Pool({
     connectionString: dbUrl,
-    ssl: isCloudPostgres ? { rejectUnauthorized: false } : undefined,
+    ssl: isCloudPostgres ? { rejectUnauthorized } : undefined,
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000,

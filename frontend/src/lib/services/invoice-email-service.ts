@@ -116,7 +116,7 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
                       <span style="font-size: 24px; font-weight: 900; letter-spacing: -0.5px; color: #FFFFFF; text-shadow: 0 0 16px rgba(255,255,255,0.8);">DOCODO</span>
                       <span style="display: inline-block; font-size: 9px; font-family: monospace; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); padding: 2px 8px; border-radius: 12px; margin-left: 8px;">Clinical OS</span>
                     </div>
-                    <p style="margin: 6px 0 0; font-size: 11px; color: #A1A1AA;">Docodo Technologies Private Limited · Tax Invoice</p>
+                    <p style="margin: 6px 0 0; font-size: 11px; color: #A1A1AA;">Docodo Technologies · Tax Invoice</p>
                   </td>
                   <td align="right" style="vertical-align: top;">
                     <span style="display: inline-block; background-color: rgba(34, 197, 94, 0.15); color: #4ADE80; border: 1px solid rgba(34, 197, 94, 0.3); font-size: 11px; font-weight: bold; font-family: monospace; padding: 4px 10px; border-radius: 8px;">
@@ -227,7 +227,7 @@ export function generateTaxInvoiceHtml(invoice: InvoiceDetails): string {
           <!-- Legal & Compliance Footer -->
           <tr>
             <td style="padding: 20px 32px; background-color: #050505; border-top: 1px solid rgba(255,255,255,0.08); font-size: 10px; color: #52525B; line-height: 1.5;">
-              <p style="margin: 0 0 4px;"><strong>Docodo Technologies Private Limited</strong> · CIN: U72900PN2026PTC219800 · GSTIN: 27AABCD1234E1Z5</p>
+              <p style="margin: 0 0 4px;"><strong>Docodo Technologies</strong> · Sole Proprietorship · GSTIN: 27AABCD1234E1Z5</p>
               <p style="margin: 0 0 4px;">Registered Office: FC Road, Deccan Gymkhana, Pune, Maharashtra 411004, India.</p>
               <p style="margin: 0;">This is a computer-generated tax invoice issued in compliance with the Central Goods and Services Tax Act, 2017. Digital Personal Data Protection Act (DPDP 2023) Compliant.</p>
             </td>

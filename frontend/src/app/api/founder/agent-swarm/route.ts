@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   } catch (err: any) {
     console.error("[Swarm API Error]", err);
     return NextResponse.json(
-      { success: false, error: err?.message || "Agent execution failed" },
+      { success: false, error: "Agent execution failed" },
       { status: 500 }
     );
   }

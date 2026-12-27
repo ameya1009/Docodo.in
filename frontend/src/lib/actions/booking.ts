@@ -14,7 +14,7 @@ import {
   hasTimeSlotConflict,
   generateAvailableTimeSlots,
 } from "@/lib/engines/booking-engine";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 import { 
   canConsume, 
   recordUsage, 
@@ -82,7 +82,7 @@ export async function createPublicBooking(rawInput: {
   const data = CreateBookingSchema.parse(rawInput);
 
   // Rate-limit by phone and business to prevent slot-hoarding attacks
-  const rateLimit = checkRateLimit(`booking:${data.businessId}:${data.customerPhone}`, {
+  const rateLimit = await checkRateLimitAsync(`booking:${data.businessId}:${data.customerPhone}`, {
     maxTokens: 6,
     intervalMs: 60_000,
   });

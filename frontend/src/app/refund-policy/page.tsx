@@ -10,7 +10,7 @@ export const metadata = {
 export default function RefundPolicyPage() {
   return (
     <div className="min-h-screen bg-[var(--bg-void)] text-[var(--text-primary)]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-28">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--lime)] transition-colors mb-8"
@@ -55,7 +55,7 @@ export default function RefundPolicyPage() {
               <AlertCircle size={18} className="text-[var(--lime)]" /> 3. B2B SaaS Subscription Refunds (for Clinics &amp; Doctors)
             </h2>
             <p>
-              Clinics subscribing to Docodo Growth or Care Plans are entitled to a <strong>14-day money-back guarantee</strong> if they are unsatisfied with the onboarding or booking software performance. To claim a B2B SaaS refund, email <a href="mailto:billing@docodo.in" className="text-[var(--lime)] underline">billing@docodo.in</a>.
+              Clinics subscribing to Docodo Starter or Growth Practice OS plans are entitled to a <strong>14-day money-back guarantee</strong> if they are unsatisfied with the onboarding or booking software performance. To claim a B2B SaaS refund, email <a href="mailto:billing@docodo.in" className="text-[var(--lime)] underline">billing@docodo.in</a>.
             </p>
           </section>
         </div>

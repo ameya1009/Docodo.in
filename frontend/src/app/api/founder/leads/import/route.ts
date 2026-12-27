@@ -19,7 +19,7 @@ const ImportedLeadSchema = z.object({
   detected_problem: z.string().optional().default(""),
   is_docodo_solvable: z.boolean().optional().default(true),
   matched_docodo_features: z.array(z.string()).optional().default([]),
-  recommended_plan: z.string().optional().default("Starter ₹999/mo"),
+  recommended_plan: z.string().optional().default("Starter ₹1,499/mo"),
   email_subject: z.string().optional().default(""),
   personalized_email: z.string().optional().default(""),
   personalized_whatsapp_draft: z.string().optional().default(""),
@@ -193,7 +193,7 @@ export async function POST(req: NextRequest) {
               evidence: lead.review_evidence || lead.detected_problem,
               source: lead.source || "google_places",
               recommendedSolution: lead.matched_docodo_features.join(", ") || "Docodo Booking & WhatsApp AI",
-              recommendedProduct: lead.recommended_plan || "Starter ₹999/mo",
+              recommendedProduct: lead.recommended_plan || "Starter ₹1,499/mo",
               status: "OPEN",
             },
           });
@@ -209,8 +209,7 @@ export async function POST(req: NextRequest) {
       entityIds,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Failed to import leads";
     console.error("[Founder Leads Import]", error);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ error: "Failed to import leads" }, { status: 500 });
   }
 }

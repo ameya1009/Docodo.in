@@ -285,13 +285,13 @@ describe("Docodo Doctor Automation Pipeline Suite", () => {
     it("resolves monthly plans accurately", () => {
       expect(resolveMonthlyFee("starter")).toEqual({
         planId: "starter",
-        monthlyFeeInr: 999,
-        planLabel: "Starter Plan (₹999/month)",
+        monthlyFeeInr: 1499,
+        planLabel: "Starter Plan (₹1,499/month)",
       });
       expect(resolveMonthlyFee("growth")).toEqual({
         planId: "growth",
-        monthlyFeeInr: 2499,
-        planLabel: "Growth Plan (₹2,499/month)",
+        monthlyFeeInr: 3499,
+        planLabel: "Growth Plan (₹3,499/month)",
       });
     });
 
@@ -353,7 +353,7 @@ describe("Docodo Doctor Automation Pipeline Suite", () => {
 
       expect(res.status).toBe(200);
       expect(data.subscription_id).toBe("sub_test_999");
-      expect(data.monthly_fee_inr).toBe(2499);
+      expect(data.monthly_fee_inr).toBe(3499);
       expect(mockRazorpaySubscriptionsCreate).toHaveBeenCalledWith(
         expect.objectContaining({
           total_count: 120,

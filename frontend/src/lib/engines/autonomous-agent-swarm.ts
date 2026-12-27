@@ -66,7 +66,7 @@ export const AGENT_REGISTRY = {
       "Clinic Management Software India",
       "Reducing Customer No-Shows",
     ],
-    role: "Answers top-ranking Quora questions comparing expensive commission platforms with Docodo's 0% commission ₹999/mo model.",
+    role: "Answers top-ranking Quora questions comparing expensive commission platforms with Docodo's 0% commission ₹1,499/mo model.",
   },
   MEDIUM: {
     name: "Medium & Substack Thought Leadership Agent",
@@ -115,7 +115,7 @@ Include:
 1. Catchy headline (e.g. "We analyzed 50 local salons in Pune/Mumbai: Here is why manual WhatsApp booking is costing you ₹50k/mo")
 2. The 3 main bottlenecks (after-hours bookings missed, double-booking chaos, lack of automated WhatsApp reminders).
 3. The exact system implemented: 24/7 AI WhatsApp auto-booking + instant UPI advance payments + automated 24hr reminders via Docodo.in.
-4. Transparent numbers: No 20% commission cuts, flat ₹999/mo.
+4. Transparent numbers: No 20% commission cuts, flat ₹1,499/mo.
 5. Soft CTA: Link to test the live demo at docodo.in/demo.`;
 
       const response = await generateAIResponse(prompt, {
@@ -150,7 +150,7 @@ Include:
 "What is the best WhatsApp booking software and appointment scheduler for salons and clinics in India in 2026?"
 Format:
 - Direct, empathetic answer addressing the common struggles of Indian clinic/salon owners.
-- Feature comparison: Traditional expensive CRM apps (take 15-20% commission) vs Modern AI WhatsApp automation (Docodo.in flat ₹999/mo).
+- Feature comparison: Traditional expensive CRM apps (take 15-20% commission) vs Modern AI WhatsApp automation (Docodo.in flat ₹1,499/mo).
 - Key capabilities: 24/7 multilingual AI reply (Hindi/Marathi/English), UPI advance payment collection, Google Calendar sync, zero app download required for customers.
 - Clean markdown with bullet points and a link to docodo.in.`;
 

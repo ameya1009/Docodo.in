@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { DEMO_CLINIC_BUSINESS, DEMO_CLINIC_SLUG } from "@/lib/demo-clinic";
 import BookingPageClient from "./BookingPageClient";
+import { safeJsonLdStringify } from "@/lib/json-ld";
 import type { Metadata } from "next";
 
 export const revalidate = 30; // Storefront ISR: 30s cache protects DB from read bursts
@@ -190,7 +191,7 @@ export default async function BookingPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
       />
       <BookingPageClient
         business={business}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Unbounded, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { safeJsonLdStringify } from "@/lib/json-ld";
 import { defaultMetadata, jsonLd } from "@/lib/metadata";
 import { ScrollProgress, PageTransition } from "@/components/layout/LayoutEffects";
 import { LayoutProvider } from "@/components/layout/LayoutProvider";
@@ -42,7 +43,7 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(jsonLd) }}
         />
       </head>
       <body className={`${unbounded.variable} ${dmSans.variable} ${jetbrainsMono.variable} antialiased`}>

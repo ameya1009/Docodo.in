@@ -87,13 +87,13 @@ export const Setup15Min = () => {
                 Launch Doctor Workspace <ArrowRight size={18} className="ml-2" />
               </Button>
             </Link>
-            <Link href="/demo" className="w-full sm:w-auto">
+            <Link href="/book/demo-clinic" className="w-full sm:w-auto">
               <Button 
                 variant="secondary" 
                 size="lg"
                 className="w-full sm:w-auto px-8 py-4 text-base font-medium rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-white transition-all backdrop-blur-md"
               >
-                Try Interactive OPD Simulator
+                Open Live Sample Clinic
               </Button>
             </Link>
           </div>

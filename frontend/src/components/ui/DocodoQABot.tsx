@@ -65,7 +65,7 @@ export const DocodoQABot: React.FC = () => {
 
     // Specific Intent Matching
     if (q.includes("price") || q.includes("pricing") || q.includes("cost") || q.includes("plan") || q.includes("rate") || q.includes("fee")) {
-      return "Docodo offers 3 simple transparent tiers with 0% commission on your patient appointments:\n\n• Pilot Plan: ₹0 / 14-day free trial (up to 50 bookings)\n• Starter Plan: ₹999/month (unlimited appointments, live booking link, automated WhatsApp confirmations)\n• Growth Plan: ₹2,499/month (custom domain, AI WhatsApp receptionist, 24-hr reminder sequences, revenue analytics).\n\nYou can switch or cancel anytime with no lock-in.";
+      return "Docodo offers 3 simple transparent tiers with 0% commission on your patient appointments:\n\n• Pilot Plan: ₹0 / 14-day free trial (up to 50 bookings)\n• Starter Plan: ₹1,499/month (unlimited appointments, live booking link, automated WhatsApp confirmations)\n• Growth Plan: ₹3,499/month (custom domain, AI WhatsApp receptionist, morning reminder digests, revenue analytics).\n\nYou can switch or cancel anytime with no lock-in.";
     }
 
     if (q.includes("setup") || q.includes("15 min") || q.includes("how to start") || q.includes("onboarding") || q.includes("register")) {
@@ -165,7 +165,7 @@ export const DocodoQABot: React.FC = () => {
         <button
           onClick={() => setIsOpen(true)}
           aria-label="Open Docodo AI Assistant"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-full bg-black text-white border border-white/20 shadow-[0_0_25px_rgba(255,255,255,0.25)] hover:shadow-[0_0_35px_rgba(255,255,255,0.45)] hover:border-white/50 transition-all duration-300 group cursor-pointer"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full bg-black text-white border border-white/20 shadow-[0_0_25px_rgba(255,255,255,0.25)] hover:shadow-[0_0_35px_rgba(255,255,255,0.45)] hover:border-white/50 transition-all duration-300 group cursor-pointer"
         >
           <div className="relative flex items-center justify-center w-6 h-6">
             <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-40 animate-ping" />

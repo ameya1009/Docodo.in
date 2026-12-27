@@ -42,7 +42,7 @@ export function PlanGate({
   // Locked: Render luxury clinical upgrade gate
   const targetPlanHref = requiredPlan === "STARTER" ? "/checkout?plan=starter" : "/checkout?plan=growth";
   const targetPlanName = requiredPlan === "STARTER" ? "Starter Practice OS" : "Growth Clinical Enterprise";
-  const targetPlanPrice = requiredPlan === "STARTER" ? "₹999/mo" : "₹2,499/mo";
+  const targetPlanPrice = requiredPlan === "STARTER" ? "₹1,499/mo" : "₹3,499/mo";
 
   return (
     <div className="space-y-6">

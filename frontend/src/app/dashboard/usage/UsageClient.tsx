@@ -86,13 +86,13 @@ export default function UsageClient({
           {isPilot ? (
             <Link href="/checkout?plan=starter">
               <Button variant="primary" size="md" className="font-bold shadow-[var(--lime-glow-sm)]">
-                Upgrade to Starter (₹999/mo) <ArrowRight size={16} className="ml-1.5" />
+                Upgrade to Starter (₹1,499/mo) <ArrowRight size={16} className="ml-1.5" />
               </Button>
             </Link>
           ) : plan.id === "starter" ? (
             <Link href="/checkout?plan=growth">
               <Button variant="primary" size="md" className="font-bold shadow-[var(--lime-glow-sm)]">
-                Upgrade to Growth (₹2,499/mo) <ArrowRight size={16} className="ml-1.5" />
+                Upgrade to Growth (₹3,499/mo) <ArrowRight size={16} className="ml-1.5" />
               </Button>
             </Link>
           ) : (

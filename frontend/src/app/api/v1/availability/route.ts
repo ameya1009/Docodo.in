@@ -162,8 +162,9 @@ export async function GET(req: NextRequest) {
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
+    console.error("[API v1 Availability Error]", err);
     return NextResponse.json(
-      { error: err.message || "Failed to calculate slot availability" },
+      { error: "Failed to calculate slot availability" },
       { status: 500 }
     );
   }

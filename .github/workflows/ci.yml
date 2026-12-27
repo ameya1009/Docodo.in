@@ -34,6 +34,9 @@ jobs:
         env:
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
 
+      - name: Security Audit (npm audit)
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Typecheck (tsc)
         run: npx tsc --noEmit
 

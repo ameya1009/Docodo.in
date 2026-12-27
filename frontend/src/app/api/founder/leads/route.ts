@@ -29,7 +29,7 @@ export async function GET() {
       city: e.business?.city || "Pune",
       industry: e.business?.industry || "Dental & Medical Clinics",
       stage: e.status === "BOOKED" ? "PAID_MERCHANT" : e.status === "CONTACTED" ? "CONTACTED" : "NEW_LEAD",
-      expectedMonthly: 2499,
+      expectedMonthly: 3499,
       notes: e.message || undefined,
       createdAt: e.createdAt.toISOString(),
     }));
@@ -73,6 +73,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error("[Founder Leads POST] Error persisting lead:", error);
-    return NextResponse.json({ error: error.message || "Failed to save lead" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to save lead" }, { status: 500 });
   }
 }

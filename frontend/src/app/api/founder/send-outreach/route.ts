@@ -139,14 +139,16 @@ export async function POST(req: NextRequest) {
             text: finalEmailBody,
           });
           if (error) {
+            console.error("[Founder Outreach] Resend email error:", error);
             emailStatus = "QUEUED";
-            emailError = error.message;
+            emailError = "Email send failed — saved as queued draft.";
           } else {
             emailStatus = "SENT";
           }
         } catch (err: unknown) {
+          console.error("[Founder Outreach] Email dispatch exception:", err);
           emailStatus = "QUEUED";
-          emailError = err instanceof Error ? err.message : "Email send failed";
+          emailError = "Email send failed — saved as queued draft.";
         }
       } else {
         emailStatus = "QUEUED";
@@ -219,8 +221,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Failed to process outreach";
     console.error("[Founder Send Outreach]", error);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ error: "Failed to process outreach" }, { status: 500 });
   }
 }

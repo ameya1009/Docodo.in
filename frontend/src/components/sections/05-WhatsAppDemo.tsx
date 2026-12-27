@@ -13,7 +13,7 @@ export const WhatsAppDemo = () => {
   const [messages, setMessages] = useState([
     { text: "Hi, I need to book a dental appointment", type: "in", timestamp: "11:47 PM" },
     { 
-      text: "Hi! 👋 Welcome to Dr. Patangankar Dental Clinic. Are you a new patient or have you visited us before?", 
+      text: "Hi! 👋 Welcome to Docodo Demo Dental Clinic. Are you a new patient or have you visited us before?", 
       type: "out", 
       timestamp: "11:47 PM" 
     },

@@ -95,7 +95,7 @@ export function renderSaasReceiptHtml(receipt: SaasReceiptData): string {
           <tr>
             <td>
               <div style="font-size:20px;font-weight:900;letter-spacing:-0.4px;color:#ffffff;">DOCODO</div>
-              <div style="font-size:12px;color:#a1a1aa;margin-top:4px;">Docodo Technologies Private Limited &middot; B2B SaaS Tax Receipt</div>
+              <div style="font-size:12px;color:#a1a1aa;margin-top:4px;">Docodo Technologies &middot; B2B SaaS Tax Receipt</div>
             </td>
             <td align="right" style="vertical-align:top;">
               <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#052e16;color:#4ade80;border:1px solid #166534;font-size:11px;font-weight:700;font-family:monospace;">PAID</span>
