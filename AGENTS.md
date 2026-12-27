@@ -42,8 +42,13 @@ Docodo (`https://www.docodo.in`) is a B2B SaaS Practice OS for Indian clinics, d
 - `npm audit --omit=dev`
 - Note: On Windows, `next build` hits a Turbopack junction error (`os error 80`). Linux CI (GitHub Actions) and Vercel perform authoritative production builds.
 
-## 6. Knowledge Base Index
+## 6. Knowledge Base & Workforce Orientation Index
 - [COMPANY_CHARTER.md](./COMPANY_CHARTER.md)
+- [company/org/ORIENTATION_AND_PLAYBOOK.md](./company/org/ORIENTATION_AND_PLAYBOOK.md) *(mandatory before any role works)*
+- [company/org/DEPARTMENT_RULES_AND_RACI.md](./company/org/DEPARTMENT_RULES_AND_RACI.md) *(strict lane separation)*
+- [company/org/ROLE_CARDS.md](./company/org/ROLE_CARDS.md) *(CEO → Intern DO / DO NOT)*
+- [company/org/EMPLOYEE_ROSTER.md](./company/org/EMPLOYEE_ROSTER.md)
+- [company/operations/OPERATIONS_24X7_FRAMEWORK.md](./company/operations/OPERATIONS_24X7_FRAMEWORK.md)
 - [company/executive/COMPANY_OVERVIEW.md](./company/executive/COMPANY_OVERVIEW.md)
 - [company/engineering/ARCHITECTURE.md](./company/engineering/ARCHITECTURE.md)
 - [company/security/SECURITY_RISK_REGISTER.md](./company/security/SECURITY_RISK_REGISTER.md)
