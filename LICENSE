@@ -1,0 +1,8 @@
+Copyright (c) 2026 Docodo / Ameya Kshirsagar. All rights reserved.
+
+This repository contains proprietary source code and documentation for Docodo.in.
+No permission is granted to copy, modify, redistribute, or use this software for
+commercial purposes without prior written authorization from the copyright holder.
+
+Legacy desktop installer artifacts under `desktop-installer/` remain subject to
+`desktop-installer/LICENSE.txt`.
