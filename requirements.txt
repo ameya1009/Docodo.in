@@ -3,7 +3,7 @@ uvicorn[standard]==0.23.2
 pydantic==2.6.0
 aiofiles==23.2.1
 llama-cpp-python==0.1.72
-gpt4all==1.0.1
+gpt4all==2.8.2
 transformers==4.34.0
 torch==2.2.0
 sentencepiece==0.1.99
