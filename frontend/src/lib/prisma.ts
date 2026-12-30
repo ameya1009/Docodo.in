@@ -105,7 +105,8 @@ export const prisma: PrismaClient & {
                 if (methodName.startsWith("findMany")) return [];
                 if (methodName.startsWith("count")) return 0;
                 if (methodName.startsWith("find")) return null;
-                return null;
+                // Never silently mask write failures when PostgREST lacks this method
+                throw err;
               }
               throw err;
             }

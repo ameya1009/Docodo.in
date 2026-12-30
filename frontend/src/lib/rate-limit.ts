@@ -147,6 +147,7 @@ export async function checkRateLimitAsync(
         ["INCR", redisKey],
         ["PTTL", redisKey],
       ]),
+      signal: AbortSignal.timeout(2500),
     });
 
     if (!res.ok) {
@@ -177,6 +178,7 @@ export async function checkRateLimitAsync(
         headers: {
           Authorization: `Bearer ${redisToken}`,
         },
+        signal: AbortSignal.timeout(2500),
       }).catch(() => {});
       ttl = intervalMs;
     }
