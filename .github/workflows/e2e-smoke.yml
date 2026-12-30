@@ -1,0 +1,109 @@
+name: Docodo E2E Smoke (Playwright)
+
+# Separate from ci.yml so core PR CI (typecheck/lint/vitest/build) stays fast.
+# Runs frontend/e2e/smoke.spec.ts using Chromium against either:
+#   - a dispatched target URL (default: https://www.docodo.in), or
+#   - a freshly built local Next.js server on pull_request touching frontend/**.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Target base URL for smoke tests"
+        required: false
+        type: string
+        default: "https://www.docodo.in"
+  pull_request:
+    branches: [ main ]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/e2e-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-smoke:
+    name: Playwright Mobile & Booking Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Playwright Runner & Chromium
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+
+      - name: Build Next.js (PR local server)
+        if: github.event_name == 'pull_request'
+        run: npm run build
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
+          AUTH_SECRET: "ci-e2e-smoke-secret-32-chars-minimum"
+          NEXTAUTH_SECRET: "ci-e2e-smoke-secret-32-chars-minimum"
+          NEXTAUTH_URL: "http://127.0.0.1:3000"
+          NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_test_placeholder"
+
+      - name: Run Smoke E2E Against Live URL (workflow_dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        run: npx playwright test e2e/smoke.spec.ts
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ inputs.base_url || 'https://www.docodo.in' }}
+
+      - name: Run Smoke E2E Against Local Server (pull_request)
+        if: github.event_name == 'pull_request'
+        run: |
+          npx next start -H 127.0.0.1 -p 3000 > /tmp/next-smoke.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
+          SERVER_READY=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/ > /dev/null 2>&1; then
+              SERVER_READY=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$SERVER_READY" != "1" ]; then
+            echo "Next.js server failed to become ready on http://127.0.0.1:3000 within 30s"
+            cat /tmp/next-smoke.log || true
+            exit 1
+          fi
+
+          PLAYWRIGHT_BASE_URL="http://127.0.0.1:3000" npx playwright test e2e/smoke.spec.ts
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
+          AUTH_SECRET: "ci-e2e-smoke-secret-32-chars-minimum"
+          NEXTAUTH_SECRET: "ci-e2e-smoke-secret-32-chars-minimum"
+          NEXTAUTH_URL: "http://127.0.0.1:3000"
+          NEXT_PUBLIC_RAZORPAY_KEY_ID: "rzp_test_placeholder"
+
+      - name: Upload Playwright Artifacts on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-smoke-artifacts
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

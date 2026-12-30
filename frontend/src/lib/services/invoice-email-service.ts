@@ -29,7 +29,48 @@ export interface InvoiceDetails {
   activationUrl?: string;
 }
 
+let fallbackReceiptSeq = 1000;
+
+function formatInvoiceNumber(seq: bigint | number, date: Date = new Date()): string {
+  const yyyymm = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}`;
+  const numStr = String(seq).padStart(4, "0");
+  return `DOC-INV-${yyyymm}-${numStr}`;
+}
+
+function nextFallbackSeq(): number {
+  fallbackReceiptSeq += 1;
+  return fallbackReceiptSeq;
+}
+
+/**
+ * Fetches the next monotonic receipt number from Postgres sequence `docodo_receipt_seq`
+ * (`DOC-INV-YYYYMM-XXXX`, zero-padded to at least 4 digits).
+ * Falls back deterministically to an in-process monotonic counter if the DB sequence is unavailable.
+ */
+export async function nextSequentialInvoiceNumber(): Promise<string> {
+  const now = new Date();
+  try {
+    const { prisma } = await import("@/lib/prisma");
+    if (prisma && typeof (prisma as any).$queryRaw === "function") {
+      const rows = await (prisma as any).$queryRaw<Array<{ seq: bigint | number | string }>>`
+        SELECT nextval('docodo_receipt_seq')::bigint AS seq
+      `;
+      const rawSeq = Array.isArray(rows) && rows.length > 0 ? rows[0]?.seq : undefined;
+      if (rawSeq !== undefined && rawSeq !== null) {
+        const parsed = BigInt(rawSeq);
+        if (parsed > BigInt(0)) {
+          return formatInvoiceNumber(parsed, now);
+        }
+      }
+    }
+  } catch {
+    // Resilient deterministic fallback when Postgres sequence is unavailable (e.g. offline/test)
+  }
+  return formatInvoiceNumber(nextFallbackSeq(), now);
+}
+
 export function generateInvoiceData(params: {
+  invoiceNumber?: string;
   clientName: string;
   clientEmail: string;
   clientPhone?: string;
@@ -41,14 +82,19 @@ export function generateInvoiceData(params: {
   orderId: string;
   activationUrl?: string;
 }): InvoiceDetails {
-  const timestamp = Date.now();
-  const dateStr = new Date().toLocaleDateString("en-IN", {
+  const now = new Date();
+  const timestamp = now.getTime();
+  const dateStr = now.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  const invoiceNumber = `DOC-INV-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, "0")}-${randomSuffix}`;
+  const explicitInvoiceNumber = params.invoiceNumber?.trim();
+  // Keep sync fallback strictly 4 digits (1001..9999) for backwards-compatible DOC-INV-YYYYMM-XXXX format.
+  // Only advance the fallback counter when no explicit invoiceNumber is provided.
+  const invoiceNumber =
+    explicitInvoiceNumber ||
+    formatInvoiceNumber(((nextFallbackSeq() - 1001) % 9000) + 1001, now);
 
   return {
     invoiceNumber,
