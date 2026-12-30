@@ -47,6 +47,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${unbounded.variable} ${dmSans.variable} ${jetbrainsMono.variable} antialiased`}>
+        <div className="ambient-bg" aria-hidden="true" />
         <OfflineDetector />
         <AuthProvider>
           <LayoutProvider>

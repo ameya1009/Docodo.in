@@ -57,6 +57,12 @@
   --font-body:    'DM Sans', sans-serif;
   --font-mono:    'JetBrains Mono', monospace;
 
+  /* ── 4-Step Type Scale ───────────────────────────── */
+  --text-display: clamp(2rem, 4.2vw, 3.25rem);
+  --text-heading: clamp(1.375rem, 2.2vw, 1.875rem);
+  --text-body:    1rem;
+  --text-meta:    0.75rem;
+
   /* ── Spacing (4px base grid) ─────────────────────── */
   --space-1:   4px;
   --space-2:   8px;
@@ -109,23 +115,26 @@ html {
 }
 
 body {
-  background-color: var(--bg-void);
+  background-color: transparent;
   color: var(--text-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
+  line-height: 1.55;
   overflow-x: hidden;
   max-width: 100vw;
+  position: relative;
 }
 
 /* ── Typography ─────────────────────────────────────── */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
-  font-weight: 900;
-  line-height: 1.05;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
 }
 
 /* ── Lenis Smooth Scroll ────────────────────────────── */
@@ -210,6 +219,102 @@ body::after {
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--border-default);
+}
+
+/* ── Layered Glass Elevation System ─────────────────────── */
+.glass-layer-1 {
+  background: rgba(10, 14, 13, 0.58);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-layer-2 {
+  background: rgba(14, 18, 17, 0.68);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.glass-layer-3 {
+  background: rgba(18, 24, 22, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Site-Wide Ambient Background Lighting ──────────────── */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  background-color: var(--bg-void);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 18% 12%, rgba(16, 185, 129, 0.14), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 85% 18%, rgba(34, 211, 238, 0.09), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 58%, rgba(108, 159, 255, 0.07), transparent 65%),
+    radial-gradient(ellipse 50% 42% at 78% 88%, rgba(16, 185, 129, 0.10), transparent 62%),
+    radial-gradient(ellipse 40% 35% at 12% 85%, rgba(255, 255, 255, 0.045), transparent 60%);
+  transform: translateZ(0);
+}
+
+@keyframes ambient-drift {
+  0%, 100% {
+    opacity: 1;
+    transform: translateZ(0) scale(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: translateZ(0) scale(1.03);
+  }
+}
+
+.ambient-bg::before {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  background: radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.08), transparent 52%);
+  animation: ambient-drift 20s ease-in-out infinite;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-bg::before {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@layer utilities {
+  .text-display {
+    font-size: var(--text-display);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .text-heading {
+    font-size: var(--text-heading);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .text-body {
+    font-size: var(--text-body);
+    line-height: 1.55;
+  }
+  .text-meta {
+    font-size: var(--text-meta);
+    line-height: 1.4;
+  }
 }
 
 /* ── Animations ─────────────────────────────────────────── */

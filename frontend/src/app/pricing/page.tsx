@@ -16,9 +16,9 @@ export const metadata: Metadata = buildPageMetadata(
 
 export default function PricingPage() {
   return (
-    <main className="relative bg-[var(--bg-void)] min-h-screen">
+    <main className="relative bg-transparent min-h-screen">
       <Nav />
-      <div className="pt-20">
+      <div className="pt-24">
         <PricingSection headingTag="h1" />
       </div>
       <CustomerProof />

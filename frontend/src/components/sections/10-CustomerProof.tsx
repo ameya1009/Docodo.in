@@ -9,7 +9,7 @@ import { SOCIAL_PROOF, WHATSAPP_LINK } from "@/lib/constants";
 
 export const CustomerProof = () => {
   return (
-    <section className="py-28 lg:py-36 bg-[var(--bg-void)] relative overflow-hidden">
+    <section className="py-28 lg:py-36 bg-transparent relative overflow-hidden">
       {/* Background Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[450px] bg-emerald-500/[0.04] blur-[160px] pointer-events-none" />
 

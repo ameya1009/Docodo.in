@@ -22,7 +22,7 @@ export const BuiltForLocals = () => {
   };
 
   return (
-    <section id="solutions" className="py-28 lg:py-36 bg-[var(--bg-void)] relative overflow-hidden">
+    <section id="solutions" className="py-28 lg:py-36 bg-transparent relative overflow-hidden">
       {/* Dynamic Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-emerald-500/[0.03] blur-[170px] pointer-events-none" />
 

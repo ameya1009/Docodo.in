@@ -61,22 +61,22 @@ export const WhatsAppDemo = () => {
   }, [messages, isTyping]);
 
   return (
-    <section className="py-24 bg-[var(--bg-void)] relative overflow-hidden">
+    <section className="py-24 bg-transparent relative overflow-hidden">
       {/* Background Glow */}
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-[var(--lime)]/10 blur-[120px] rounded-full -translate-x-1/2 translate-y-1/2" />
+      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-[var(--lime)]/10 blur-[120px] rounded-full -translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
       <div className="container grid lg:grid-cols-2 gap-16 items-center">
         {/* Left Column: Copy */}
         <div>
           <Badge variant="lime" className="mb-6">WhatsApp AI Nurturer · Most Popular</Badge>
-          <h2 className="text-4xl md:text-5xl font-black mb-6 leading-tight">
+          <h2 className="text-heading font-black mb-6">
             Replies at 3am.<br />So you don't have to.
           </h2>
-          <p className="text-[var(--text-secondary)] text-lg mb-8 max-w-xl">
+          <p className="text-[var(--text-secondary)] text-body mb-8 max-w-xl">
             Every lead gets an instant, intelligent reply. Qualified, logged, and followed up. All automatically.
           </p>
 
-          <div className="space-y-4 mb-10">
+          <div className="space-y-4 mb-8">
             {[
               "60-second average first reply",
               "Hinglish + English supported",
@@ -89,7 +89,7 @@ export const WhatsAppDemo = () => {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="flex items-center gap-3 text-[var(--text-primary)] font-medium"
+                className="flex items-center gap-4 text-[var(--text-primary)] font-medium text-body"
               >
                 <CheckCircle2 size={18} className="text-[var(--lime)]" />
                 {feature}
@@ -101,7 +101,7 @@ export const WhatsAppDemo = () => {
             <Button variant="primary" size="lg" className="w-full sm:w-auto">
               Start Free — 50 Credits Included
             </Button>
-            <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-widest font-bold text-center sm:text-left">
+            <div className="text-meta text-[var(--text-muted)] uppercase tracking-widest font-bold text-center sm:text-left">
               No card required · 48-hr setup · Cancel anytime
             </div>
           </div>
@@ -110,12 +110,12 @@ export const WhatsAppDemo = () => {
         {/* Right Column: Phone Simulator */}
         <div className="relative mx-auto lg:ml-auto w-full max-w-[380px]">
           {/* Phone Frame */}
-          <div className="relative border-[8px] border-black rounded-[3rem] bg-black shadow-2xl overflow-hidden aspect-[9/19]">
+          <div className="relative border-[8px] border-black rounded-[3rem] glass-layer-2 overflow-hidden aspect-[9/19]">
             {/* Notch */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/3 h-6 bg-black rounded-b-2xl z-20" />
             
             {/* WhatsApp Header */}
-            <div className="bg-[#128C7E] p-4 pt-8 flex items-center gap-3">
+            <div className="bg-[#128C7E] p-4 pt-8 flex items-center gap-4">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white">
                 <motion.div 
                   animate={{ scale: [1, 1.2, 1] }}
@@ -124,8 +124,8 @@ export const WhatsAppDemo = () => {
                 />
               </div>
               <div>
-                <div className="text-white font-bold text-sm">Docodo AI</div>
-                <div className="text-white/70 text-[10px] flex items-center gap-1">
+                <div className="text-white font-bold text-body">Docodo AI</div>
+                <div className="text-white/70 text-meta flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--lime)]" /> Online
                 </div>
               </div>
@@ -150,7 +150,7 @@ export const WhatsAppDemo = () => {
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
                 placeholder="Type a message..."
-                className="flex-grow bg-[#2a2f32] text-white text-sm py-2 px-4 rounded-full outline-none border border-white/5"
+                className="flex-grow bg-[#2a2f32] text-white text-body py-2 px-4 rounded-full outline-none border border-white/5"
               />
               <button 
                 onClick={handleSend}
@@ -169,8 +169,8 @@ export const WhatsAppDemo = () => {
                   className="absolute inset-0 z-30 bg-black/80 backdrop-blur-sm flex items-center justify-center p-8 text-center"
                 >
                   <div>
-                    <h4 className="text-xl font-bold mb-4">You've seen it in action.</h4>
-                    <p className="text-sm text-[var(--text-secondary)] mb-6">
+                    <h4 className="text-heading font-bold mb-4">You've seen it in action.</h4>
+                    <p className="text-body text-[var(--text-secondary)] mb-6">
                       This bot runs 24/7 on WhatsApp for your business.
                     </p>
                     <Button variant="primary" className="w-full">Set This Up Now</Button>

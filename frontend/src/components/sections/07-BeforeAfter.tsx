@@ -7,7 +7,7 @@ import { BEFORE_AFTER } from "@/lib/constants";
 
 export const BeforeAfter = () => {
   return (
-    <section className="py-28 lg:py-36 bg-[var(--bg-void)] border-y border-[var(--border-subtle)] relative overflow-hidden">
+    <section className="py-28 lg:py-36 bg-transparent border-y border-[var(--border-subtle)] relative overflow-hidden">
       {/* Dynamic ambient backdrop */}
       <div className="absolute top-1/2 left-1/4 w-[500px] h-[500px] bg-red-500/[0.02] blur-[160px] pointer-events-none" />
       <div className="absolute top-1/2 right-1/4 w-[500px] h-[500px] bg-emerald-500/[0.04] blur-[160px] pointer-events-none" />

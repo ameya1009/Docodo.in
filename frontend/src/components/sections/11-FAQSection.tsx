@@ -14,7 +14,7 @@ export const FAQSection = () => {
   };
 
   return (
-    <section id="faq" className="py-28 lg:py-36 bg-[var(--bg-void)] border-t border-[var(--border-subtle)] relative overflow-hidden">
+    <section id="faq" className="py-28 lg:py-36 bg-transparent border-t border-[var(--border-subtle)] relative overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-emerald-500/[0.03] blur-[160px] pointer-events-none" />
 

@@ -15,6 +15,12 @@ const config: Config = {
         body: ["DM Sans", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
+      fontSize: {
+        display: ["clamp(2rem, 4.2vw, 3.25rem)", { lineHeight: "1.08", letterSpacing: "-0.03em" }],
+        heading: ["clamp(1.375rem, 2.2vw, 1.875rem)", { lineHeight: "1.2", letterSpacing: "-0.02em" }],
+        body: ["1rem", { lineHeight: "1.55" }],
+        meta: ["0.75rem", { lineHeight: "1.4" }],
+      },
       colors: {
         void: "var(--bg-void)",
         deep: "var(--bg-deep)",

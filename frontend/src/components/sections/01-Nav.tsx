@@ -21,15 +21,16 @@ export const Nav = () => {
   }, []);
 
   return (
+    <>
     <nav className={cn(
       "fixed top-0 left-0 w-full z-[60] transition-all duration-300",
       scrolled 
-        ? "bg-[var(--bg-void)]/90 backdrop-blur-xl border-b border-[var(--border-subtle)] h-16" 
+        ? "glass-layer-3 border-x-0 border-t-0 border-b border-white/15 h-16" 
         : "bg-transparent h-20"
     )}>
       <div className="container h-full flex items-center justify-between">
         {/* Left: Logo - Illuminating Pure White Bulb Aesthetic */}
-        <Link href="/" className="flex items-center gap-3 group">
+        <Link href="/" className="flex items-center gap-2 group">
           <div className="relative flex items-center justify-center">
             {/* Luminous corona radiating like an incandescent bulb */}
             <span className="absolute -inset-1 rounded-full bg-white/40 blur-md animate-pulse pointer-events-none" />
@@ -40,16 +41,16 @@ export const Nav = () => {
               </div>
             </div>
           </div>
-          <span className="font-display font-black text-2xl tracking-tight text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.9)] group-hover:drop-shadow-[0_0_25px_rgba(255,255,255,1)] transition-all">
+          <span className="font-display font-black text-heading tracking-tight text-white drop-shadow-[0_0_16px_rgba(255,255,255,0.9)] group-hover:drop-shadow-[0_0_25px_rgba(255,255,255,1)] transition-all">
             DOCODO
           </span>
-          <span className="hidden 2xl:inline-block text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.25)] whitespace-nowrap">
+          <span className="hidden 2xl:inline-block text-meta uppercase font-mono font-bold tracking-widest px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.25)] whitespace-nowrap">
             Appointment & Patient-Communication Software
           </span>
         </Link>
 
         {/* Center: Desktop Links */}
-        <div className="hidden lg:flex items-center gap-4 xl:gap-7">
+        <div className="hidden lg:flex items-center gap-4 xl:gap-6">
           {NAVIGATION.map((link) => {
             if (link.label === "Solutions") {
               return (
@@ -67,7 +68,7 @@ export const Nav = () => {
                     onClick={() => setSolutionsOpen((prev) => !prev)}
                     aria-expanded={solutionsOpen}
                     aria-haspopup="true"
-                    className="flex items-center gap-1 text-xs xl:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-2 whitespace-nowrap"
+                    className="flex items-center gap-2 text-meta xl:text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-2 whitespace-nowrap"
                   >
                     {link.label} <ChevronDown size={14} className={cn("transition-transform duration-200", solutionsOpen && "rotate-180")} />
                   </button>
@@ -78,9 +79,9 @@ export const Nav = () => {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 8 }}
-                        className="absolute top-full left-0 w-80 p-3 bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl shadow-2xl grid grid-cols-1 gap-1"
+                        className="absolute top-full left-0 w-80 p-4 glass-layer-3 rounded-2xl grid grid-cols-1 gap-2"
                       >
-                        <div className="px-3 py-1.5 text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                        <div className="px-2 py-2 text-meta font-bold text-[var(--text-muted)] uppercase tracking-wider">
                           By Industry
                         </div>
                         {VERTICALS.map((v) => (
@@ -91,10 +92,10 @@ export const Nav = () => {
                             className="flex items-center justify-between p-2 rounded-xl hover:bg-[var(--bg-elevated)] transition-colors group"
                           >
                             <div>
-                              <p className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--lime)]">{v.name}</p>
-                              <p className="text-[10px] text-[var(--text-muted)] truncate">{v.tagline}</p>
+                              <p className="text-meta font-bold text-[var(--text-primary)] group-hover:text-[var(--lime)]">{v.name}</p>
+                              <p className="text-meta text-[var(--text-muted)] truncate">{v.tagline}</p>
                             </div>
-                            <span className="text-[10px] font-mono text-[var(--lime)] opacity-0 group-hover:opacity-100 transition-opacity">→</span>
+                            <span className="text-meta font-mono text-[var(--lime)] opacity-0 group-hover:opacity-100 transition-opacity">→</span>
                           </Link>
                         ))}
                       </motion.div>
@@ -108,7 +109,7 @@ export const Nav = () => {
               <Link 
                 key={link.label} 
                 href={link.href}
-                className="text-xs xl:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
+                className="text-meta xl:text-body font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
               >
                 {link.label}
               </Link>
@@ -117,8 +118,8 @@ export const Nav = () => {
         </div>
 
         {/* Right: CTAs */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden sm:flex items-center gap-2">
             <Link href="/auth/login">
               <Button variant="secondary" size="sm" className="whitespace-nowrap">Login</Button>
             </Link>
@@ -147,8 +148,9 @@ export const Nav = () => {
           </button>
         </div>
       </div>
+    </nav>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Menu Overlay — rendered outside <nav> so backdrop-filter does not clip fixed inset-0 */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -158,7 +160,7 @@ export const Nav = () => {
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed inset-0 z-[70] bg-[var(--bg-void)]/98 backdrop-blur-2xl lg:hidden overflow-y-auto"
           >
-            <div className="flex flex-col min-h-full p-6 pt-20">
+            <div className="flex flex-col min-h-full p-6 pt-24">
               <div className="flex flex-col gap-4">
                 {NAVIGATION.map((link, i) => (
                   <motion.div
@@ -170,7 +172,7 @@ export const Nav = () => {
                     <Link 
                       href={link.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="font-display font-black text-2xl text-[var(--text-primary)] hover:text-[var(--lime)] transition-colors"
+                      className="font-display font-black text-heading text-[var(--text-primary)] hover:text-[var(--lime)] transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -179,14 +181,14 @@ export const Nav = () => {
               </div>
 
               <div className="my-6 border-t border-[var(--border-subtle)] pt-4">
-                <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2 font-mono">Specialties</p>
+                <p className="text-meta font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2 font-mono">Specialties</p>
                 <div className="grid grid-cols-2 gap-2">
                   {VERTICALS.map((v) => (
                     <Link
                       key={v.slug}
                       href={`/for/${v.slug}`}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="text-xs p-2 rounded-lg bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--lime)] truncate"
+                      className="text-meta p-2 rounded-lg glass-layer-1 text-[var(--text-secondary)] hover:text-[var(--lime)] truncate"
                     >
                       {v.name}
                     </Link>
@@ -194,7 +196,7 @@ export const Nav = () => {
                 </div>
               </div>
 
-              <div className="mt-auto flex flex-col gap-3 pt-6 border-t border-[var(--border-subtle)]">
+              <div className="mt-auto flex flex-col gap-4 pt-6 border-t border-[var(--border-subtle)]">
                 <Link href="/auth/login" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="secondary" size="lg" className="w-full">Doctor / Practice Login</Button>
                 </Link>
@@ -208,6 +210,6 @@ export const Nav = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </>
   );
 };

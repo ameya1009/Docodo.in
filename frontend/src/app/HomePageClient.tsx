@@ -64,7 +64,7 @@ export function HomePageClient() {
   useScrollReveal();
 
   return (
-    <main className="relative bg-[var(--bg-void)] overflow-x-hidden">
+    <main className="relative bg-transparent overflow-x-hidden">
       {/* 1. Header Navigation */}
       <Nav />
 

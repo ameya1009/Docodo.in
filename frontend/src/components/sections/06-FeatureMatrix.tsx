@@ -35,7 +35,7 @@ export const FeatureMatrix = () => {
   };
 
   return (
-    <section id="features" className="py-28 lg:py-36 bg-[var(--bg-void)] relative overflow-hidden">
+    <section id="features" className="py-28 lg:py-36 bg-transparent relative overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-emerald-500/[0.03] blur-[160px] rounded-full pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-[500px] h-[500px] bg-white/[0.02] blur-[150px] rounded-full pointer-events-none" />

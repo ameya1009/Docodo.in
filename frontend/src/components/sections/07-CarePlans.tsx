@@ -26,9 +26,9 @@ export const CarePlans = () => {
   const roiMultiplier = (extraRevenue / planCost).toFixed(1);
 
   return (
-    <section id="care-plans" className="py-24 bg-[var(--bg-void)] relative">
+    <section id="care-plans" className="py-24 bg-transparent relative">
       {/* Top Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[var(--lime)]/10 blur-[100px] rounded-full" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[var(--lime)]/10 blur-[100px] rounded-full pointer-events-none" />
 
       <div className="container">
         <SectionHeading
@@ -41,7 +41,7 @@ export const CarePlans = () => {
 
         {/* Billing Toggle */}
         <div className="flex items-center justify-center gap-4 mb-16">
-          <span className={cn("text-sm font-bold transition-colors", billingCycle === "monthly" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
+          <span className={cn("text-body font-bold transition-colors", billingCycle === "monthly" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
             Monthly
           </span>
           <button 
@@ -54,13 +54,13 @@ export const CarePlans = () => {
             />
           </button>
           <div className="flex items-center gap-2">
-            <span className={cn("text-sm font-bold transition-colors", billingCycle === "annual" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
+            <span className={cn("text-body font-bold transition-colors", billingCycle === "annual" ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
               Annual
             </span>
             <motion.span 
               initial={false}
               animate={{ opacity: billingCycle === "annual" ? 1 : 0.4, scale: billingCycle === "annual" ? 1 : 0.9 }}
-              className="px-2 py-0.5 bg-[var(--lime-ghost)] text-[var(--lime)] text-[10px] font-black uppercase rounded-xs border border-[var(--lime)]/20"
+              className="px-2 py-1 bg-[var(--lime-ghost)] text-[var(--lime)] text-meta font-black uppercase rounded-xs border border-[var(--lime)]/20"
             >
               Save 20%
             </motion.span>
@@ -96,31 +96,31 @@ export const CarePlans = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="p-6 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--radius-lg)]"
+                className="p-6 glass-layer-1 rounded-[var(--radius-lg)]"
               >
-                <div className="flex items-center gap-3 mb-4">
+                <div className="flex items-center gap-4 mb-4">
                   <div className="w-8 h-8 rounded-md bg-[var(--lime-ghost)] text-[var(--lime)] flex items-center justify-center">
                     <Icon size={16} />
                   </div>
-                  <h5 className="font-bold text-sm">{item.label}</h5>
+                  <h5 className="font-bold text-body">{item.label}</h5>
                 </div>
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.text}</p>
+                <p className="text-meta text-[var(--text-secondary)]">{item.text}</p>
               </motion.div>
             );
           })}
         </div>
 
         {/* ROI Calculator */}
-        <div className="max-w-4xl mx-auto p-8 md:p-12 bg-lime-gradient-bg rounded-[var(--radius-xl)] relative overflow-hidden border border-[var(--lime)]/10">
+        <div className="max-w-4xl mx-auto p-8 md:p-12 glass-layer-1 rounded-[var(--radius-xl)] relative overflow-hidden border-[var(--lime)]/10">
           <div className="relative z-10 grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <h4 className="text-2xl font-black mb-6">If we help you close just 2 extra leads/month →</h4>
+              <h4 className="text-heading font-black mb-6">If we help you close just 2 extra leads/month →</h4>
               
               <div className="space-y-8">
                 <div>
                   <div className="flex justify-between mb-4">
-                    <span className="text-sm font-bold text-[var(--text-secondary)]">Average sale value</span>
-                    <span className="text-sm font-bold text-[var(--lime)]">₹{roiSale.toLocaleString()}</span>
+                    <span className="text-body font-bold text-[var(--text-secondary)]">Average sale value</span>
+                    <span className="text-body font-bold text-[var(--lime)]">₹{roiSale.toLocaleString()}</span>
                   </div>
                   <input 
                     type="range" min="2000" max="20000" step="1000" value={roiSale} 
@@ -130,8 +130,8 @@ export const CarePlans = () => {
                 </div>
                 <div>
                   <div className="flex justify-between mb-4">
-                    <span className="text-sm font-bold text-[var(--text-secondary)]">Extra leads per month</span>
-                    <span className="text-sm font-bold text-[var(--lime)]">{roiLeads}</span>
+                    <span className="text-body font-bold text-[var(--text-secondary)]">Extra leads per month</span>
+                    <span className="text-body font-bold text-[var(--lime)]">{roiLeads}</span>
                   </div>
                   <input 
                     type="range" min="1" max="10" step="1" value={roiLeads} 
@@ -142,38 +142,38 @@ export const CarePlans = () => {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center text-center p-8 bg-[var(--bg-void)]/40 backdrop-blur-md rounded-[var(--radius-lg)] border border-white/5">
-              <div className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-[0.2em] mb-4">Extra Revenue</div>
-              <div className="text-5xl font-black text-[var(--lime)] mb-2">₹{extraRevenue.toLocaleString()}</div>
-              <div className="text-sm text-[var(--text-secondary)] mb-6">per month</div>
+            <div className="flex flex-col items-center justify-center text-center p-8 glass-layer-2 rounded-[var(--radius-lg)]">
+              <div className="text-meta font-bold text-[var(--text-muted)] uppercase tracking-[0.2em] mb-4">Extra Revenue</div>
+              <div className="text-display font-black text-[var(--lime)] mb-2">₹{extraRevenue.toLocaleString()}</div>
+              <div className="text-body text-[var(--text-secondary)] mb-6">per month</div>
               
               <div className="w-full h-[1px] bg-white/10 mb-6" />
               
               <div className="grid grid-cols-2 gap-8 w-full">
                 <div>
-                  <div className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mb-1">Plan Cost</div>
-                  <div className="text-lg font-bold">₹{planCost.toLocaleString()}</div>
+                  <div className="text-meta font-bold text-[var(--text-muted)] uppercase tracking-widest mb-2">Plan Cost</div>
+                  <div className="text-heading font-bold">₹{planCost.toLocaleString()}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mb-1">Estimated ROI</div>
-                  <div className="text-lg font-bold text-[var(--lime)]">{roiMultiplier}x</div>
+                  <div className="text-meta font-bold text-[var(--text-muted)] uppercase tracking-widest mb-2">Estimated ROI</div>
+                  <div className="text-heading font-bold text-[var(--lime)]">{roiMultiplier}x</div>
                 </div>
               </div>
             </div>
           </div>
           {/* Subtle background graphics */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--lime)]/5 blur-3xl -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--lime)]/5 blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
         </div>
 
         {/* Tools Strip */}
         <div className="mt-24 pt-12 border-t border-[var(--border-subtle)]">
-          <p className="text-center text-[10px] font-black text-[var(--text-muted)] uppercase tracking-[0.3em] mb-8">Powering your growth with the world's best tech</p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <p className="text-center text-meta font-black text-[var(--text-muted)] uppercase tracking-[0.3em] mb-8">Powering your growth with the world's best tech</p>
+          <div className="flex flex-wrap justify-center gap-4">
             {[
               "WhatsApp Business API", "Botpress", "n8n", "GoHighLevel", "Google Business Profile", 
               "Brevo", "Canva AI", "Razorpay", "Semrush", "Claude AI", "ManyChat", "Opus Clip"
             ].map((tag) => (
-              <span key={tag} className="px-4 py-2 bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] font-bold uppercase tracking-widest rounded-full border border-white/5 hover:border-[var(--lime)]/30 transition-colors cursor-default">
+              <span key={tag} className="px-4 py-2 glass-layer-1 text-[var(--text-muted)] text-meta font-bold uppercase tracking-widest rounded-full hover:border-[var(--lime)]/30 transition-colors cursor-default">
                 {tag}
               </span>
             ))}

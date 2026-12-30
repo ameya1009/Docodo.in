@@ -34,7 +34,7 @@ export const PainPoints = () => {
   };
 
   return (
-    <section className="py-28 lg:py-36 bg-[var(--bg-void)] border-y border-[var(--border-subtle)] relative overflow-hidden">
+    <section className="py-28 lg:py-36 bg-transparent border-y border-[var(--border-subtle)] relative overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-red-500/[0.03] blur-[160px] rounded-full pointer-events-none" />
 
