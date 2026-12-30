@@ -1,7 +1,7 @@
 # Docodo Full LLM & Autonomous Agent Technical Specification
 
 ## Overview
-Docodo (https://docodo.in) provides an autonomous, real-time operating system for Indian healthcare providers and local service businesses.
+Docodo (https://www.docodo.in) provides an autonomous, real-time operating system for Indian healthcare providers and local service businesses.
 
 This full specification outlines the technical contracts, registration protocols, security measures, and API workflows for autonomous artificial intelligence agents, LLM tool-calling engines, and crawler bots.
 
@@ -12,7 +12,7 @@ This full specification outlines the technical contracts, registration protocols
 All automated agents, web assistants, and robotic callers MUST register with the Docodo platform before querying clinical availability or initiating bookings.
 
 ### Step 1: Register Agent
-- **Endpoint**: `POST https://docodo.in/api/ai-agents/register`
+- **Endpoint**: `POST https://www.docodo.in/api/ai-agents/register`
 - **Headers**: `Content-Type: application/json`
 - **Request Body**:
 ```json
@@ -33,7 +33,7 @@ All automated agents, web assistants, and robotic callers MUST register with the
   "modelProvider": "Perplexity / Sonar",
   "agentAccessToken": "docodo_agy_eyJhbGciOiJIUzI1Ni...signature",
   "tokenType": "Bearer",
-  "expiresIn": 31536000,
+  "expiresIn": 604800,
   "scopes": ["read:storefront", "read:services", "read:availability", "book:appointments"],
   "rateLimit": "120 requests / minute",
   "compliance": {
@@ -93,7 +93,7 @@ x-agent-token: docodo_agy_...
 ---
 
 ## 4. Generative Engine Optimization (GEO) & Machine-Readable Data
-Every clinic storefront URL (`https://docodo.in/book/:slug`) exposes:
+Every clinic storefront URL (`https://www.docodo.in/book/:slug`) exposes:
 - Schema.org `MedicalBusiness` / `Dentist` JSON-LD metadata.
 - GeoCoordinates (`latitude`, `longitude`).
 - `openingHoursSpecification`.
@@ -104,5 +104,5 @@ Every clinic storefront URL (`https://docodo.in/book/:slug`) exposes:
 
 ## 5. Privacy & DPDP Compliance
 - Compliant with Digital Personal Data Protection Act (DPDP 2023).
-- Data fiduciary: Docodo Technologies Private Limited.
+- Data fiduciary: Docodo Technologies.
 - Patient health records and contact numbers are strictly scoped to the respective clinic and are not sold or aggregated across third-party ad networks.

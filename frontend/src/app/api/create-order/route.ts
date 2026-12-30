@@ -95,13 +95,26 @@ export async function POST(req: NextRequest) {
     if (contractId) {
       const contract = await prisma.clinicContract.findUnique({
         where: { id: String(contractId) },
-        select: { id: true, setupFeeInr: true },
+        select: { id: true, setupFeeInr: true, status: true, doctorEmail: true },
       }).catch(() => null);
 
       if (!contract) {
         return NextResponse.json(
           { error: "Invalid contractId specified for setup order." },
           { status: 400 }
+        );
+      }
+      if (contract.status === "PAID" || contract.status === "PROVISIONED") {
+        return NextResponse.json(
+          { error: "This contract has already been paid or provisioned." },
+          { status: 409 }
+        );
+      }
+      const callerEmail = String(notes?.customerEmail || body.customerEmail || "").trim().toLowerCase();
+      if (callerEmail && contract.doctorEmail && contract.doctorEmail.trim().toLowerCase() !== callerEmail) {
+        return NextResponse.json(
+          { error: "Customer email does not match contract record." },
+          { status: 403 }
         );
       }
       if (resolvedPlan.id === PLAN_IDS.CONCIERGE && contract.setupFeeInr > 0) {

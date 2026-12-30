@@ -148,7 +148,7 @@ def export_leads_to_excel(
                 item.get("review_evidence", ""),
                 item.get("detected_problem", ""),
                 features_str,
-                item.get("recommended_plan", "Starter ₹999/mo"),
+                item.get("recommended_plan", "Starter ₹1,499/mo"),
                 item.get("source", "google_maps"),
                 item.get("status", "QUALIFIED"),
             ])
@@ -159,7 +159,7 @@ def export_leads_to_excel(
                 item.get("phone", ""),
                 item.get("email", ""),
                 social_str,
-                item.get("recommended_plan", "Starter ₹999/mo"),
+                item.get("recommended_plan", "Starter ₹1,499/mo"),
                 item.get("email_subject", ""),
                 item.get("personalized_email", ""),
                 item.get("whatsapp_link", ""),

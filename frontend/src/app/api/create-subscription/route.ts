@@ -15,7 +15,7 @@ const CreateSubscriptionSchema = z.object({
   acceptanceToken: z.string().optional(),
   businessId: z.string().optional(),
   businessName: z.string().optional().default(""),
-  customerEmail: z.string().optional().default(""),
+  customerEmail: z.string().email("Invalid customer email address").optional().or(z.literal("")),
   customerPhone: z.string().optional().default(""),
   customerName: z.string().optional().default(""),
   totalCount: z.number().int().min(1).max(120).optional().default(120),
@@ -85,14 +85,43 @@ export async function POST(req: NextRequest) {
 
     const expectedRazorpayPlanId =
       data.planId === "growth"
-        ? process.env.RAZORPAY_GROWTH_PLAN_ID || "plan_docodo_growth_3499"
-        : process.env.RAZORPAY_STARTER_PLAN_ID || "plan_docodo_starter_1499";
+        ? process.env.RAZORPAY_GROWTH_PLAN_ID ||
+          (process.env.NODE_ENV !== "production" ? "plan_docodo_growth_3499" : "")
+        : process.env.RAZORPAY_STARTER_PLAN_ID ||
+          (process.env.NODE_ENV !== "production" ? "plan_docodo_starter_1499" : "");
+
+    if (!expectedRazorpayPlanId) {
+      return NextResponse.json(
+        { error: "Razorpay subscription plan ID is not configured on the server" },
+        { status: 500 }
+      );
+    }
 
     if (data.razorpayPlanId && data.razorpayPlanId !== expectedRazorpayPlanId) {
       return NextResponse.json(
         { error: "Invalid razorpayPlanId override" },
         { status: 400 }
       );
+    }
+
+    if (data.contractId) {
+      const contract = await prisma.clinicContract.findUnique({
+        where: { id: data.contractId },
+        select: { id: true, doctorEmail: true, status: true },
+      });
+      if (!contract) {
+        return NextResponse.json(
+          { error: "Invalid contractId specified for subscription" },
+          { status: 400 }
+        );
+      }
+      const callerEmail = (data.customerEmail || session.user.email || "").trim().toLowerCase();
+      if (callerEmail && contract.doctorEmail && contract.doctorEmail.trim().toLowerCase() !== callerEmail) {
+        return NextResponse.json(
+          { error: "Customer email does not match contract record" },
+          { status: 403 }
+        );
+      }
     }
 
     const razorpayPlanId = expectedRazorpayPlanId;

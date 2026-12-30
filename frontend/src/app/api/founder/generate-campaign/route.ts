@@ -8,8 +8,8 @@ const CAMPAIGN_PROMPTS: Record<string, string> = {
   INSTA_REEL_FOUNDER: `You are the lead healthcare marketing strategist for Docodo.in (an AI appointment booking & WhatsApp CRM operating system for Indian doctors, dental clinics, dermatologists, and specialty OPD practices).
 Task: Write a high-converting 30-45s Instagram Reel Script to get clinic owners and doctors to sign up on docodo.in.
 Format:
-1. ⚡ 3s Scroll-Stopping Hook (Visual + Audio) e.g., "If you run a clinic in India and still manage OPD bookings manually on WhatsApp, you're losing ₹40,000 every month to no-shows..."
-2. 💡 Problem Agitation: Double-bookings, missed patient calls during consultations, no automated reminders causing 30% no-shows.
+1. ⚡ 3s Scroll-Stopping Hook (Visual + Audio) e.g., "If you run a clinic in India and still manage OPD bookings manually on WhatsApp, missed calls and double-bookings add up fast..."
+2. 💡 Problem Agitation: Double-bookings, missed patient calls during consultations, and manual follow-ups that lead to avoidable no-shows.
 3. 🚀 The Docodo Solution: 24/7 AI WhatsApp Booking, direct clinic UPI / Pay-at-Clinic settlement with 0% commission, and automated reminder alerts.
 4. 🎯 Clear CTA: "Link in bio to launch your clinic booking page in 15 minutes or DM 'CLINIC' for a free live walkthrough."
 5. 🎵 Trending Audio & Visual B-Roll recommendations.`,
@@ -17,9 +17,9 @@ Format:
   INSTA_CAROUSEL_FOUNDER: `You are the chief content creator for Docodo.in's official Instagram.
 Task: Create a 5-Slide educational carousel blueprint designed to attract Indian doctors and clinic owners.
 Format:
-- Slide 1: High curiosity title (e.g. "5 Reasons Why Indian Clinics Lose ₹50,000/Month (And The 1-Click Fix)")
+- Slide 1: High curiosity title (e.g. "5 Ways Manual Scheduling Costs Indian Clinics Bookings (And The 1-Click Fix)")
 - Slide 2: The "Manual WhatsApp" Trap (Why front-desk manual replies lose evening & weekend patients)
-- Slide 3: The "No-Show" Epidemic (Why automated WhatsApp reminders cut missed OPD slots by 70%)
+- Slide 3: The "No-Show" Problem (Why automated WhatsApp reminders help reduce missed OPD slots)
 - Slide 4: Direct Clinic UPI & 0% Commission (Keep 100% of your consultation fees with zero middleman deductions)
 - Slide 5: The Fix: Launch your automated clinic booking page on Docodo.in in under 15 mins (Link in bio)
 Include caption with 10 viral Indian healthcare growth hashtags (#IndianDoctors #ClinicManagement #DentalClinicIndia #Docodo #HealthcareIndia).`,
@@ -48,12 +48,12 @@ Task: Provide high-converting, empathetic, and persuasive scripts to crush the 4
 1. "We already manage everything fine on paper / WhatsApp": (Show how manual replies lose after-hours night bookings).
 2. "We are not tech-savvy / Staff can't use computers": (Explain it's 100% automated on their existing WhatsApp number with zero tech skills needed).
 3. "₹1,499/₹3,499 per month is too expensive": (Show ROI: saving just ONE missed consultation or dental appointment pays for the entire monthly subscription).
-4. "We already get enough clients through word-of-mouth": (Explain how automated reminder alerts cut 30% no-shows and increase repeat visit frequency).`,
+4. "We already get enough clients through word-of-mouth": (Explain how automated reminder alerts help reduce no-shows and encourage repeat visits).`,
 
   FOLLOWUP_SEQUENCE: `Write a 3-part WhatsApp automated follow-up sequence for Docodo.in leads who asked for info or received a demo link but haven't activated their account yet:
 - Day 1 (24 Hours Later): Quick value check + offering a 5-minute setup call over Google Meet/WhatsApp.
-- Day 3 (72 Hours Later): Social proof / Case study ("How a local studio increased bookings by 42% in 2 weeks with automated WhatsApp reminders").
-- Day 7 (Final Call): Limited-time founder incentive (Free custom domain setup + ₹0 onboarding assistance if activated this week).`,
+- Day 3 (72 Hours Later): Workflow walkthrough ("How automated WhatsApp reminders and a direct booking link save front-desk follow-up time").
+- Day 7 (Final Call): Clear next-step offer (14-day free trial up to 50 bookings, or done-for-you Concierge setup at ₹7,999 one-time).`,
 
   CONTENT_CALENDAR_7DAY: `Create a comprehensive 7-Day High-Engagement Social Media Content Calendar for Docodo.in's official Instagram and LinkedIn pages.
 For each day (Monday to Sunday):

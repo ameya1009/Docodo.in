@@ -16,6 +16,12 @@ export const dynamic = "force-dynamic";
  * with zero-cost multilingual AI fallback, live conversation threads, and human handoff.
  */
 
+function maskPhone(phone?: string | null): string {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length < 4) return "***";
+  return `***${digits.slice(-4)}`;
+}
+
 // 1. GET: Webhook verification handshake with Meta Cloud Graph API
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -32,7 +38,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (mode === "subscribe" && token === verifyToken) {
+  const expectedBuf = Buffer.from(verifyToken, "utf-8");
+  const receivedBuf = Buffer.from(token || "", "utf-8");
+  const tokenMatches =
+    expectedBuf.length === receivedBuf.length &&
+    crypto.timingSafeEqual(expectedBuf, receivedBuf);
+
+  if (mode === "subscribe" && tokenMatches) {
     console.log("[WhatsApp Webhook] Handshake verified successfully");
     return new Response(challenge, { status: 200 });
   }
@@ -82,16 +94,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: "ACK" }, { status: 200 });
     }
 
-    const fromPhone = message.from; // Sender's WhatsApp phone number
-    const messageBody = message.text?.body || message.button?.text || "";
+    const fromPhone = String(message.from || ""); // Sender's WhatsApp phone number
+    const fromDigits = fromPhone.replace(/\D/g, "");
+    const messageBody = String(message.text?.body || message.button?.text || "");
     const messageId = message.id;
-    const receiverPhone = value?.metadata?.display_phone_number?.replace(/[^0-9]/g, "");
+    const receiverPhone = value?.metadata?.display_phone_number?.replace(/[^0-9]/g, "") || "";
 
-    console.log(`[WhatsApp Webhook] Inbound message from ${fromPhone} to ${receiverPhone || "business"}: "${messageBody}"`);
+    if (!messageBody.trim()) {
+      return NextResponse.json({ status: "ACK" }, { status: 200 });
+    }
+
+    console.log(`[WhatsApp Webhook] Inbound message from ${maskPhone(fromPhone)} to ${maskPhone(receiverPhone)} (length=${messageBody.length})`);
 
     // Match business by receiver phone first for multi-tenant isolation
     let business = null;
-    if (receiverPhone) {
+    if (receiverPhone.length >= 10) {
       business = await prisma.business.findFirst({
         where: {
           OR: [
@@ -108,8 +125,19 @@ export async function POST(request: NextRequest) {
     }
 
     if (!business) {
-      console.warn("[WhatsApp Webhook] No registered business matched for receiver phone:", receiverPhone || fromPhone);
+      console.warn(`[WhatsApp Webhook] No registered business matched for receiver phone: ${maskPhone(receiverPhone || fromPhone)}`);
       return NextResponse.json({ status: "UNMATCHED_BUSINESS" }, { status: 200 });
+    }
+
+    // Idempotency guard: skip duplicate Meta webhook retries
+    if (messageId && typeof prisma.whatsAppLog?.findFirst === "function") {
+      const existingLog = await prisma.whatsAppLog.findFirst({
+        where: { businessId: business.id, externalId: messageId },
+        select: { id: true },
+      }).catch(() => null);
+      if (existingLog) {
+        return NextResponse.json({ status: "DUPLICATE_IGNORED" }, { status: 200 });
+      }
     }
 
     // 1. Upsert Conversation Thread
@@ -165,19 +193,21 @@ export async function POST(request: NextRequest) {
       normalizedBody === "OPTOUT";
 
     if (isOptOutRequest) {
-      console.log(`[WhatsApp Webhook] Opt-out requested by ${fromPhone} for business ${business.id}`);
+      console.log(`[WhatsApp Webhook] Opt-out requested by ${maskPhone(fromPhone)} for business ${business.id}`);
 
-      // Mark customer as opted out
-      await prisma.customer.updateMany({
-        where: {
-          businessId: business.id,
-          phone: { contains: fromPhone.slice(-10) },
-        },
-        data: {
-          optedOut: true,
-          optOutAt: new Date(),
-        },
-      });
+      // Mark customer as opted out (require >=10 digits to prevent cross-tenant match)
+      if (fromDigits.length >= 10) {
+        await prisma.customer.updateMany({
+          where: {
+            businessId: business.id,
+            phone: { contains: fromDigits.slice(-10) },
+          },
+          data: {
+            optedOut: true,
+            optOutAt: new Date(),
+          },
+        });
+      }
 
       // Record in OptOutLog audit trail
       await prisma.optOutLog.create({
@@ -221,28 +251,33 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if customer is currently opted-out; if so, halt future automated messages
-    const customer = await prisma.customer.findFirst({
-      where: {
-        businessId: business.id,
-        phone: { contains: fromPhone.slice(-10) },
-      },
-    });
+    const customer =
+      fromDigits.length >= 10
+        ? await prisma.customer.findFirst({
+            where: {
+              businessId: business.id,
+              phone: { contains: fromDigits.slice(-10) },
+            },
+          })
+        : null;
 
     if (customer?.optedOut && normalizedBody !== "START") {
-      console.log(`[WhatsApp Webhook] Customer ${fromPhone} is opted-out. Halting automated messages.`);
+      console.log(`[WhatsApp Webhook] Customer ${maskPhone(fromPhone)} is opted-out. Halting automated messages.`);
       return NextResponse.json({ status: "HALTED_CUSTOMER_OPTED_OUT" }, { status: 200 });
     } else if (customer?.optedOut && normalizedBody === "START") {
       // Re-subscribe if requested
-      await prisma.customer.updateMany({
-        where: {
-          businessId: business.id,
-          phone: { contains: fromPhone.slice(-10) },
-        },
-        data: {
-          optedOut: false,
-          optOutAt: null,
-        },
-      });
+      if (fromDigits.length >= 10) {
+        await prisma.customer.updateMany({
+          where: {
+            businessId: business.id,
+            phone: { contains: fromDigits.slice(-10) },
+          },
+          data: {
+            optedOut: false,
+            optOutAt: null,
+          },
+        });
+      }
       await prisma.conversation.update({
         where: { id: conversation.id },
         data: { isBotPaused: false },

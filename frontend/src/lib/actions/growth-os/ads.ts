@@ -2,7 +2,7 @@
 
 import { adsAgent, ManagedCampaign } from "../../growth-os/agents/AdsAgent";
 import { PlatformSource } from "../../growth-os/adapters/types";
-import { requireFounderOrAdmin } from "./auth-guard";
+import { requireFounderOrAdmin, isUnauthorizedError } from "./auth-guard";
 
 export async function createAdCampaignAction(
   platform: PlatformSource,
@@ -15,8 +15,12 @@ export async function createAdCampaignAction(
     await requireFounderOrAdmin();
     const campaign = adsAgent.createCampaignDraft(platform, objective, businessCategory, city, dailyBudget);
     return { success: true, campaign };
-  } catch (error: any) {
-    return { success: false, error: error?.message || "Failed to create ad campaign" };
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return { success: false, error: "Unauthorized: founder or admin authentication required." };
+    }
+    console.error("[Growth OS Ads] Create draft error:", error);
+    return { success: false, error: "Failed to create ad campaign" };
   }
 }
 
@@ -28,7 +32,11 @@ export async function approveAndLaunchCampaignAction(campaignId: string) {
 
     const launchResult = await adsAgent.launchCampaign(campaignId);
     return { success: launchResult.success, campaign: approved, result: launchResult };
-  } catch (error: any) {
-    return { success: false, error: error?.message || "Campaign launch failed" };
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return { success: false, error: "Unauthorized: founder or admin authentication required." };
+    }
+    console.error("[Growth OS Ads] Launch error:", error);
+    return { success: false, error: "Campaign launch failed" };
   }
 }

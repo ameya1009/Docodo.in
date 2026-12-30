@@ -276,10 +276,18 @@ export async function sendWelcomeWithInvoiceEmail(params: {
   const isGstRegistered = Boolean(process.env.DOCODO_GSTIN?.trim());
   const docLabel = isGstRegistered ? "Tax Invoice" : "Bill of Supply";
 
-  console.log(`[Invoice Email Service] Preparing ${docLabel} ${invoice.invoiceNumber} for ${invoice.clientEmail} (${invoice.planName})`);
+  const maskedEmail = invoice.clientEmail
+    ? (() => {
+        const at = invoice.clientEmail.indexOf("@");
+        if (at <= 0) return "***";
+        return `${invoice.clientEmail.slice(0, Math.min(2, at))}***@${invoice.clientEmail.slice(at + 1)}`;
+      })()
+    : "anonymous";
+
+  console.log(`[Invoice Email Service] Preparing ${docLabel} ${invoice.invoiceNumber} for ${maskedEmail} (${invoice.planName})`);
 
   if (!resend || !invoice.clientEmail) {
-    console.log(`[Invoice Email Service] Dispatched in sandbox mode for ${invoice.clientEmail || "anonymous"} (${docLabel} #${invoice.invoiceNumber})`);
+    console.log(`[Invoice Email Service] Dispatched in sandbox mode for ${maskedEmail} (${docLabel} #${invoice.invoiceNumber})`);
     return {
       success: true,
       sandbox: true,

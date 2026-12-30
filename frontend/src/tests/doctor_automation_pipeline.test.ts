@@ -329,6 +329,11 @@ describe("Docodo Doctor Automation Pipeline Suite", () => {
   describe("3. Split Monthly Maintenance Subscription API", () => {
     it("creates a Razorpay recurring subscription for starter/growth monthly maintenance", async () => {
       mockAuth.mockResolvedValueOnce({ user: { id: "user_1", email: "dr@aundh.in", name: "Dr. Aundh" } } as any);
+      mockPrismaClinicContractFindUnique.mockResolvedValueOnce({
+        id: "contract_1",
+        doctorEmail: "dr@aundh.in",
+        status: "ACCEPTED",
+      });
       mockRazorpaySubscriptionsCreate.mockResolvedValueOnce({
         id: "sub_test_999",
         status: "created",

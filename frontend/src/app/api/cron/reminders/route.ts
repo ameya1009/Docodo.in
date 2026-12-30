@@ -1,4 +1,6 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { DocodoBackendAPI } from "@/lib/api-client";
 import { sendBookingConfirmationEmail } from "@/lib/notifications";
@@ -6,6 +8,16 @@ import { hasFeature } from "@/lib/services/entitlement-service";
 import { FEATURE_KEYS } from "@/lib/plans-config";
 
 export const dynamic = "force-dynamic";
+
+const PAGE_SIZE = 100;
+const MAX_PAGES = 20;
+
+function isValidCronAuth(authHeader: string | null, cronSecret: string | undefined): boolean {
+  if (!cronSecret || !authHeader) return false;
+  const expected = Buffer.from(`Bearer ${cronSecret}`, "utf-8");
+  const received = Buffer.from(authHeader, "utf-8");
+  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
+}
 
 /**
  * Daily Morning Pre-Appointment Reminder Digest Cron Worker
@@ -20,8 +32,8 @@ export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
 
-  // Enforce strict header verification: reject unauthenticated calls even if CRON_SECRET is unset
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+  // Enforce strict timing-safe header verification: reject unauthenticated calls even if CRON_SECRET is unset
+  if (!isValidCronAuth(authHeader, cronSecret)) {
     return NextResponse.json(
       { error: "Unauthorized cron trigger. Valid Bearer CRON_SECRET is required." },
       { status: 401 }
@@ -47,20 +59,31 @@ export async function GET(request: NextRequest) {
 
     const BATCH_SIZE = 10;
 
+    type ReminderBooking = Prisma.BookingGetPayload<{
+      include: { business: true; service: true; customer: true };
+    }>;
+
     // ─── 1. PROCESS 24-HOUR REMINDERS (FOR TOMORROW) ───────────────────────────
-    const upcoming24hBookings = await prisma.booking.findMany({
-      where: {
-        date: tomorrowStr,
-        status: "CONFIRMED",
-        reminderSent: false,
-      },
-      include: {
-        business: true,
-        service: true,
-        customer: true,
-      },
-      take: 100,
-    });
+    const upcoming24hBookings: ReminderBooking[] = [];
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const rows = await prisma.booking.findMany({
+        where: {
+          date: tomorrowStr,
+          status: "CONFIRMED",
+          reminderSent: false,
+        },
+        include: {
+          business: true,
+          service: true,
+          customer: true,
+        },
+        orderBy: { id: "asc" },
+        skip: page * PAGE_SIZE,
+        take: PAGE_SIZE,
+      });
+      upcoming24hBookings.push(...rows);
+      if (rows.length < PAGE_SIZE) break;
+    }
 
     const process24hBooking = async (booking: typeof upcoming24hBookings[number]): Promise<void> => {
       // Gate pre-visit reminders by plan entitlement (Growth / Concierge only)
@@ -94,6 +117,7 @@ export async function GET(request: NextRequest) {
 
       const waContent = `⏰ Reminder: You have an appointment for *${serviceName}* with *${bizName}* tomorrow at *${timeStr}*. Address: ${booking.business.address || booking.business.city || "Clinic premises"}. Reply 'RESCHEDULE' if you need changes.`;
 
+      let waSucceeded = false;
       try {
         await DocodoBackendAPI.dispatchWhatsAppMessage({
           businessId: booking.businessId,
@@ -101,13 +125,15 @@ export async function GET(request: NextRequest) {
           messageType: "REMINDER_24HR",
           customMessage: waContent,
         });
+        waSucceeded = true;
       } catch (waErr) {
         console.warn(`[Cron 24h] WhatsApp reminder warning for ${booking.id}:`, waErr);
       }
 
+      let emailSucceeded = false;
       if (booking.customerEmail) {
         try {
-          await sendBookingConfirmationEmail({
+          const emailRes = await sendBookingConfirmationEmail({
             toEmail: booking.customerEmail,
             customerName: booking.customerName,
             businessName: bizName,
@@ -115,18 +141,23 @@ export async function GET(request: NextRequest) {
             date: booking.date,
             startTime: booking.startTime,
             price: booking.price,
-            paymentMethod: "Pre-appointment Reminder",
+            isReminder: true,
           });
+          emailSucceeded = emailRes?.success !== false;
         } catch (emailErr) {
           console.warn(`[Cron 24h] Email reminder warning for ${booking.id}:`, emailErr);
         }
       }
 
-      await prisma.booking.update({
-        where: { id: booking.id },
-        data: { reminderSent: true },
-      });
-      dispatched24h++;
+      if (waSucceeded || emailSucceeded) {
+        await prisma.booking.update({
+          where: { id: booking.id },
+          data: { reminderSent: true },
+        });
+        dispatched24h++;
+      } else {
+        failedCount++;
+      }
     };
 
     for (let i = 0; i < upcoming24hBookings.length; i += BATCH_SIZE) {
@@ -141,22 +172,33 @@ export async function GET(request: NextRequest) {
     }
 
     // ─── 2. PROCESS MORNING SAME-DAY REMINDER DIGEST (FOR TODAY'S CRON WINDOW) ──
-    const todayConfirmedBookings = await prisma.booking.findMany({
-      where: {
-        date: todayStr,
-        status: "CONFIRMED",
-        reminder2hSent: false,
-      },
-      include: {
-        business: true,
-        service: true,
-        customer: true,
-      },
-      take: 100,
-    });
+    const todayConfirmedBookings: ReminderBooking[] = [];
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const rows = await prisma.booking.findMany({
+        where: {
+          date: todayStr,
+          status: "CONFIRMED",
+          reminder2hSent: false,
+        },
+        include: {
+          business: true,
+          service: true,
+          customer: true,
+        },
+        orderBy: { id: "asc" },
+        skip: page * PAGE_SIZE,
+        take: PAGE_SIZE,
+      });
+      todayConfirmedBookings.push(...rows);
+      if (rows.length < PAGE_SIZE) break;
+    }
 
-    const isTestMode = request.nextUrl.searchParams.get("test") === "true" || process.env.NODE_ENV === "test";
-    const isForce2h = request.nextUrl.searchParams.get("force2h") === "true";
+    const isTestMode =
+      process.env.NODE_ENV !== "production" &&
+      (request.nextUrl.searchParams.get("test") === "true" || process.env.NODE_ENV === "test");
+    const isForce2h =
+      process.env.NODE_ENV !== "production" &&
+      request.nextUrl.searchParams.get("force2h") === "true";
 
     // Filter same-day appointments in the daily morning cron window (07:15–10:00 IST)
     const eligible2hBookings = todayConfirmedBookings.filter((b) => {
@@ -201,6 +243,7 @@ export async function GET(request: NextRequest) {
 
       const waContent = `⏰ Morning Reminder: Your appointment for *${serviceName}* with *${bizName}* is today at *${timeStr}*. Address: ${booking.business.address || booking.business.city || "Clinic premises"}. Please arrive 5 minutes early.`;
 
+      let waSucceeded = false;
       try {
         await DocodoBackendAPI.dispatchWhatsAppMessage({
           businessId: booking.businessId,
@@ -208,15 +251,20 @@ export async function GET(request: NextRequest) {
           messageType: "REMINDER_2HR",
           customMessage: waContent,
         });
+        waSucceeded = true;
       } catch (waErr) {
         console.warn(`[Cron 2h] WhatsApp reminder warning for ${booking.id}:`, waErr);
       }
 
-      await prisma.booking.update({
-        where: { id: booking.id },
-        data: { reminder2hSent: true },
-      });
-      dispatched2h++;
+      if (waSucceeded) {
+        await prisma.booking.update({
+          where: { id: booking.id },
+          data: { reminder2hSent: true },
+        });
+        dispatched2h++;
+      } else {
+        failedCount++;
+      }
     };
 
     for (let i = 0; i < eligible2hBookings.length; i += BATCH_SIZE) {

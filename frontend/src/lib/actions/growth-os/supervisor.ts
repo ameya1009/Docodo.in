@@ -16,7 +16,8 @@ export async function runSupervisorMissionAction(input: SupervisorObjectiveInput
     }
     const plan = await growthSupervisorAgent.executeMission(input);
     return { success: true, plan };
-  } catch (error: any) {
-    return { success: false, error: error?.message || "Supervisor mission execution failed" };
+  } catch (error: unknown) {
+    console.error("[Growth OS Supervisor] Mission error:", error);
+    return { success: false, error: "Supervisor mission execution failed" };
   }
 }

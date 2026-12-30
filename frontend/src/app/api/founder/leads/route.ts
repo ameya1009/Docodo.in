@@ -1,8 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isFounderAuthenticated } from "@/lib/founder-auth";
 import { prisma } from "@/lib/prisma";
+import { PLANS_CONFIG, PLAN_IDS } from "@/lib/plans-config";
 
 export const dynamic = "force-dynamic";
+
+function mapLeadStageToCrmStage(stage?: string): string {
+  if (stage === "PAID_MERCHANT") return "won";
+  if (stage === "CONTACTED") return "contacted";
+  return "discovered";
+}
+
+function mapCrmStageToLeadStage(crmStage?: string | null): string {
+  if (crmStage === "won") return "PAID_MERCHANT";
+  if (crmStage === "contacted") return "CONTACTED";
+  return "NEW_LEAD";
+}
+
+function normalizePhone(phone?: string): string | null {
+  if (!phone) return null;
+  const digits = String(phone).replace(/\D/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : null;
+}
 
 export async function GET() {
   const isAuth = await isFounderAuthenticated();
@@ -11,31 +30,30 @@ export async function GET() {
   }
 
   try {
-    const enquiries = await prisma.enquiry.findMany({
-      include: {
-        business: {
-          select: { name: true, city: true, industry: true },
-        },
-      },
+    const entities = await prisma.leadEntity.findMany({
       orderBy: { createdAt: "desc" },
       take: 50,
     });
 
-    const leads = enquiries.map((e) => ({
-      id: e.id,
-      businessName: e.business?.name || "Independent Lead",
-      ownerName: e.name,
-      phone: e.phone,
-      city: e.business?.city || "Pune",
-      industry: e.business?.industry || "Dental & Medical Clinics",
-      stage: e.status === "BOOKED" ? "PAID_MERCHANT" : e.status === "CONTACTED" ? "CONTACTED" : "NEW_LEAD",
-      expectedMonthly: 3499,
-      notes: e.message || undefined,
-      createdAt: e.createdAt.toISOString(),
-    }));
+    const leads = entities.map((e) => {
+      const meta = (e.metadata && typeof e.metadata === "object" ? e.metadata : {}) as Record<string, unknown>;
+      const rawExpected = Number(meta.expectedMonthly);
+      return {
+        id: e.id,
+        businessName: e.canonicalName,
+        ownerName: typeof meta.ownerName === "string" ? meta.ownerName : typeof meta.doctorName === "string" ? meta.doctorName : e.canonicalName,
+        phone: e.normalizedPhone || "",
+        city: e.city || "Pune",
+        industry: e.industry || "Dental & Medical Clinics",
+        stage: mapCrmStageToLeadStage(e.crmStage),
+        expectedMonthly: Number.isFinite(rawExpected) && rawExpected > 0 ? rawExpected : 0,
+        notes: e.notes || undefined,
+        createdAt: e.createdAt.toISOString(),
+      };
+    });
 
     return NextResponse.json({ leads });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn("[Founder Leads GET] Database query failed:", error);
     return NextResponse.json({ leads: [] });
   }
@@ -49,29 +67,82 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { lead, leads } = body;
+    const items = Array.isArray(body?.leads)
+      ? body.leads
+      : body?.lead
+        ? [body.lead]
+        : [];
 
-    if (lead) {
-      // Find or associate with a business
-      const business = await prisma.business.findFirst({
-        select: { id: true },
+    if (items.length === 0) {
+      return NextResponse.json({ error: "No lead payload provided" }, { status: 400 });
+    }
+
+    let createdCount = 0;
+    let updatedCount = 0;
+    for (const lead of items) {
+      if (!lead || typeof lead !== "object") continue;
+      const canonicalName = String(lead.businessName || lead.ownerName || "New Lead").trim();
+      if (!canonicalName) continue;
+
+      const normalizedPhone = normalizePhone(lead.phone);
+      const city = lead.city ? String(lead.city) : "Pune";
+      const parsedExpected = Number(lead.expectedMonthly);
+      const expectedMonthly =
+        Number.isFinite(parsedExpected) && parsedExpected > 0
+          ? parsedExpected
+          : PLANS_CONFIG[PLAN_IDS.STARTER].price;
+
+      const existing = await prisma.leadEntity.findFirst({
+        where: {
+          OR: [
+            ...(normalizedPhone ? [{ normalizedPhone }] : []),
+            { canonicalName, city },
+          ],
+        },
       });
 
-      if (business) {
-        await prisma.enquiry.create({
+      const incomingMeta = {
+        ownerName: lead.ownerName ? String(lead.ownerName) : canonicalName,
+        expectedMonthly,
+      };
+
+      if (existing) {
+        const existingMeta =
+          existing.metadata && typeof existing.metadata === "object"
+            ? (existing.metadata as Record<string, unknown>)
+            : {};
+        await prisma.leadEntity.update({
+          where: { id: existing.id },
           data: {
-            businessId: business.id,
-            name: lead.ownerName || lead.businessName || "New Lead",
-            phone: lead.phone,
-            message: `[Founder Lead] City: ${lead.city} | Industry: ${lead.industry} | Expected: ₹${lead.expectedMonthly}/mo. Notes: ${lead.notes || "None"}`,
-            status: lead.stage === "PAID_MERCHANT" ? "BOOKED" : lead.stage === "CONTACTED" ? "CONTACTED" : "NEW",
+            canonicalName,
+            normalizedPhone: normalizedPhone || existing.normalizedPhone,
+            city,
+            industry: lead.industry ? String(lead.industry) : existing.industry,
+            crmStage: mapLeadStageToCrmStage(lead.stage),
+            notes: lead.notes !== undefined ? (lead.notes ? String(lead.notes) : null) : existing.notes,
+            metadata: { ...existingMeta, ...incomingMeta },
           },
         });
+        updatedCount += 1;
+      } else {
+        await prisma.leadEntity.create({
+          data: {
+            canonicalName,
+            normalizedPhone,
+            city,
+            industry: lead.industry ? String(lead.industry) : "Dental & Medical Clinics",
+            crmStage: mapLeadStageToCrmStage(lead.stage),
+            primarySource: "founder_crm",
+            notes: lead.notes ? String(lead.notes) : null,
+            metadata: incomingMeta,
+          },
+        });
+        createdCount += 1;
       }
     }
 
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
+    return NextResponse.json({ success: true, created: createdCount, updated: updatedCount });
+  } catch (error: unknown) {
     console.error("[Founder Leads POST] Error persisting lead:", error);
     return NextResponse.json({ error: "Failed to save lead" }, { status: 500 });
   }

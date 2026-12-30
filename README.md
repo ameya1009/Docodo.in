@@ -35,7 +35,7 @@ Docodo.in/
 │       │   ├── growth-os/        # Omnichannel discovery & content studio (with Simulation Mode)
 │       │   ├── prisma.ts         # Resilient PostgreSQL pool with @prisma/adapter-pg
 │       │   └── razorpay.ts       # Razorpay platform integration
-│       └── tests/                # 44 Vitest test files (445 unit & integration tests)
+│       └── tests/                # 46 Vitest test files (484 unit & integration tests)
 ├── ak/                           # Python assistant core & UI utilities
 ├── tests/                        # Python test suite for assistant modules
 ├── supabase/                     # PostgreSQL / RLS SQL migrations
@@ -100,13 +100,13 @@ cd frontend
 npx prisma db push
 npm run dev
 ```
-Open [https://docodo.in](https://docodo.in) in your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
 ## 🧪 Verification & Test Suite
 
-Run the full automated Vitest test suite (44 test files, 445 tests):
+Run the full automated Vitest test suite (46 test files, 484 tests):
 ```bash
 cd frontend
 npm test

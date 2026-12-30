@@ -170,17 +170,31 @@ export async function POST(req: NextRequest) {
         try {
           const { db } = await import("@/lib/supabase-db");
           await db.customer.upsert({
-            where: { id: targetBooking.customerId },
+            where: {
+              businessId_phone: {
+                businessId: targetBooking.businessId,
+                phone: targetBooking.customerPhone,
+              },
+            },
             update: { lifetimeValue: { increment: targetBooking.price } },
-            create: {},
+            create: {
+              businessId: targetBooking.businessId,
+              name: targetBooking.customerName,
+              phone: targetBooking.customerPhone,
+              email: targetBooking.customerEmail || null,
+              lifetimeValue: targetBooking.price,
+            },
           });
-        } catch {}
+        } catch (sbCustErr) {
+          console.warn("[Razorpay Verify] Supabase customer LTV sync failed:", sbCustErr);
+        }
       }
 
       // Send transactional booking confirmation email if customerEmail exists
       if (updatedBooking.customerEmail) {
-        import("@/lib/notifications").then(({ sendBookingConfirmationEmail, sendAdminNotification }) => {
-          sendBookingConfirmationEmail({
+        try {
+          const { sendBookingConfirmationEmail, sendAdminNotification } = await import("@/lib/notifications");
+          await sendBookingConfirmationEmail({
             toEmail: updatedBooking.customerEmail!,
             customerName: updatedBooking.customerName,
             businessName: updatedBooking.business.name,
@@ -191,13 +205,15 @@ export async function POST(req: NextRequest) {
             paymentMethod: "Razorpay (Online)",
           }).catch((err) => console.warn("[Email Notification] Failed:", err));
 
-          sendAdminNotification("PAYMENT", {
+          await sendAdminNotification("PAYMENT", {
             amount: updatedBooking.price,
             customerName: updatedBooking.customerName,
             business: updatedBooking.business.name,
             paymentId: razorpay_payment_id,
           }).catch((err) => console.warn("[Admin Notification] Failed:", err));
-        });
+        } catch (notifyErr) {
+          console.warn("[Razorpay Verify] Notification dispatch failed:", notifyErr);
+        }
       }
 
       revalidatePath(`/book/${updatedBooking.business.slug}`);
@@ -509,15 +525,18 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        import("@/lib/notifications").then(({ sendAdminNotification }) => {
-          sendAdminNotification("PAYMENT", {
+        try {
+          const { sendAdminNotification } = await import("@/lib/notifications");
+          await sendAdminNotification("PAYMENT", {
             type: isDoneForYou ? "DONE_FOR_YOU_SETUP_PURCHASE" : "SAAS_PLAN_PURCHASE",
             plan: isDoneForYou ? `DONE_FOR_YOU_ONBOARDING (₹${expectedSetupFeeInr})` : normalizedPlan,
             userId: userId || "guest",
             paymentId: razorpay_payment_id,
             orderId: finalOrderId,
-          }).catch(() => null);
-        });
+          });
+        } catch (adminErr) {
+          console.warn("[Razorpay Verify] Admin notification failed:", adminErr);
+        }
 
         revalidatePath("/dashboard");
         revalidatePath("/dashboard/usage");

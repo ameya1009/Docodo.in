@@ -407,9 +407,9 @@ def _deterministic_classify(clinic: Dict[str, Any], pain_points: List[Dict[str, 
 
     # Choose recommended plan
     if any(f in matched_features for f in ["Multi-Staff Round-Robin Allocation", "Automated Google Review Collection", "Automated 24h WhatsApp Reminders"]):
-        plan = "Growth ₹2,499/mo + Setup ₹4,999"
+        plan = "Growth ₹3,499/mo + Setup ₹7,999"
     else:
-        plan = "Starter ₹999/mo + Setup ₹4,999"
+        plan = "Starter ₹1,499/mo + Setup ₹7,999"
 
     return {
         "is_docodo_solvable": True,
@@ -491,17 +491,17 @@ def classify_lead_one_by_one(
     problem = classification.get("detected_problem", "appointment & reception delays")
     features = classification.get("matched_docodo_features") or []
     features_str = ", ".join(features) if features else "online booking & WhatsApp automation"
-    plan = classification.get("recommended_plan", "Starter ₹999/mo + Setup ₹4,999")
+    plan = classification.get("recommended_plan", "Starter ₹1,499/mo + Setup ₹7,999")
     reviews_evidence = " | ".join(clinic.get("reviews_1_to_3_star") or [])
 
     email_subject = f"Quick fix for {clinic_name}: {features[0] if features else 'Zero-Commission Clinic Booking'}"
     personalized_email = (
         f"Hi {doctor_name},\n\n"
         f"We noticed patient feedback for {clinic_name} mentioning: \"{problem}\".\n\n"
-        f"Docodo.in helps clinics in {clinic.get('city', 'India')} solve this in 48 hours with:\n"
+        f"Docodo.in helps clinics in {clinic.get('city', 'India')} solve this quickly with:\n"
         f"- {features_str}\n"
         f"- 0% commission direct clinic UPI settlement (patients pay you directly)\n\n"
-        f"Recommended setup: {plan} (or try our free Pilot up to 50 bookings/month).\n"
+        f"Recommended setup: {plan} (or try our 14-day free trial, up to 50 bookings).\n"
         f"Would you like a 10-minute demo this week? Just reply to this email or message us on WhatsApp.\n\n"
         f"Best regards,\nAmeya Kshirsagar\nFounder, Docodo.in"
     )

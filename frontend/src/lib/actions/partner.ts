@@ -76,8 +76,8 @@ export async function registerPartner(input: RegisterPartnerInput) {
         commissionRate: partner.commissionRate,
       },
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("[Partner Registration Error]", err);
-    throw new Error(err.message || "Failed to register partner account. Please try again.");
+    throw new Error("Failed to register partner account. Please try again.");
   }
 }

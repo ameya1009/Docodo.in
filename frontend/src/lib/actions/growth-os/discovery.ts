@@ -3,7 +3,7 @@
 import { omnichannelDiscoveryAgent } from "../../growth-os/agents/OmnichannelDiscoveryAgent";
 import { entityResolutionAgent } from "../../growth-os/agents/EntityResolutionAgent";
 import { DiscoveryQuery, PlatformSource } from "../../growth-os/adapters/types";
-import { requireFounderOrAdmin } from "./auth-guard";
+import { requireFounderOrAdmin, isUnauthorizedError } from "./auth-guard";
 
 export async function runDiscoveryAction(
   query: DiscoveryQuery,
@@ -21,10 +21,19 @@ export async function runDiscoveryAction(
       leads: resolvedLeads,
       progress,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return {
+        success: false,
+        error: "Unauthorized: founder or admin authentication required.",
+        leads: [],
+        progress: [],
+      };
+    }
+    console.error("[Growth OS Discovery] Error:", error);
     return {
       success: false,
-      error: error?.message || "Discovery action failed",
+      error: "Discovery action failed",
       leads: [],
       progress: [],
     };

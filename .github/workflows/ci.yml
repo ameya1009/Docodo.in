@@ -34,6 +34,11 @@ jobs:
         env:
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
 
+      - name: Validate Prisma Schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/docodo"
+
       - name: Security Audit (npm audit)
         run: npm audit --omit=dev --audit-level=high
 

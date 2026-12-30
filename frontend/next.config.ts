@@ -1,9 +1,16 @@
 import type { NextConfig } from "next";
 
+const allowedOrigins = [
+  "docodo.in",
+  "www.docodo.in",
+  "*.docodo.in",
+  ...(process.env.VERCEL_URL ? [process.env.VERCEL_URL] : []),
+];
+
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
-      allowedOrigins: ["docodo.in", "*.docodo.in", "*.vercel.app"],
+      allowedOrigins,
     },
   },
   images: {
@@ -42,9 +49,14 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const scriptSrc =
+      process.env.NODE_ENV !== "production"
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://*.razorpay.com"
+        : "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://*.razorpay.com";
+
     const baseCsp = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://*.razorpay.com",
+      scriptSrc,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https://*.googleusercontent.com https://*.supabase.co https://*.razorpay.com",

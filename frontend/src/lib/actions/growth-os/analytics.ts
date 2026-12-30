@@ -1,7 +1,7 @@
 "use server";
 
 import { adapterRegistry } from "../../growth-os/adapters/AdapterRegistry";
-import { requireFounderOrAdmin } from "./auth-guard";
+import { requireFounderOrAdmin, isUnauthorizedError } from "./auth-guard";
 
 export async function getOmnichannelAnalyticsAction() {
   try {
@@ -17,7 +17,11 @@ export async function getOmnichannelAnalyticsAction() {
     }
 
     return { success: true, metrics };
-  } catch (error: any) {
-    return { success: false, error: error?.message || "Failed to fetch analytics" };
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return { success: false, error: "Unauthorized: founder or admin authentication required." };
+    }
+    console.error("[Growth OS Analytics] Error:", error);
+    return { success: false, error: "Failed to fetch analytics" };
   }
 }

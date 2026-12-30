@@ -6,6 +6,7 @@ import { db } from "@/lib/supabase-db";
 import { AuthError } from "next-auth";
 import { SignUpSchema, LoginSchema, ResetPasswordSchema } from "@/lib/validations/auth";
 import { sanitizeEmail } from "@/lib/engines/auth-engine";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 function isNextRedirect(error: any): boolean {
   return (
@@ -31,6 +32,14 @@ export async function signUpAction(formData: FormData) {
 
   const { name, password } = parsed.data;
   const email = sanitizeEmail(parsed.data.email);
+
+  const rateLimit = await checkRateLimitAsync(`signup:${email}`, {
+    maxTokens: 5,
+    intervalMs: 15 * 60 * 1000,
+  });
+  if (!rateLimit.allowed) {
+    return { error: "Too many sign-up attempts. Please try again later." };
+  }
 
   let exists = null;
   try {
@@ -128,7 +137,8 @@ export async function loginAction(formData: FormData) {
           return { error: "Authentication failed. Please verify your credentials and try again." };
       }
     }
-    return { error: err?.message || "An unexpected error occurred during login." };
+    console.error("[LoginAction] Unexpected error:", err);
+    return { error: "An unexpected error occurred during login." };
   }
 }
 
@@ -150,6 +160,14 @@ export async function requestPasswordResetAction(formData: FormData) {
   }
 
   const email = sanitizeEmail(parsed.data.email);
+
+  const rateLimit = await checkRateLimitAsync(`pw_reset:${email}`, {
+    maxTokens: 5,
+    intervalMs: 15 * 60 * 1000,
+  });
+  if (!rateLimit.allowed) {
+    return { error: "Too many password reset requests. Please try again later." };
+  }
 
   try {
     let user = null;
@@ -201,7 +219,7 @@ export async function requestPasswordResetAction(formData: FormData) {
           html,
         }).catch((err) => console.error("[Password Reset] Resend email failed:", err));
       } else {
-        console.warn("[Password Reset] RESEND_API_KEY not configured — email logged in sandbox mode. Reset URL:", resetUrl);
+        console.warn("[Password Reset] RESEND_API_KEY not configured — sandbox mode enabled (reset link suppressed from logs).");
       }
     }
 

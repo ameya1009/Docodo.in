@@ -2,7 +2,7 @@
 
 import { outreachAgent, OutreachMode } from "../../growth-os/agents/OutreachAgent";
 import { CanonicalLead } from "../../growth-os/agents/types";
-import { requireFounderOrAdmin } from "./auth-guard";
+import { requireFounderOrAdmin, isUnauthorizedError } from "./auth-guard";
 
 export async function createOutreachDraftAction(
   lead: CanonicalLead,
@@ -13,8 +13,12 @@ export async function createOutreachDraftAction(
     await requireFounderOrAdmin();
     const draft = outreachAgent.generatePersonalizedDraft(lead, channel, mode);
     return { success: true, draft };
-  } catch (error: any) {
-    return { success: false, error: error?.message || "Failed to create draft" };
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return { success: false, error: "Unauthorized: founder or admin authentication required." };
+    }
+    console.error("[Growth OS Outreach] Create draft error:", error);
+    return { success: false, error: "Failed to create draft" };
   }
 }
 
@@ -24,8 +28,12 @@ export async function approveOutreachDraftAction(draftId: string) {
     const draft = outreachAgent.approveDraft(draftId);
     if (!draft) return { success: false, error: "Draft not found or already processed" };
     return { success: true, draft };
-  } catch (error: any) {
-    return { success: false, error: error?.message || "Approval failed" };
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return { success: false, error: "Unauthorized: founder or admin authentication required." };
+    }
+    console.error("[Growth OS Outreach] Approve draft error:", error);
+    return { success: false, error: "Approval failed" };
   }
 }
 
@@ -34,8 +42,12 @@ export async function dispatchOutreachAction(draftId: string) {
     await requireFounderOrAdmin();
     const result = await outreachAgent.dispatchOutreach(draftId);
     return result;
-  } catch (error: any) {
-    return { success: false, status: "FAILED" as const, error: error?.message || "Outreach dispatch failed" };
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return { success: false, status: "FAILED" as const, error: "Unauthorized: founder or admin authentication required." };
+    }
+    console.error("[Growth OS Outreach] Dispatch error:", error);
+    return { success: false, status: "FAILED" as const, error: "Outreach dispatch failed" };
   }
 }
 
@@ -44,7 +56,11 @@ export async function getOutreachDraftsAction() {
     await requireFounderOrAdmin();
     const drafts = outreachAgent.getDrafts();
     return { success: true, drafts };
-  } catch (error: any) {
-    return { success: false, drafts: [], error: error?.message || "Failed to fetch drafts" };
+  } catch (error: unknown) {
+    if (isUnauthorizedError(error)) {
+      return { success: false, drafts: [], error: "Unauthorized: founder or admin authentication required." };
+    }
+    console.error("[Growth OS Outreach] Fetch drafts error:", error);
+    return { success: false, drafts: [], error: "Failed to fetch drafts" };
   }
 }

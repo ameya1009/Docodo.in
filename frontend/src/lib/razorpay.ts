@@ -2,7 +2,8 @@ import Razorpay from "razorpay";
 
 function isPlaceholderOrEmpty(value: string): boolean {
   const trimmed = value.trim();
-  return !trimmed || trimmed.toLowerCase().includes("placeholder");
+  const lower = trimmed.toLowerCase();
+  return !trimmed || lower.includes("placeholder") || lower.includes("dummy");
 }
 
 /**

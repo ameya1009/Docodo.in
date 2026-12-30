@@ -4,7 +4,7 @@
 
 If you discover a security vulnerability in **Docodo.in**, please **do not** open a public issue or disclose it publicly.
 
-Report it privately via GitHub Security Advisories or email `ameyakshirsagar02@gmail.com` with:
+Report it privately via GitHub Security Advisories or email `ameyakshirsagar@docodo.in` with:
 
 - Affected route, API endpoint, or file path
 - Minimal reproduction steps or proof of concept

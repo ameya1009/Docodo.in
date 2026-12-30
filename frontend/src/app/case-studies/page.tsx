@@ -7,7 +7,7 @@ import { Footer } from "@/components/sections/13-Footer";
 
 export const metadata: Metadata = buildPageMetadata(
   "Clinical Case Studies & Pilot Results",
-  "See how Indian outpatient clinics and doctors in Pune and Mumbai use Docodo for 0% commission direct bookings, automated WhatsApp tokens, and zero no-shows.",
+  "See how Indian outpatient clinics and doctors in Pune and Mumbai use Docodo for 0% commission direct bookings, automated WhatsApp tokens, and automated reminders.",
   "/case-studies"
 );
 

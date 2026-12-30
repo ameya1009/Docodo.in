@@ -73,7 +73,7 @@ export class ProductCatalogAgent {
         targetBusinessSize: ["solo", "small_team", "multi_branch"],
         problemsSolved: [
           "Manual DM/WhatsApp reply delays causing lost customers",
-          "After-hours inquiries going unanswered (40%+ of demand)",
+          "After-hours inquiries going unanswered when staff are offline",
           "Double-booking and scheduling confusion",
         ],
         features: ["Smart slot suggestions", "Automatic reminder triggers", "1-click human takeover", "Custom service menu integration"],
@@ -82,15 +82,13 @@ export class ProductCatalogAgent {
         eligibility: ["Active WhatsApp Business number", "Defined service menu with prices"],
         upsellRelationships: ["prod_review_seo", "prod_growth_bundle"],
         crossSellRelationships: ["prod_crm_nurture"],
-        proofPoints: ["Average 18% lift in confirmed bookings within 14 days", "Response time reduced from 4.2 hours to 4 seconds"],
-        caseStudies: [
-          { businessType: "Baner Hair Salon", result: "38 extra bookings in month 1 from night-time inquiries", metric: "+₹76,000 revenue" },
-        ],
+        proofPoints: ["Responds immediately to patient FAQs and booking inquiries 24/7", "Hands off complex queries cleanly to clinic staff"],
+        caseStudies: [],
         faqs: [
           { question: "Can our staff take over when needed?", answer: "Yes! Staff can reply anytime in the WhatsApp chat; the AI detects human messages and pauses automatically." },
         ],
         salesArguments: [
-          "42% of customer inquiries arrive after 7 PM when staff is offline. Docodo ensures zero revenue leaks.",
+          "Captures after-hours inquiries when staff are offline so prospective patients can book directly instead of waiting until morning.",
         ],
         objections: [
           { objection: "Our customers prefer talking to real people.", rebuttal: "Docodo handles the repetitive slot checks instantly so your staff can focus 100% on providing great customer service in person." },

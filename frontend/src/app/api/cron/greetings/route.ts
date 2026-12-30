@@ -97,9 +97,11 @@ export async function GET(req: NextRequest) {
           const birthdayCustomers = customers.filter((c) => {
             if ((c as any).optedOut) return false;
             const text = `${c.notes || ""} ${c.tags || ""}`.toLowerCase();
-            const hasBdayWord = /dob|birthday|bday|birth|janm/i.test(text);
-            const hasDateMatch = patterns.some((p) => text.includes(p));
-            return (hasBdayWord && hasDateMatch) || (text.includes("dob:") && patterns.some((p) => text.includes(p)));
+            return patterns.some((p) => {
+              const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const anchoredRegex = new RegExp(`(?:dob|birthday|bday|birth|janm)\\s*[:\\-]?\\s*(?:\\d{4}[-/])?${escaped}(?:[-/]\\d{2,4})?\\b`, "i");
+              return anchoredRegex.test(text);
+            });
           });
 
           for (const c of birthdayCustomers) {
@@ -135,22 +137,26 @@ export async function GET(req: NextRequest) {
             });
 
             // If email is available, dispatch via Resend
+            let dispatched = false;
             if (c.email && process.env.RESEND_API_KEY) {
               try {
                 const { Resend } = await import("resend");
                 const resendClient = new Resend(process.env.RESEND_API_KEY);
-                await resendClient.emails.send({
+                const emailRes = await resendClient.emails.send({
                   from: "Docodo Care Team <greetings@docodo.in>",
                   to: [c.email],
                   subject: `Happy Birthday from ${biz.name}! 🎂🎉`,
                   text: msg,
                 });
+                if (!(emailRes as any)?.error) {
+                  dispatched = true;
+                }
               } catch (e) {
                 console.warn("[Birthday Dispatch] Email warning:", e);
               }
             }
 
-            // Record greeting dispatch to prevent duplicate same-day sends
+            // Record greeting dispatch to prevent duplicate same-day sends (SENT only when dispatched)
             try {
               if (typeof prisma.whatsAppLog?.create === "function") {
                 await prisma.whatsAppLog.create({
@@ -159,7 +165,7 @@ export async function GET(req: NextRequest) {
                     recipient: recipientKey,
                     messageType: "GREETING",
                     content: msg,
-                    status: "SENT",
+                    status: dispatched ? "SENT" : "QUEUED",
                   },
                 });
               }

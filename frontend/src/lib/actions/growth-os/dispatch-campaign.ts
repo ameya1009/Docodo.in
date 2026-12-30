@@ -69,8 +69,9 @@ export async function dispatchPuneClinicsBatchAction(
       }
 
       draft.status = "SENT";
-    } catch (err: any) {
-      errors.push(`Failed for ${draft.clinicName}: ${err?.message}`);
+    } catch (err: unknown) {
+      console.error(`[Dispatch Campaign] Failed for ${draft.clinicName}:`, err);
+      errors.push(`Failed for ${draft.clinicName}`);
     }
   }
 

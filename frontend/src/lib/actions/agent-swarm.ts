@@ -21,8 +21,8 @@ export async function triggerGrowthAgent(
 
     const result = await runAutonomousGrowthAgent(req);
     return { success: true, data: result };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("[Agent Swarm Action Error]", err);
-    return { success: false, error: err?.message || "Failed to run agent job" };
+    return { success: false, error: "Failed to run agent job" };
   }
 }

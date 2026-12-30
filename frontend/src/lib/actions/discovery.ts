@@ -36,8 +36,9 @@ export async function discoverBusinessAction(rawInput: unknown): Promise<Discove
 
     const profile = synthesizeBusinessProfile(parsed);
     return { success: true, profile };
-  } catch (err: any) {
-    return { success: false, error: err.message || "Failed to analyze business details." };
+  } catch (err: unknown) {
+    console.error("[Discovery Action Error]", err);
+    return { success: false, error: "Failed to analyze business details." };
   }
 }
 
@@ -220,7 +221,8 @@ export async function confirmDiscoveredBusinessAction(
     revalidatePath("/dashboard");
     revalidatePath(`/book/${finalSlug}`);
     return { success: true, slug: finalSlug };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Failed to finalize business activation." };
+  } catch (error: unknown) {
+    console.error("[Confirm Discovered Business Error]", error);
+    return { success: false, error: "Failed to finalize business activation." };
   }
 }

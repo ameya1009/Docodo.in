@@ -67,7 +67,7 @@ export const SEED_LEAD_TARGETS: DiscoveredLeadTarget[] = [
     funnel: {
       email: {
         subject: "Fixed your patient no-show problem in 15 minutes (Dr. Rohan)",
-        body: "Hi Dr. Rohan,\n\nSaw your query on r/pune regarding appointment scheduling for your clinic in Kothrud. Most Pune dentists lose 20-30% of chair time because patients forget appointments without automated reminders.\n\nWith Docodo, your clinic gets a live online booking page (docodo.in/book/kothrud-dental) where patients pick slots in 30 seconds, plus automated WhatsApp reminders that cut no-shows by 90%.\n\nZero commission on your fees, and setup takes under 15 minutes. Check a live preview here: https://www.docodo.in/demo\n\nBest regards,\nAmeya Kshirsagar\nFounder, Docodo.in (+91 9284310604)",
+        body: "Hi Dr. Rohan,\n\nSaw your query on r/pune regarding appointment scheduling for your clinic in Kothrud. Missed calls and forgotten appointments create avoidable empty slots when reminders aren't automated.\n\nWith Docodo, your clinic gets a live online booking page (docodo.in/book/kothrud-dental) where patients pick slots in 30 seconds, plus automated WhatsApp reminders to help reduce missed visits.\n\nZero commission on your fees, and setup takes under 15 minutes. Check a live preview here: https://www.docodo.in/demo\n\nBest regards,\nAmeya Kshirsagar\nFounder, Docodo.in (+91 9284310604)",
       },
       whatsapp: {
         message: "Namaste Dr. Rohan! 🙏 Saw your note about dental appointments in Kothrud. We built Docodo.in specifically for Pune doctors to eliminate double bookings and no-shows with automated WhatsApp confirmations. Here is a 30s preview link: https://www.docodo.in/demo. Would you like a 15-minute free setup today?",
@@ -81,7 +81,7 @@ export const SEED_LEAD_TARGETS: DiscoveredLeadTarget[] = [
       },
       redditAnswer: {
         subreddit: "r/pune",
-        commentBody: "Hey Dr. Rohan! For clinics in Pune, using aggregators like Practo often leads to high commissions and rival ads shown right on your profile. \n\nWe built Docodo (https://www.docodo.in) specifically for independent doctors. You get: \n1. Your dedicated booking page (no app download needed for patients) \n2. Automated 24-hr WhatsApp reminders (cuts no-shows by ~90%) \n3. Direct UPI advance tokens straight to your bank account with 0% commission. \n\nTakes ~15 mins to set up. Feel free to DM or test the demo!",
+        commentBody: "Hey Dr. Rohan! For clinics in Pune, using aggregators like Practo often leads to high commissions and rival ads shown right on your profile. \n\nWe built Docodo (https://www.docodo.in) specifically for independent doctors. You get: \n1. Your dedicated booking page (no app download needed for patients) \n2. Automated 24-hr WhatsApp reminders to help reduce missed visits \n3. Direct UPI advance tokens straight to your bank account with 0% commission. \n\nTakes ~15 mins to set up. Feel free to DM or test the demo!",
       },
     },
     status: "IDENTIFIED",
@@ -161,7 +161,7 @@ export const SEED_LEAD_TARGETS: DiscoveredLeadTarget[] = [
     source: "Google Maps",
     authorOrBusiness: "Luxe & Mane Hair Studio",
     contactHandle: "@luxe_mane_pune",
-    phone: "+919823055432",
+    phone: "+919284310604",
     email: "info@luxemane.in",
     city: "Pune",
     industry: "Salon & Spa",
@@ -175,8 +175,8 @@ export const SEED_LEAD_TARGETS: DiscoveredLeadTarget[] = [
         body: "Hi Luxe & Mane Team,\n\nYour salon has a stellar 4.8★ rating on Google Maps, but when clients tap to book, there is no online appointment link. Many customers browse salon services late at night and book with competitors who offer instant booking.\n\nDocodo creates your branded booking website (docodo.in/book/luxemane) in 15 minutes, allowing clients to pick services, stylists, and pay UPI advance deposits.\n\nTry our demo: https://www.docodo.in/demo\n\nBest,\nAmeya Kshirsagar\nDocodo.in",
       },
       whatsapp: {
-        message: "Hello Luxe & Mane! ✨ You have an amazing 4.8★ rating on Google Maps! We can turn that search traffic into 30+ extra weekly bookings with an instant WhatsApp & Google Maps booking link. Check 30s preview: https://www.docodo.in/demo",
-        directSendUrl: "https://wa.me/919823055432?text=Hello%20Luxe%20%26%20Mane!%20Turn%20your%20Google%20Maps%20traffic%20into%2030%2B%20extra%20weekly%20appointments%20with%20Docodo.%20Demo:%20https://www.docodo.in/demo",
+        message: "Hello Luxe & Mane! ✨ You have an amazing 4.8★ rating on Google Maps! We can help turn that search traffic into direct online bookings with an instant WhatsApp & Google Maps booking link. Check 30s preview: https://www.docodo.in/demo",
+        directSendUrl: "https://wa.me/919284310604?text=Hello%20Luxe%20%26%20Mane!%20Turn%20your%20Google%20Maps%20traffic%20into%20direct%20online%20appointments%20with%20Docodo.%20Demo:%20https://www.docodo.in/demo",
       },
       sms: {
         message: "Luxe & Mane: Add an instant booking link to your Google Maps profile. Collect UPI advance and stop no-shows. Demo at docodo.in/demo",

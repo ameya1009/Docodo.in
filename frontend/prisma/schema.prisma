@@ -865,9 +865,9 @@ model ClinicContract {
   detectedProblems String?
   clinicProvides   Json
   docodoProvides   Json
-  setupFeeInr      Int       @default(4999)
+  setupFeeInr      Int       @default(7999)
   monthlyPlanId    String    @default("starter") // starter | growth
-  monthlyFeeInr    Int       @default(999)     // 999 | 2499
+  monthlyFeeInr    Int       @default(1499)     // 1499 | 3499
   acceptanceToken  String    @unique
   status           String    @default("DRAFT") // DRAFT | SENT | ACCEPTED | PAID | PROVISIONED
   acceptedAt       DateTime?
