@@ -617,6 +617,7 @@ describe("Docodo Commercial Tier Delivery Features Verification Suite", () => {
           }),
         },
         staff: {
+          findFirst: vi.fn().mockResolvedValue({ id: "staff_preferred_doc" }),
           findMany: vi.fn(),
         },
         booking: {

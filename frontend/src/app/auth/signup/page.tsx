@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { User, Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { signUpAction } from "@/lib/actions/auth";
+import { safeCallbackPath } from "@/lib/safe-redirect";
 
 function SignupForm() {
   const router = useRouter();
@@ -33,21 +34,14 @@ function SignupForm() {
         }
         if (result?.success) {
           const plan = searchParams?.get("plan");
-          let callbackUrl = searchParams?.get("callbackUrl");
-          if (callbackUrl && (callbackUrl.includes("localhost") || callbackUrl.includes("127.0.0.1"))) {
-            try {
-              const parsed = new URL(callbackUrl, "https://docodo.in");
-              callbackUrl = parsed.pathname + parsed.search;
-            } catch {
-              callbackUrl = "/dashboard";
-            }
-          }
-          let destination = result.redirectTo || "/onboarding";
+          const rawCallback = searchParams?.get("callbackUrl");
+          const callbackUrl = rawCallback ? safeCallbackPath(rawCallback, "") : "";
+          let destination = safeCallbackPath(result.redirectTo, "/onboarding");
           if (result.redirectTo?.startsWith("/auth")) {
             const params = new URLSearchParams();
             params.set("registered", "true");
             if (plan) params.set("plan", plan);
-            if (callbackUrl) {
+            if (callbackUrl && !callbackUrl.startsWith("/auth")) {
               params.set("callbackUrl", callbackUrl);
             } else if (plan && plan !== "pilot") {
               params.set("callbackUrl", `/checkout?plan=${encodeURIComponent(plan)}`);
@@ -58,14 +52,7 @@ function SignupForm() {
           } else if (callbackUrl && !callbackUrl.startsWith("/auth")) {
             destination = callbackUrl;
           }
-          if (destination.includes("localhost") || destination.includes("127.0.0.1")) {
-            try {
-              const parsed = new URL(destination, "https://docodo.in");
-              destination = parsed.pathname + parsed.search;
-            } catch {
-              destination = "/onboarding";
-            }
-          }
+          destination = safeCallbackPath(destination, "/onboarding");
           router.push(destination);
           router.refresh();
         }

@@ -3,6 +3,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 
 // Ensure the API key is available
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "dummy-key-for-build");
@@ -13,31 +14,48 @@ export async function simulateWhatsAppMessage(
   businessSlug?: string
 ) {
   try {
+    const session = await auth();
+
     // 1. Fetch Business Context with Multi-Tenant Guard
     let business = null;
     if (businessSlug) {
-      business = await prisma.business.findUnique({
+      const candidate = await prisma.business.findUnique({
         where: { slug: businessSlug },
         include: { services: true, workingHours: true },
       });
-    } else {
-      const session = await auth();
-      if (session?.user?.id) {
-        business = await prisma.business.findFirst({
-          where: { ownerId: session.user.id },
-          include: { services: true, workingHours: true },
-        });
+      if (
+        candidate &&
+        (candidate.isPublished || (session?.user?.id && candidate.ownerId === session.user.id))
+      ) {
+        business = candidate;
       }
+    } else if (session?.user?.id) {
+      business = await prisma.business.findFirst({
+        where: { ownerId: session.user.id },
+        include: { services: true, workingHours: true },
+      });
     }
 
     if (!business) {
       return { error: "Business not found or unauthorized." };
     }
 
-    // Fetch custom knowledge base FAQs for this business
+    // Rate-limit simulator calls to prevent LLM quota abuse
+    const rlKey = session?.user?.id
+      ? `ai_wa_sim:${session.user.id}:${business.id}`
+      : `ai_wa_sim:pub:${business.id}`;
+    const rl = await checkRateLimitAsync(rlKey, {
+      maxTokens: 15,
+      intervalMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return { error: "Too many simulation messages. Please wait a minute and try again." };
+    }
+
+    // Fetch active custom knowledge base FAQs for this business
     const kbs = await prisma.knowledgeBase
       .findMany({
-        where: { businessId: business.id },
+        where: { businessId: business.id, isActive: true },
         take: 10,
       })
       .catch(() => []);
@@ -98,6 +116,19 @@ If they want to book, invite them to share their preferred date and time or prov
 
 export async function repurposeContent(urlOrText: string) {
   try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return { error: "Unauthorized. Please sign in to use content repurposing." };
+    }
+
+    const rl = await checkRateLimitAsync(`ai_repurpose:${session.user.id}`, {
+      maxTokens: 10,
+      intervalMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return { error: "Too many AI requests. Please wait a minute and try again." };
+    }
+
     const systemPrompt = `You are an expert Content Repurposer. 
     Analyze the following input topic/URL and generate exactly 5 content pieces as a strict JSON array.
     Do not output markdown block backticks for the JSON. Just raw JSON.

@@ -4,6 +4,7 @@ import { auth, signIn } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { generateSlug } from "@/lib/utils";
+import { checkRateLimitAsync } from "@/lib/rate-limit";
 import {
   BusinessInfoSchema,
   BusinessStyleSchema,
@@ -73,6 +74,17 @@ export async function save15MinuteOnboardingAction(payload: {
     }
     if (rawPassword.length < 8) {
       return { success: false, error: "Password must be at least 8 characters long." };
+    }
+
+    const rl = await checkRateLimitAsync(`onboarding_auth:${rawEmail}`, {
+      maxTokens: 10,
+      intervalMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return {
+        success: false,
+        error: "Too many sign-in attempts for this email. Please wait a few minutes and try again.",
+      };
     }
 
     const existingUser = await prisma.user.findUnique({ where: { email: rawEmail } });

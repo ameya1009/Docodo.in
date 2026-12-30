@@ -24,6 +24,7 @@ const {
   mockPrismaOptOutLogFindFirst,
   mockPrismaOutreachSequenceCreate,
   mockPrismaClinicContractCreate,
+  mockPrismaClinicContractFindFirst,
   mockPrismaClinicContractFindUnique,
   mockPrismaClinicContractUpdate,
   mockPrismaClinicContractUpdateMany,
@@ -61,6 +62,7 @@ const {
   mockPrismaOptOutLogFindFirst: vi.fn(),
   mockPrismaOutreachSequenceCreate: vi.fn(),
   mockPrismaClinicContractCreate: vi.fn(),
+  mockPrismaClinicContractFindFirst: vi.fn(),
   mockPrismaClinicContractFindUnique: vi.fn(),
   mockPrismaClinicContractUpdate: vi.fn(),
   mockPrismaClinicContractUpdateMany: vi.fn(),
@@ -151,6 +153,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     clinicContract: {
       create: mockPrismaClinicContractCreate,
+      findFirst: mockPrismaClinicContractFindFirst,
       findUnique: mockPrismaClinicContractFindUnique,
       update: mockPrismaClinicContractUpdate,
       updateMany: mockPrismaClinicContractUpdateMany,
@@ -654,7 +657,8 @@ describe("Docodo Doctor Automation Pipeline Suite", () => {
         acceptanceToken: "tok_baner_12345",
         status: "SENT",
       });
-      mockPrismaClinicContractUpdate.mockResolvedValueOnce({
+      mockPrismaClinicContractUpdateMany.mockResolvedValueOnce({ count: 1 });
+      mockPrismaClinicContractFindUnique.mockResolvedValueOnce({
         id: "contract_99",
         clinicName: "Baner Ortho",
         doctorName: "Dr. Vikram Joshi",
@@ -690,6 +694,11 @@ describe("Docodo Doctor Automation Pipeline Suite", () => {
       global.fetch = fetchMock as any;
 
       mockPrismaClinicContractFindUnique.mockResolvedValueOnce({ businessId: null });
+      mockPrismaClinicContractFindFirst.mockResolvedValueOnce({
+        id: "contract_99",
+        doctorEmail: "vikram@banerortho.in",
+        businessId: null,
+      });
       mockPrismaUserFindUnique.mockResolvedValueOnce(null);
       mockPrismaUserCreate.mockResolvedValueOnce({ id: "user_1" });
       mockPrismaBusinessFindFirst.mockResolvedValueOnce(null);

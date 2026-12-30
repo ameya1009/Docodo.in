@@ -97,19 +97,34 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Contract not found" }, { status: 404 });
     }
 
-    const alreadyAccepted =
+    let alreadyAccepted =
       existing.status === "ACCEPTED" || existing.status === "PAID" || existing.status === "PROVISIONED";
 
-    const updated = alreadyAccepted
-      ? existing
-      : await prisma.clinicContract.update({
-          where: { id: existing.id },
-          data: {
+    let updated = existing;
+    if (!alreadyAccepted) {
+      const updateResult = await prisma.clinicContract.updateMany({
+        where: {
+          id: existing.id,
+          status: { notIn: ["ACCEPTED", "PAID", "PROVISIONED"] },
+        },
+        data: {
+          status: "ACCEPTED",
+          acceptedAt: new Date(),
+          acceptedByIp: clientIp,
+        },
+      });
+      if (updateResult.count === 0) {
+        alreadyAccepted = true;
+      } else {
+        updated =
+          (await prisma.clinicContract.findUnique({ where: { id: existing.id } })) || {
+            ...existing,
             status: "ACCEPTED",
             acceptedAt: new Date(),
             acceptedByIp: clientIp,
-          },
-        });
+          };
+      }
+    }
 
     if (!alreadyAccepted) {
       sendTelegramAlert({

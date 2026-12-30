@@ -1,5 +1,6 @@
 "use server";
 
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimitAsync } from "@/lib/rate-limit";
 
@@ -30,27 +31,21 @@ export async function registerPartner(input: RegisterPartnerInput) {
     throw new Error("Too many partner signup attempts. Please wait a minute and try again.");
   }
 
-  // Generate unique referral code
+  // Generate unique cryptographically random referral code
   const cleanName = name.replace(/[^a-zA-Z]/g, "").slice(0, 4).toUpperCase() || "DOC";
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  const randomSuffix = crypto.randomBytes(4).toString("hex").toUpperCase();
   const referralCode = `${cleanName}-${randomSuffix}`;
 
   try {
-    // Check if partner email already registered
+    // Check if partner email already registered (do not leak existing partner details to unauthenticated callers)
     const existing = await prisma.partner.findUnique({
       where: { email: cleanEmail },
     });
 
     if (existing) {
       return {
-        success: true,
-        message: "You are already registered in the Docodo Partner Program!",
-        partner: {
-          id: existing.id,
-          name: existing.name,
-          referralCode: existing.referralCode,
-          commissionRate: existing.commissionRate,
-        },
+        success: false,
+        message: "An account with this email is already registered.",
       };
     }
 

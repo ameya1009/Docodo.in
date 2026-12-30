@@ -423,6 +423,21 @@ export async function createBooking(data: {
     throw new Error("Forbidden: service does not belong to your business.");
   }
 
+  // Verify caller-supplied staffId belongs to this business and is active
+  if (data.staffId) {
+    const validStaff = await prisma.staff.findFirst({
+      where: {
+        id: data.staffId,
+        businessId: business.id,
+        isActive: true,
+      },
+      select: { id: true },
+    });
+    if (!validStaff) {
+      throw new Error("Forbidden: staff member does not belong to your business or is inactive.");
+    }
+  }
+
   const duration = service?.duration ?? 60;
   const [h, m] = data.startTime.split(":").map(Number);
   const endMinutes = (h ?? 0) * 60 + (m ?? 0) + duration;

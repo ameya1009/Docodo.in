@@ -81,8 +81,9 @@ export async function createPublicBooking(rawInput: {
 }) {
   const data = CreateBookingSchema.parse(rawInput);
 
-  // Rate-limit by phone and business to prevent slot-hoarding attacks
-  const rateLimit = await checkRateLimitAsync(`booking:${data.businessId}:${data.customerPhone}`, {
+  // Rate-limit by normalized digits-only phone and business to prevent slot-hoarding attacks
+  const normalizedPhone = data.customerPhone.replace(/\D/g, "") || data.customerPhone.trim();
+  const rateLimit = await checkRateLimitAsync(`booking:${data.businessId}:${normalizedPhone}`, {
     maxTokens: 6,
     intervalMs: 60_000,
   });
@@ -131,9 +132,22 @@ export async function createPublicBooking(rawInput: {
         const endTime = calculateEndTime(data.startTime, service.duration);
 
         // Multi-Provider Round-Robin Allocation:
-        // If data.staffId is not explicitly provided, query active staff members for that business.
-        // If staff members exist, allocate the booking to the staff member with the fewest bookings on that date.
+        // If data.staffId is explicitly provided, verify it belongs to this tenant and is active.
+        // If not provided, allocate the booking to the active staff member with the fewest bookings on that date.
         let assignedStaffId = data.staffId || null;
+        if (assignedStaffId) {
+          const validStaff = await tx.staff.findFirst({
+            where: {
+              id: assignedStaffId,
+              businessId: data.businessId,
+              isActive: true,
+            },
+            select: { id: true },
+          });
+          if (!validStaff) {
+            throw new Error("Selected staff member not found or does not belong to this business.");
+          }
+        }
         if (!assignedStaffId) {
           const [hasRoundRobin, hasMultiStaff] = await Promise.all([
             checkEntitlementFeature(data.businessId, FEATURE_KEYS.ROUND_ROBIN, true),

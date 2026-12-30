@@ -73,8 +73,10 @@ vi.mock("@/lib/prisma", () => ({
     },
     webhookEvent: {
       findUnique: mockPrismaWebhookFindUnique,
+      create: vi.fn().mockResolvedValue({ id: "wh_1" }),
       upsert: mockPrismaWebhookUpsert,
       update: mockPrismaWebhookUpdate,
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
     clinicContract: {
       findUnique: mockPrismaClinicContractFindUnique,

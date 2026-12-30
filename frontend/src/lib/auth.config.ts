@@ -1,5 +1,6 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
+import { safeCallbackPath } from "./safe-redirect";
 
 const authSecret =
   process.env.AUTH_SECRET ||
@@ -56,12 +57,12 @@ export const authConfig: NextAuthConfig = {
     async redirect({ url, baseUrl }) {
       const canonicalBase = "https://docodo.in";
       if (url.startsWith("/")) {
-        return `${canonicalBase}${url}`;
+        return `${canonicalBase}${safeCallbackPath(url, "/dashboard")}`;
       }
       try {
         const parsed = new URL(url);
         if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
-          return `${canonicalBase}${parsed.pathname}${parsed.search}`;
+          return `${canonicalBase}${safeCallbackPath(`${parsed.pathname}${parsed.search}${parsed.hash}`, "/dashboard")}`;
         }
         if (parsed.hostname === "docodo.in" || parsed.hostname.endsWith(".docodo.in")) {
           return url;

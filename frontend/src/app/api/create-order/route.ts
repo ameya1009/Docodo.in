@@ -44,10 +44,10 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const { currency = "INR", bookingId, amount, receipt } = body;
-    let { notes = {} } = body;
+    const rawNotes = body?.notes && typeof body.notes === "object" ? body.notes : {};
 
     // 1. REJECT APPOINTMENT BOOKINGS: RBI PA & Direct Settlement Compliance
-    if (bookingId || notes?.bookingId || body.orderType === "booking") {
+    if (bookingId || rawNotes?.bookingId || body.orderType === "booking") {
       return NextResponse.json(
         {
           error:
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. REQUIRE VALID SAAS PLAN FOR CENTRAL PLATFORM CHECKOUT
-    const planId = notes?.planId || body.planId;
+    const planId = rawNotes?.planId || body.planId;
     if (!planId) {
       return NextResponse.json(
         {
@@ -89,13 +89,47 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const session = await auth();
+    // Never trust arbitrary client-supplied body.userId; only use authenticated session user ID
+    const userId = session?.user?.id || "";
+
+    // Verify ownership when caller explicitly provides a businessId
+    const requestedBusinessId = typeof body.businessId === "string" ? body.businessId.trim() : "";
+    let verifiedBusinessId = "";
+    if (requestedBusinessId) {
+      if (!userId) {
+        return NextResponse.json(
+          { error: "Authentication required to associate order with a business." },
+          { status: 401 }
+        );
+      }
+      const business = await prisma.business.findUnique({
+        where: { id: requestedBusinessId },
+        select: { id: true, ownerId: true },
+      });
+      if (!business || business.ownerId !== userId) {
+        return NextResponse.json(
+          { error: "Forbidden: you do not own this business." },
+          { status: 403 }
+        );
+      }
+      verifiedBusinessId = business.id;
+    }
+
     // Server-side authoritative price lookup (never trust client-supplied amount)
     let authoritativePriceInr = PLANS_CONFIG[resolvedPlan.id].price;
-    const contractId = notes?.contractId || body.contractId;
+    const contractId = rawNotes?.contractId || body.contractId;
+    let verifiedContractId = "";
     if (contractId) {
       const contract = await prisma.clinicContract.findUnique({
         where: { id: String(contractId) },
-        select: { id: true, setupFeeInr: true, status: true, doctorEmail: true },
+        select: {
+          id: true,
+          setupFeeInr: true,
+          status: true,
+          doctorEmail: true,
+          acceptanceToken: true,
+        },
       }).catch(() => null);
 
       if (!contract) {
@@ -110,13 +144,26 @@ export async function POST(req: NextRequest) {
           { status: 409 }
         );
       }
-      const callerEmail = String(notes?.customerEmail || body.customerEmail || "").trim().toLowerCase();
-      if (callerEmail && contract.doctorEmail && contract.doctorEmail.trim().toLowerCase() !== callerEmail) {
+      const callerEmail = String(rawNotes?.customerEmail || body.customerEmail || session?.user?.email || "")
+        .trim()
+        .toLowerCase();
+      const callerToken = String(rawNotes?.acceptanceToken || body.acceptanceToken || "").trim();
+      const emailMatches =
+        Boolean(callerEmail) &&
+        Boolean(contract.doctorEmail) &&
+        contract.doctorEmail.trim().toLowerCase() === callerEmail;
+      const tokenMatches =
+        Boolean(callerToken) &&
+        Boolean(contract.acceptanceToken) &&
+        contract.acceptanceToken === callerToken;
+
+      if (!emailMatches && !tokenMatches) {
         return NextResponse.json(
-          { error: "Customer email does not match contract record." },
+          { error: "Customer email or acceptance token must match the contract record." },
           { status: 403 }
         );
       }
+      verifiedContractId = contract.id;
       if (resolvedPlan.id === PLAN_IDS.CONCIERGE && contract.setupFeeInr > 0) {
         authoritativePriceInr = contract.setupFeeInr;
       }
@@ -141,20 +188,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const session = await auth();
-    // Never trust arbitrary client-supplied body.userId; only use authenticated session user ID
-    const userId = session?.user?.id || "";
-
-    notes = {
-      ...notes,
+    // Explicitly allowlist safe metadata keys — never spread raw client notes or accept
+    // unverified businessId / contractId / acceptanceToken from client notes.
+    const notes: Record<string, string> = {
       planId: resolvedPlan.id,
-      planName: notes.planName || body.planName || resolvedPlan.name,
-      customerEmail: notes.customerEmail || body.customerEmail || session?.user?.email || "",
-      customerPhone: notes.customerPhone || body.customerPhone || "",
-      customerName: notes.customerName || body.customerName || session?.user?.name || "",
-      businessName: notes.businessName || body.businessName || "",
+      planName: String(rawNotes.planName || body.planName || resolvedPlan.name).slice(0, 100),
+      customerEmail: String(rawNotes.customerEmail || body.customerEmail || session?.user?.email || "").slice(0, 150),
+      customerPhone: String(rawNotes.customerPhone || body.customerPhone || "").slice(0, 30),
+      customerName: String(rawNotes.customerName || body.customerName || session?.user?.name || "").slice(0, 120),
+      businessName: String(rawNotes.businessName || body.businessName || "").slice(0, 150),
       userId: userId || "",
-      ...(contractId ? { contractId: String(contractId).trim() } : {}),
+      ...(rawNotes.billingStage === "SETUP_FEE" ? { billingStage: "SETUP_FEE" } : {}),
+      ...(verifiedBusinessId ? { businessId: verifiedBusinessId } : {}),
+      ...(verifiedContractId ? { contractId: verifiedContractId } : {}),
     };
 
     const orderOptions = {

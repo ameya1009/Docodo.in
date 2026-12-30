@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Loader2, ShieldCheck, AlertCircle, CheckCircle2 } from "lucide-react";
 import { loginAction } from "@/lib/actions/auth";
+import { safeCallbackPath } from "@/lib/safe-redirect";
 
 function LoginForm() {
   const router = useRouter();
@@ -42,20 +43,17 @@ function LoginForm() {
           return;
         }
         if (result?.success) {
-          const callbackUrl = searchParams?.get("callbackUrl");
+          const rawCallback = searchParams?.get("callbackUrl");
           const plan = searchParams?.get("plan");
-          let destination = callbackUrl && !callbackUrl.startsWith("/auth") ? callbackUrl : (result.redirectTo || "/dashboard");
-          if (!callbackUrl && plan && plan !== "pilot") {
+          const validCallback = rawCallback ? safeCallbackPath(rawCallback, "") : "";
+          let destination =
+            validCallback && !validCallback.startsWith("/auth")
+              ? validCallback
+              : safeCallbackPath(result.redirectTo, "/dashboard");
+          if (!rawCallback && plan && plan !== "pilot") {
             destination = `/checkout?plan=${encodeURIComponent(plan)}`;
           }
-          if (destination.includes("localhost") || destination.includes("127.0.0.1")) {
-            try {
-              const parsed = new URL(destination, "https://docodo.in");
-              destination = parsed.pathname + parsed.search;
-            } catch {
-              destination = "/dashboard";
-            }
-          }
+          destination = safeCallbackPath(destination, "/dashboard");
           router.push(destination);
           router.refresh();
         }

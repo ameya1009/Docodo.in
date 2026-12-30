@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getHinduCalendarStatus, formatPatientBirthdayMessage } from "@/lib/engines/hindu-calendar-greetings";
@@ -11,13 +12,20 @@ const CUSTOMER_BATCH_SIZE = 50;
 const MAX_BUSINESS_BATCHES = 500;
 const MAX_CUSTOMER_BATCHES = 200;
 
+function isValidCronAuth(authHeader: string | null, cronSecret: string | undefined): boolean {
+  if (!cronSecret || !authHeader) return false;
+  const expected = Buffer.from(`Bearer ${cronSecret}`, "utf-8");
+  const received = Buffer.from(authHeader, "utf-8");
+  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
+}
+
 export async function GET(req: NextRequest) {
   try {
     const authHeader = req.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
 
-    // Enforce strict header verification: reject unauthenticated calls even if CRON_SECRET is unset
-    if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+    // Enforce strict timing-safe header verification: reject unauthenticated calls even if CRON_SECRET is unset
+    if (!isValidCronAuth(authHeader, cronSecret)) {
       return NextResponse.json({ error: "Unauthorized cron execution. Valid Bearer CRON_SECRET is required." }, { status: 401 });
     }
 

@@ -34,21 +34,44 @@ export class WebhookQueueManager {
       where: { eventId },
     });
 
-    if (existing && existing.status === "PROCESSED") {
+    if (
+      existing &&
+      (existing.status === "PROCESSED" ||
+        existing.status === "PENDING" ||
+        existing.status === "PROCESSING")
+    ) {
       return { status: "DUPLICATE", eventId };
     }
 
-    // 2. Persist with PENDING status
-    await prisma.webhookEvent.upsert({
-      where: { eventId },
-      update: {},
-      create: {
-        eventId,
-        eventType,
-        payload: rawBody.slice(0, 8000),
-        status: "PENDING",
-      },
-    });
+    // 2. Persist atomically with PENDING status — never overwrite PENDING/PROCESSING/PROCESSED
+    if (existing) {
+      const claimed = await prisma.webhookEvent.updateMany({
+        where: {
+          eventId,
+          status: { notIn: ["PROCESSED", "PENDING", "PROCESSING"] },
+        },
+        data: { status: "PENDING" },
+      });
+      if (claimed.count === 0) {
+        return { status: "DUPLICATE", eventId };
+      }
+    } else {
+      try {
+        await prisma.webhookEvent.create({
+          data: {
+            eventId,
+            eventType,
+            payload: rawBody.slice(0, 8000),
+            status: "PENDING",
+          },
+        });
+      } catch (err: unknown) {
+        if ((err as { code?: string })?.code === "P2002") {
+          return { status: "DUPLICATE", eventId };
+        }
+        throw err;
+      }
+    }
 
     // 3. Trigger Asynchronous Processing Worker (Non-blocking)
     if (process.env.QSTASH_URL && process.env.QSTASH_TOKEN) {
@@ -296,7 +319,11 @@ export class WebhookQueueManager {
             where: { id: notes.contractId },
             select: { businessId: true, doctorEmail: true, clinicName: true, doctorName: true, doctorPhone: true },
           }).catch(() => null);
-          resolvedBusinessId = contract?.businessId || undefined;
+          const payEmail = (customerEmail || "").trim().toLowerCase();
+          const contractEmail = (contract?.doctorEmail || "").trim().toLowerCase();
+          if (contract?.businessId && (!payEmail || !contractEmail || payEmail === contractEmail)) {
+            resolvedBusinessId = contract.businessId;
+          }
         }
 
         if (!resolvedBusinessId && !resolvedUserId && customerEmail) {
@@ -514,21 +541,44 @@ export class WebhookQueueManager {
         }).catch(() => null);
       }
 
-      // 3. Update ClinicContract if linked
+      // 3. Update ClinicContract if linked (verify email & business ownership binding first)
       if (params.contractId || params.acceptanceToken) {
         const whereClause = params.contractId
           ? { id: params.contractId }
           : { acceptanceToken: params.acceptanceToken! };
-        await prisma.clinicContract.updateMany({
-          where: whereClause,
-          data: {
-            businessId: biz.id,
-            status: "PROVISIONED",
-            ...(params.setupOrderId ? { setupOrderId: params.setupOrderId } : {}),
-            ...(params.setupPaymentId ? { setupPaymentId: params.setupPaymentId } : {}),
-            ...(params.subscriptionId ? { subscriptionId: params.subscriptionId } : {}),
-          },
-        }).catch(() => null);
+        const contract = await prisma.clinicContract
+          .findFirst({
+            where: whereClause,
+            select: { id: true, doctorEmail: true, businessId: true },
+          })
+          .catch(() => null);
+
+        if (contract) {
+          const payEmail = (params.customerEmail || "").trim().toLowerCase();
+          const contractEmail = (contract.doctorEmail || "").trim().toLowerCase();
+          const emailMatches = !payEmail || !contractEmail || payEmail === contractEmail;
+          const businessMatches = !contract.businessId || contract.businessId === biz.id;
+
+          if (emailMatches && businessMatches) {
+            await prisma.clinicContract.updateMany({
+              where: {
+                id: contract.id,
+                OR: [{ businessId: null }, { businessId: biz.id }],
+              },
+              data: {
+                businessId: biz.id,
+                status: "PROVISIONED",
+                ...(params.setupOrderId ? { setupOrderId: params.setupOrderId } : {}),
+                ...(params.setupPaymentId ? { setupPaymentId: params.setupPaymentId } : {}),
+                ...(params.subscriptionId ? { subscriptionId: params.subscriptionId } : {}),
+              },
+            }).catch(() => null);
+          } else {
+            console.warn(
+              `[WebhookQueue] Refused to bind contract ${contract.id} to business ${biz.id} due to email/business mismatch.`
+            );
+          }
+        }
       }
 
       const baseUrl = process.env.NEXTAUTH_URL || "https://docodo.in";

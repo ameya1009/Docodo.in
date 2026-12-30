@@ -116,16 +116,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           : null;
       }
 
-      if (trigger === "update" && session?.businessId) {
-        token.businessId = session.businessId;
-        token.businessSlug = session.businessSlug;
-        token.onboardingComplete = session.onboardingComplete ?? true;
-        if (session.plan) token.plan = session.plan;
-      }
-
-      // If businessId, plan, or emailVerified is not yet resolved on the token, dynamically resolve it from the database
+      // On client-triggered session update, never trust client-supplied plan/businessId/slug/onboardingComplete;
+      // force authoritative re-fetch from the database below.
       const userId = (token.id as string) || (user?.id as string);
-      if (userId && (!token.businessId || !token.plan || token.emailVerified === undefined)) {
+      const shouldRefreshFromDb =
+        trigger === "update" ||
+        !token.businessId ||
+        !token.plan ||
+        token.emailVerified === undefined;
+
+      if (userId && shouldRefreshFromDb) {
         try {
           const { prisma } = await import("@/lib/prisma");
           const [business, userDb] = await Promise.all([

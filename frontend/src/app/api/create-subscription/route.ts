@@ -104,10 +104,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    let verifiedAcceptanceToken = "";
     if (data.contractId) {
       const contract = await prisma.clinicContract.findUnique({
         where: { id: data.contractId },
-        select: { id: true, doctorEmail: true, status: true },
+        select: { id: true, doctorEmail: true, status: true, acceptanceToken: true },
       });
       if (!contract) {
         return NextResponse.json(
@@ -116,12 +117,13 @@ export async function POST(req: NextRequest) {
         );
       }
       const callerEmail = (data.customerEmail || session.user.email || "").trim().toLowerCase();
-      if (callerEmail && contract.doctorEmail && contract.doctorEmail.trim().toLowerCase() !== callerEmail) {
+      if (!callerEmail || !contract.doctorEmail || contract.doctorEmail.trim().toLowerCase() !== callerEmail) {
         return NextResponse.json(
           { error: "Customer email does not match contract record" },
           { status: 403 }
         );
       }
+      verifiedAcceptanceToken = contract.acceptanceToken || "";
     }
 
     const razorpayPlanId = expectedRazorpayPlanId;
@@ -131,7 +133,7 @@ export async function POST(req: NextRequest) {
       planName: plan.name,
       billingStage: "MONTHLY_MAINTENANCE",
       contractId: data.contractId || "",
-      acceptanceToken: data.acceptanceToken || "",
+      acceptanceToken: verifiedAcceptanceToken,
       businessId: data.businessId || "",
       businessName: data.businessName || "",
       customerEmail: data.customerEmail || session?.user?.email || "",

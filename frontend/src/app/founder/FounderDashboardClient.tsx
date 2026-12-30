@@ -376,7 +376,7 @@ export default function FounderDashboardClient({ initialData }: FounderDashboard
     setIsPingingWa(true);
     setWaPingStatus(null);
     try {
-      const res = await fetch("/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=docodo_wa_verify_secret&hub.challenge=docodo_ping_ok_2026");
+      const res = await fetch("/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=<YOUR_WA_VERIFY_TOKEN>&hub.challenge=docodo_ping_ok_2026");
       const text = await res.text();
       if (res.ok && text.includes("docodo_ping_ok_2026")) {
         setWaPingStatus("✅ Webhook Handshake 100% OK! Verification token matched, webhook route is active.");
